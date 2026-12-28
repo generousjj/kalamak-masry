@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Check, CheckCircle2, RotateCcw, Volume2 } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, ChevronRight, Mic, RotateCcw, Volume2 } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
 import { isCardDue, previewInterval, type ReviewGrade } from '../lib/srs';
@@ -11,6 +11,7 @@ import type {
   UserList,
   UserSettings,
 } from '../lib/types';
+import { ReadAloudView } from './ReadAloudView';
 
 export interface ActiveDeck {
   label: string;
@@ -30,6 +31,7 @@ interface StudyViewProps {
   onStartDeck: (deck: ActiveDeck | null) => void;
   onGrade: (entryId: number, grade: ReviewGrade) => void;
   onOpenEntry: (entry: RawEntry) => void;
+  onToggleBookmark: (id: number) => void;
   onExportBackup: () => void;
 }
 
@@ -48,6 +50,7 @@ export function StudyView({
   onStartDeck,
   onGrade,
   onOpenEntry,
+  onToggleBookmark,
   onExportBackup,
 }: StudyViewProps) {
   const [queue, setQueue] = useState<number[]>([]);
@@ -55,6 +58,8 @@ export function StudyView({
   const [initialTotal, setInitialTotal] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [saveNote, setSaveNote] = useState<string | null>(null);
+  const [readAloudOpen, setReadAloudOpen] = useState(false);
+  const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
 
   const byId = useMemo(() => {
     const m = new Map<number, RawEntry>();
@@ -364,6 +369,20 @@ export function StudyView({
     );
   }
 
+  if (readAloudOpen) {
+    return (
+      <ReadAloudView
+        entries={entries}
+        bookmarks={bookmarkSet}
+        playingId={playingId}
+        pronunciation={settings.pronunciation}
+        onToggleBookmark={onToggleBookmark}
+        onOpenEntry={onOpenEntry}
+        onBack={() => setReadAloudOpen(false)}
+      />
+    );
+  }
+
   const starterTopics = topics.slice(0, 8);
 
   return (
@@ -400,6 +419,27 @@ export function StudyView({
         </div>
 
         <div className="k-section-head" style={{ paddingTop: 8 }}>
+          <span>Reading Practice</span>
+        </div>
+
+        <button
+          type="button"
+          id="open-read-aloud-btn"
+          className="deck-row"
+          style={{ borderTop: '1px solid var(--rule)' }}
+          onClick={() => setReadAloudOpen(true)}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+            <Mic size={17} color="var(--accent)" />
+            <div>
+              <div className="deck-title">Read Aloud</div>
+              <div className="deck-sub">Random cards without vowels · mic check</div>
+            </div>
+          </div>
+          <ChevronRight size={15} color="var(--rule-strong)" />
+        </button>
+
+        <div className="k-section-head">
           <span>Decks</span>
         </div>
 

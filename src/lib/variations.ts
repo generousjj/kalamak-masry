@@ -73,6 +73,10 @@ const IRREGULAR_OVERRIDES: Record<string, {
   myRo: string;
   dualAr: string;
   dualRo: string;
+  /** Optional override for consonant-initial suffix stem (e.g. shortened ā before CC) */
+  consStemRo?: string;
+  /** Optional override for -i/-ak/-ik/-u suffix style */
+  vowelSuffix?: boolean;
 }> = {
   'اب': {
     stemAr: 'أبو',
@@ -89,6 +93,46 @@ const IRREGULAR_OVERRIDES: Record<string, {
     myRo: 'ʔaxūya',
     dualAr: 'أخويْن',
     dualRo: 'ʔaxawēn',
+  },
+  'اداه': {
+    stemAr: 'أدات',
+    stemRo: 'ʔadāt',
+    consStemRo: 'ʔadat',
+    myAr: 'أداتي',
+    myRo: 'ʔadāti',
+    dualAr: 'أداتيْن',
+    dualRo: 'ʔadatēn',
+    vowelSuffix: true,
+  },
+  'قناه': {
+    stemAr: 'قنات',
+    stemRo: 'qanāt',
+    consStemRo: 'qanat',
+    myAr: 'قناتي',
+    myRo: 'qanāti',
+    dualAr: 'قناتيْن',
+    dualRo: 'qanatēn',
+    vowelSuffix: true,
+  },
+  'مباراه': {
+    stemAr: 'مُبارات',
+    stemRo: 'mubarāt',
+    consStemRo: 'mubarat',
+    myAr: 'مُباراتي',
+    myRo: 'mubarāti',
+    dualAr: 'مُباراتيْن',
+    dualRo: 'mubaratēn',
+    vowelSuffix: true,
+  },
+  'وفاه': {
+    stemAr: 'وَفات',
+    stemRo: 'wafāt',
+    consStemRo: 'wafat',
+    myAr: 'وَفاتي',
+    myRo: 'wafāti',
+    dualAr: 'وَفاتيْن',
+    dualRo: 'wafatēn',
+    vowelSuffix: true,
   },
 };
 
@@ -200,6 +244,9 @@ function isSimpleEligibleNoun(entry: RawEntry): boolean {
   if (OBVIOUS_ADJECTIVE_GLOSSES.has(firstGloss)) return false;
   if (/\b(adj|adv|prep|conj)\b/.test(en)) return false;
 
+  // Skip source-deck Arabic/romanization shadda mismatches (e.g. قُريِّب paired with ʔarīb)
+  if (entry.a.includes('ّ') && !/(.)\1/.test(ro)) return false;
+
   if (ar.length < 2) return false;
 
   // Strict trust gate: only show variations when the dictionary confirms it is a countable noun
@@ -214,22 +261,55 @@ function isSimpleEligibleNoun(entry: RawEntry): boolean {
   return true;
 }
 
+const IRREGULAR_EN_PLURALS: Record<string, string> = {
+  child: 'children',
+  man: 'men',
+  'young man': 'young men',
+  woman: 'women',
+  person: 'people',
+  people: 'people',
+  wife: 'wives',
+  knife: 'knives',
+  life: 'lives',
+  shelf: 'shelves',
+  wolf: 'wolves',
+  leaf: 'leaves',
+  half: 'halves',
+  foot: 'feet',
+  tooth: 'teeth',
+  mouse: 'mice',
+  goose: 'geese',
+  sheep: 'sheep',
+  deer: 'deer',
+  fish: 'fish',
+};
+
 function getShortEnglishLabel(en: string): string {
-  const first = en
-    .split(/[,;/]/)[0]
+  // Strip parentheticals BEFORE splitting on commas so "(Catholic, Orthodox)" never breaks parens
+  const cleaned = en
     .replace(/\([^)]*\)/g, '')
+    .split(/[,;/]/)[0]
     .replace(/^(a|an|the)\s+/i, '')
     .trim();
-  const words = first.split(/\s+/);
-  return words.length <= 3 ? first : words.slice(0, 3).join(' ');
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  return words.length <= 3 ? cleaned : words.slice(0, 3).join(' ');
 }
 
-function pluralizeEnglish(word: string): string {
-  if (!word) return word;
-  if (/[^aeiou]y$/i.test(word)) return word.slice(0, -1) + 'ies';
-  if (/(s|sh|ch|x|z)$/i.test(word)) return word + 'es';
-  if (word.endsWith('s')) return word;
-  return word + 's';
+function pluralizeEnglish(phrase: string): string {
+  if (!phrase) return phrase;
+  const lower = phrase.toLowerCase();
+  if (IRREGULAR_EN_PLURALS[lower]) return IRREGULAR_EN_PLURALS[lower];
+  const parts = phrase.split(/\s+/);
+  const last = parts[parts.length - 1];
+  const lastLower = last.toLowerCase();
+  if (IRREGULAR_EN_PLURALS[lastLower]) {
+    parts[parts.length - 1] = IRREGULAR_EN_PLURALS[lastLower];
+    return parts.join(' ');
+  }
+  if (/[^aeiou]y$/i.test(last)) parts[parts.length - 1] = last.slice(0, -1) + 'ies';
+  else if (/(s|sh|ch|x|z)$/i.test(last)) parts[parts.length - 1] = last + 'es';
+  else if (!last.endsWith('s')) parts[parts.length - 1] = last + 's';
+  return parts.join(' ');
 }
 
 function makeItem(
@@ -314,16 +394,30 @@ export function generateNounVariations(
   const numbers: VariationItem[] = [];
 
   if (override) {
-    possessives = [
-      makeItem(`my ${enShort}`, override.myAr, override.myRo, 'possessive', style),
-      makeItem(`your (m.) ${enShort}`, `${override.stemAr}ك`, `${override.stemRo}k`, 'possessive', style),
-      makeItem(`your (f.) ${enShort}`, `${override.stemAr}كي`, `${override.stemRo}ki`, 'possessive', style),
-      makeItem(`his ${enShort}`, `${override.stemAr}ه`, `${override.stemRo}h`, 'possessive', style),
-      makeItem(`her ${enShort}`, `${override.stemAr}ها`, `${override.stemRo}ha`, 'possessive', style),
-      makeItem(`our ${enShort}`, `${override.stemAr}نا`, `${override.stemRo}na`, 'possessive', style),
-      makeItem(`your (pl.) ${enShort}`, `${override.stemAr}كو`, `${override.stemRo}ku`, 'possessive', style),
-      makeItem(`their ${enShort}`, `${override.stemAr}هم`, `${override.stemRo}hum`, 'possessive', style),
-    ];
+    if (override.vowelSuffix) {
+      const cRo = override.consStemRo || override.stemRo;
+      possessives = [
+        makeItem(`my ${enShort}`, override.myAr, override.myRo, 'possessive', style),
+        makeItem(`your (m.) ${enShort}`, `${override.stemAr}\u064Eك`, `${override.stemRo}ak`, 'possessive', style),
+        makeItem(`your (f.) ${enShort}`, `${override.stemAr}\u0650ك`, `${override.stemRo}ik`, 'possessive', style),
+        makeItem(`his ${enShort}`, `${override.stemAr}\u064Fه`, `${override.stemRo}u`, 'possessive', style),
+        makeItem(`her ${enShort}`, `${override.stemAr}ها`, `${cRo}ha`, 'possessive', style),
+        makeItem(`our ${enShort}`, `${override.stemAr}نا`, `${cRo}na`, 'possessive', style),
+        makeItem(`your (pl.) ${enShort}`, `${override.stemAr}كو`, `${cRo}ku`, 'possessive', style),
+        makeItem(`their ${enShort}`, `${override.stemAr}هم`, `${cRo}hum`, 'possessive', style),
+      ];
+    } else {
+      possessives = [
+        makeItem(`my ${enShort}`, override.myAr, override.myRo, 'possessive', style),
+        makeItem(`your (m.) ${enShort}`, `${override.stemAr}ك`, `${override.stemRo}k`, 'possessive', style),
+        makeItem(`your (f.) ${enShort}`, `${override.stemAr}كي`, `${override.stemRo}ki`, 'possessive', style),
+        makeItem(`his ${enShort}`, `${override.stemAr}ه`, `${override.stemRo}h`, 'possessive', style),
+        makeItem(`her ${enShort}`, `${override.stemAr}ها`, `${override.stemRo}ha`, 'possessive', style),
+        makeItem(`our ${enShort}`, `${override.stemAr}نا`, `${override.stemRo}na`, 'possessive', style),
+        makeItem(`your (pl.) ${enShort}`, `${override.stemAr}كو`, `${override.stemRo}ku`, 'possessive', style),
+        makeItem(`their ${enShort}`, `${override.stemAr}هم`, `${override.stemRo}hum`, 'possessive', style),
+      ];
+    }
     if (showDual) {
       numbers.push(makeItem(`2 ${enPlural}`, override.dualAr, override.dualRo, 'number', style));
     }
@@ -399,11 +493,12 @@ export function generateNounVariations(
     }
   }
 
-  // Only include plural forms when the source dictionary provides a verified plural
+  // Only include plural forms when the source dictionary provides a clean, verified plural
   if (entry.pl && entry.plr) {
     const firstPlAr = entry.pl.split(/[،,/]/)[0].trim();
     const firstPlRo = entry.plr.split(/[،,/]/)[0].trim();
-    if (firstPlAr && firstPlRo && !/\s/.test(firstPlAr) && !/\s/.test(firstPlRo)) {
+    const hasMalformedCluster = /[^aāáeēéiīíoōóuūúə]{3,}/i.test(firstPlRo);
+    if (firstPlAr && firstPlRo && !/\s/.test(firstPlAr) && !/\s/.test(firstPlRo) && !hasMalformedCluster) {
       const sameAsDual = numbers.some((n) => n.arPlain === stripDiacritics(firstPlAr));
       if (!sameAsDual) {
         numbers.push(makeItem('plural', firstPlAr, firstPlRo, 'number', style, true));

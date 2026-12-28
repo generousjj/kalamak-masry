@@ -810,6 +810,7 @@ export function App() {
               activeDeck={activeDeck}
               onStartDeck={handleStartDeck}
               onGrade={handleGrade}
+              onToggleBookmark={handleToggleBookmark}
               onExportBackup={handleExportBackup}
               onOpenEntry={(entry) => {
                 navigateTo({

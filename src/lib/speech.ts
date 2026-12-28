@@ -1,0 +1,150 @@
+import { normalizeArabic } from './arabic';
+
+export type ReadingVerdict = 'match' | 'close' | 'miss';
+
+export interface ReadingScore {
+  bestTranscript: string;
+  scorePct: number;
+  verdict: ReadingVerdict;
+  normalizedTarget: string;
+  normalizedHeard: string;
+}
+
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+  confidence: number;
+}
+
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  length: number;
+  [index: number]: SpeechRecognitionAlternativeLike;
+}
+
+interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: {
+    length: number;
+    [index: number]: SpeechRecognitionResultLike;
+  };
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+}
+
+export interface SpeechRecognitionLike {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((e: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((e: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+type SpeechCtor = new () => SpeechRecognitionLike;
+
+function getSpeechCtor(): SpeechCtor | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as {
+    SpeechRecognition?: SpeechCtor;
+    webkitSpeechRecognition?: SpeechCtor;
+  };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+
+export function isSpeechRecognitionSupported(): boolean {
+  return Boolean(getSpeechCtor());
+}
+
+export function createArabicRecognizer(): SpeechRecognitionLike | null {
+  const Ctor = getSpeechCtor();
+  if (!Ctor) return null;
+  const rec = new Ctor();
+  rec.lang = 'ar-EG';
+  rec.continuous = false;
+  rec.interimResults = true;
+  rec.maxAlternatives = 5;
+  return rec;
+}
+
+/** Normalize Arabic specifically for Cairene spoken comparison (allows ق <-> ا/ء glottal equivalence). */
+function normalizeForSpeech(text: string): string {
+  return normalizeArabic(text)
+    .replace(/ق/g, 'ا')
+    .replace(/ء/g, '')
+    .replace(/ه\b/g, 'ا')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function levenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  const prev = new Array<number>(n + 1);
+  const curr = new Array<number>(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    curr[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= n; j++) prev[j] = curr[j];
+  }
+  return prev[n];
+}
+
+export function scoreArabicReading(targetAr: string, alternatives: string[]): ReadingScore {
+  const cleanAlts = alternatives.map((a) => a.trim()).filter(Boolean);
+  const tRaw = normalizeArabic(targetAr);
+  const tSp = normalizeForSpeech(targetAr);
+
+  if (cleanAlts.length === 0) {
+    return {
+      bestTranscript: '',
+      scorePct: 0,
+      verdict: 'miss',
+      normalizedTarget: tRaw,
+      normalizedHeard: '',
+    };
+  }
+
+  let best: ReadingScore | null = null;
+
+  for (const alt of cleanAlts) {
+    const hRaw = normalizeArabic(alt);
+    const hSp = normalizeForSpeech(alt);
+
+    let ratio = 0;
+    if (hRaw === tRaw || (tSp && hSp === tSp)) {
+      ratio = 1;
+    } else if (tSp.length > 0 && hSp.length > 0) {
+      const dist = levenshtein(tSp.replace(/\s+/g, ''), hSp.replace(/\s+/g, ''));
+      const maxLen = Math.max(tSp.replace(/\s+/g, '').length, hSp.replace(/\s+/g, '').length);
+      ratio = Math.max(0, 1 - dist / maxLen);
+    }
+
+    const scorePct = Math.round(ratio * 100);
+    const verdict: ReadingVerdict =
+      scorePct >= 85 ? 'match' : scorePct >= 55 ? 'close' : 'miss';
+
+    if (!best || scorePct > best.scorePct) {
+      best = {
+        bestTranscript: alt,
+        scorePct,
+        verdict,
+        normalizedTarget: tRaw,
+        normalizedHeard: hRaw,
+      };
+    }
+  }
+
+  return best!;
+}
