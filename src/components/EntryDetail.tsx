@@ -8,6 +8,7 @@ import {
   GraduationCap,
   Shuffle,
   Star,
+  Undo2,
   Volume2,
   X,
 } from 'lucide-react';
@@ -35,9 +36,11 @@ interface EntryDetailProps {
   isOverlay?: boolean;
   canGoBack?: boolean;
   isRandom?: boolean;
+  canRandomBack?: boolean;
   onBack?: () => void;
   onClose?: () => void;
   onRandom?: () => void;
+  onRandomBack?: () => void;
   onToggleBookmark: (id: number) => void;
   onChangePronunciation: (style: PronunciationStyle) => void;
   onOpenAddToList: (entry: RawEntry) => void;
@@ -59,9 +62,11 @@ export function EntryDetail({
   isOverlay,
   canGoBack,
   isRandom,
+  canRandomBack,
   onBack,
   onClose,
   onRandom,
+  onRandomBack,
   onToggleBookmark,
   onChangePronunciation,
   onOpenAddToList,
@@ -166,14 +171,13 @@ export function EntryDetail({
         </div>
 
         <div className="detail-toolbar">
-          {onRandom ? (
+          {!isRandom && onRandom ? (
             <button
               type="button"
               id="detail-random-btn"
               className="icon-btn"
-              style={isRandom ? { color: 'var(--accent)' } : undefined}
               onClick={onRandom}
-              aria-label="Next random word"
+              aria-label="Random word"
               title="Random word (R)"
             >
               <Shuffle size={16} />
@@ -214,15 +218,17 @@ export function EntryDetail({
           >
             <GraduationCap size={17} />
           </button>
-          <button
-            type="button"
-            className={`icon-btn${bookmarked ? ' starred' : ''}`}
-            onClick={() => onToggleBookmark(entry.i)}
-            aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark entry'}
-            title={bookmarked ? 'Bookmarked' : 'Bookmark'}
-          >
-            <Star size={17} fill={bookmarked ? 'var(--gold)' : 'none'} />
-          </button>
+          {!isRandom && (
+            <button
+              type="button"
+              className={`icon-btn${bookmarked ? ' starred' : ''}`}
+              onClick={() => onToggleBookmark(entry.i)}
+              aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark entry'}
+              title={bookmarked ? 'Bookmarked' : 'Bookmark'}
+            >
+              <Star size={17} fill={bookmarked ? 'var(--gold)' : 'none'} />
+            </button>
+          )}
           {!isOverlay && onClose ? (
             <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
               <X size={17} />
@@ -232,6 +238,53 @@ export function EntryDetail({
       </div>
 
       <div className="detail-body">
+        {isRandom && onRandom && (
+          <div className="random-deck-bar" id="random-deck-bar" role="group" aria-label="Random word controls">
+            <div className="random-action">
+              <button
+                type="button"
+                id="random-prev-btn"
+                className="random-circle"
+                disabled={!canRandomBack}
+                onClick={onRandomBack}
+                aria-label="Previous random word"
+                title="Previous random word"
+              >
+                <Undo2 size={18} />
+              </button>
+              <span className="random-action-label">Last</span>
+            </div>
+
+            <div className="random-action">
+              <button
+                type="button"
+                id="detail-random-btn"
+                className="random-circle primary"
+                onClick={onRandom}
+                aria-label="Next random word"
+                title="Next random word (R)"
+              >
+                <Shuffle size={22} strokeWidth={2.2} />
+              </button>
+              <span className="random-action-label">Next</span>
+            </div>
+
+            <div className="random-action">
+              <button
+                type="button"
+                id="random-save-btn"
+                className={`random-circle${bookmarked ? ' starred' : ''}`}
+                onClick={() => onToggleBookmark(entry.i)}
+                aria-label={bookmarked ? 'Remove bookmark' : 'Save word'}
+                title={bookmarked ? 'Saved' : 'Save word'}
+              >
+                <Star size={18} fill={bookmarked ? 'var(--gold)' : 'none'} />
+              </button>
+              <span className="random-action-label">{bookmarked ? 'Saved' : 'Save'}</span>
+            </div>
+          </div>
+        )}
+
         <div className="detail-headword-row">
           {hasAudio && (
             <div className="detail-audio-controls">

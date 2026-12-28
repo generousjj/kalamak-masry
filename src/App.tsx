@@ -315,13 +315,27 @@ export function App() {
   // Track currently playing audio clip
   useEffect(() => audioManager.subscribe(setPlayingId), []);
 
+  const randomHistoryRef = useRef<number[]>([]);
+  const [randomHistoryLen, setRandomHistoryLen] = useState(0);
+
   const handleRandom = useCallback(() => {
     const dict = dataRef.current;
     if (!dict) return;
-    const pool = dict.entries.filter((e) => e.k !== 's' && e.i !== snapRef.current.selectedEntryId);
+    const currentId = snapRef.current.selectedEntryId;
+    const pool = dict.entries.filter((e) => e.k !== 's' && e.i !== currentId);
     if (pool.length === 0) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     const alreadyRandom = Boolean(snapRef.current.isRandom);
+
+    if (alreadyRandom && currentId !== null) {
+      const nextHist = [...randomHistoryRef.current, currentId].slice(-50);
+      randomHistoryRef.current = nextHist;
+      setRandomHistoryLen(nextHist.length);
+    } else {
+      randomHistoryRef.current = [];
+      setRandomHistoryLen(0);
+    }
+
     navigateTo(
       {
         selectedEntryId: pick.i,
@@ -335,6 +349,22 @@ export function App() {
       void kvSet('history', next);
       return next;
     });
+  }, [isDesktop, navigateTo]);
+
+  const handleRandomBack = useCallback(() => {
+    if (randomHistoryRef.current.length === 0) return;
+    const prevId = randomHistoryRef.current[randomHistoryRef.current.length - 1];
+    const nextHist = randomHistoryRef.current.slice(0, -1);
+    randomHistoryRef.current = nextHist;
+    setRandomHistoryLen(nextHist.length);
+    navigateTo(
+      {
+        selectedEntryId: prevId,
+        mobileDetailOpen: !isDesktop,
+        isRandom: true,
+      },
+      true
+    );
   }, [isDesktop, navigateTo]);
 
   // Global keyboard shortcuts (Escape closes overlays, Alt+Left goes Back, A plays audio, R picks random)
@@ -703,12 +733,14 @@ export function App() {
       isOverlay={!isDesktop}
       canGoBack={navDepth > 1}
       isRandom={isRandomMode}
+      canRandomBack={randomHistoryLen > 0}
       onBack={handleBack}
       onClose={() => {
         if (isDesktop) navigateTo({ selectedEntryId: null });
         else handleBack();
       }}
       onRandom={handleRandom}
+      onRandomBack={handleRandomBack}
       onToggleBookmark={handleToggleBookmark}
       onChangePronunciation={(style) => updateSettings({ pronunciation: style })}
       onOpenAddToList={handleOpenAddToList}
