@@ -1,10 +1,18 @@
-import { hasArabic, normalizeArabic, normalizeLatin, normalizeLoose } from './arabic';
+import {
+  boundedEditDistance,
+  consonantSkeleton,
+  hasArabic,
+  normalizeArabic,
+  normalizeLatin,
+  normalizeLoose,
+} from './arabic';
 import {
   analyzeWord,
   breakDownPhrase,
   type MorphemeAnalysis,
   type PhraseBreakdown,
 } from './morphology';
+import { ENGLISH_STOP_WORDS, getEnglishSynonyms } from './synonyms';
 import type { RawEntry, Topic } from './types';
 
 interface IndexedEntry {
@@ -14,17 +22,29 @@ interface IndexedEntry {
   arNoAl: string;
   enLower: string;
   enWords: string[];
+  enWordSet: Set<string>;
   roNorm: string;
   roLoose: string;
+  roSkel: string;
   frNorm: string;
+  frLoose: string;
+  frSkel: string;
   plRoLoose: string;
+  plRoSkel: string;
   topicLower: string;
 }
 
 export interface SearchResult {
   entry: RawEntry;
   score: number;
-  matchType: 'exact' | 'prefix' | 'word' | 'contains';
+  matchType: 'exact' | 'prefix' | 'word' | 'contains' | 'fuzzy' | 'synonym';
+  matchNote?: string;
+}
+
+export interface EnglishWordGroup {
+  word: string;
+  matchedVia?: string;
+  entries: RawEntry[];
 }
 
 const COMMON_ENGLISH_WORDS = new Set([
@@ -38,6 +58,7 @@ const COMMON_ENGLISH_WORDS = new Set([
   'food', 'book', 'car', 'man', 'woman', 'boy', 'girl', 'big', 'small', 'hot', 'cold',
   'new', 'old', 'day', 'love', 'friend', 'school', 'money', 'thanks', 'thank', 'please',
   'sorry', 'yes', 'where', 'why', 'help', 'open', 'close', 'ice', 'cream', 'bad', 'happy',
+  'clothes', 'cookie', 'cookies', 'biscuit', 'outfit', 'charger', 'phone', 'bag',
 ]);
 
 export class DictionaryIndex {
@@ -46,6 +67,7 @@ export class DictionaryIndex {
   private byArExact = new Map<string, RawEntry[]>();
   private byLatinExact = new Map<string, RawEntry[]>();
   private byLatinLoose = new Map<string, RawEntry[]>();
+  private byLatinSkel = new Map<string, RawEntry[]>();
   private allEnglishWords = new Set<string>();
   private topicsById = new Map<number, Topic>();
 
@@ -60,13 +82,18 @@ export class DictionaryIndex {
         arNorm.startsWith('ال') && arNorm.length >= 4 ? arNorm.slice(2) : arNorm;
       const enLower = entry.e.toLowerCase();
       const enWords = enLower.split(/[^a-z0-9]+/).filter(Boolean);
+      const enWordSet = new Set(enWords);
       for (const w of enWords) {
         if (w.length >= 2) this.allEnglishWords.add(w);
       }
       const roNorm = entry.r ? normalizeLatin(entry.r) : '';
       const roLoose = entry.r ? normalizeLoose(entry.r) : '';
+      const roSkel = entry.r ? consonantSkeleton(entry.r) : '';
       const frNorm = entry.f ? normalizeLatin(entry.f) : '';
+      const frLoose = entry.f ? normalizeLoose(entry.f) : '';
+      const frSkel = entry.f ? consonantSkeleton(entry.f) : '';
       const plRoLoose = entry.plr ? normalizeLoose(entry.plr) : '';
+      const plRoSkel = entry.plr ? consonantSkeleton(entry.plr) : '';
       const topicLower = this.topicsById.get(entry.t)?.name.toLowerCase() || '';
 
       this.items.push({
@@ -76,10 +103,15 @@ export class DictionaryIndex {
         arNoAl,
         enLower,
         enWords,
+        enWordSet,
         roNorm,
         roLoose,
+        roSkel,
         frNorm,
+        frLoose,
+        frSkel,
         plRoLoose,
+        plRoSkel,
         topicLower,
       });
 
@@ -100,8 +132,10 @@ export class DictionaryIndex {
           for (const rp of roParts) {
             const rn = normalizeLatin(rp).replace(/\s+/g, ' ').trim();
             const rl = normalizeLoose(rp).replace(/\s+/g, ' ').trim();
+            const rs = consonantSkeleton(rp);
             pushMap(this.byLatinExact, rn);
             if (rl && rl.length >= 2) pushMap(this.byLatinLoose, rl);
+            if (rs && rs.length >= 3) pushMap(this.byLatinSkel, rs);
           }
         }
         if (entry.f) {
@@ -151,10 +185,72 @@ export class DictionaryIndex {
     if (exact) return exact;
     const loose = normalizeLoose(stem);
     if (loose.length >= 2) {
-      return this.pickBest(this.byLatinLoose.get(loose));
+      const lh = this.pickBest(this.byLatinLoose.get(loose));
+      if (lh) return lh;
     }
     return null;
   };
+
+  /**
+   * Break down a multi-word English query into top Arabic matches per word
+   * (including synonyms and phonetic/typo fallbacks) so e.g. "clothes cookie"
+   * or "outfit restroom" compiles multiple Arabic words side by side.
+   */
+  analyzeEnglishWords(rawQuery: string): EnglishWordGroup[] | null {
+    const q = rawQuery.trim();
+    if (!q || hasArabic(q)) return null;
+    if (/[2356789]/.test(q)) return null;
+
+    const rawWords = q
+      .toLowerCase()
+      .split(/\s+/)
+      .map((w) => w.replace(/[^a-z']/g, ''))
+      .filter((w) => w.length >= 2);
+    if (rawWords.length < 2) return null;
+
+    // Only activate when tokens look like English words (or known English synonyms / fuzzy English)
+    const contentWords = rawWords.filter((w) => !ENGLISH_STOP_WORDS.has(w));
+    const targetWords = contentWords.length >= 2 ? contentWords : rawWords;
+    if (targetWords.length < 2) return null;
+
+    const isLikelyEnglish = targetWords.every(
+      (w) =>
+        COMMON_ENGLISH_WORDS.has(w) ||
+        this.allEnglishWords.has(w) ||
+        getEnglishSynonyms(w).length > 0
+    );
+    if (!isLikelyEnglish) return null;
+
+    const seen = new Set<string>();
+    const groups: EnglishWordGroup[] = [];
+    for (const w of targetWords) {
+      if (seen.has(w)) continue;
+      seen.add(w);
+      const hits = this.search(w, 12, 'all')
+        .filter((r) => r.entry.k !== 's')
+        .sort((a, b) => {
+          const aSingle = a.entry.p.includes(' ') ? 0 : 1;
+          const bSingle = b.entry.p.includes(' ') ? 0 : 1;
+          if (bSingle !== aSingle && Math.abs(b.score - a.score) < 120) {
+            return bSingle - aSingle;
+          }
+          return b.score - a.score;
+        });
+      const dedupEntries: RawEntry[] = [];
+      const seenAr = new Set<string>();
+      for (const h of hits) {
+        if (seenAr.has(h.entry.p)) continue;
+        seenAr.add(h.entry.p);
+        dedupEntries.push(h.entry);
+        if (dedupEntries.length >= 3) break;
+      }
+      const via = hits[0]?.matchNote?.startsWith('syn:')
+        ? hits[0].matchNote.slice(4).trim()
+        : undefined;
+      groups.push({ word: w, matchedVia: via, entries: dedupEntries });
+    }
+    return groups.some((g) => g.entries.length > 0) ? groups : null;
+  }
 
   /**
    * Break down a multi-word Masry/Franco/Arabic phrase OR single affixed word
@@ -168,14 +264,17 @@ export class DictionaryIndex {
     if (!isAr) {
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
       const hasFrancoDigit = /[2356789]/.test(q);
-      // If all tokens look like everyday English words with no Franco digits, don't clutter with a breakdown
       if (!hasFrancoDigit) {
-        const englishHits = words.filter((w) => COMMON_ENGLISH_WORDS.has(w)).length;
+        const englishHits = words.filter(
+          (w) =>
+            COMMON_ENGLISH_WORDS.has(w) ||
+            this.allEnglishWords.has(w) ||
+            getEnglishSynonyms(w).length > 0
+        ).length;
         if (englishHits === words.length) return null;
         if (words.length >= 2 && englishHits >= words.length - 1 && !q.includes('-')) {
           return null;
         }
-        // Single pure-English dictionary word check (e.g. "coffee", "alive", "house")
         if (words.length === 1 && !q.includes('-')) {
           const w = words[0];
           const isExactEn = this.items.some((it) => it.enLower === w || it.enLower === `to ${w}`);
@@ -188,7 +287,7 @@ export class DictionaryIndex {
     return breakdown.hasUsefulBreakdown ? breakdown : null;
   }
 
-  /** Fast multi-script scored search across Arabic, Franco, linguistic, simple phonetics, and English. */
+  /** Fast multi-script scored search across Arabic, Franco, linguistic, simple phonetics, English synonyms, and fuzzy approximations. */
   search(rawQuery: string, limit = 60, kindFilter: 'all' | 'w' | 'v' | 's' = 'all'): SearchResult[] {
     const q = rawQuery.trim();
     if (!q) return [];
@@ -235,12 +334,30 @@ export class DictionaryIndex {
       const qLower = q.toLowerCase();
       const qNorm = normalizeLatin(q);
       const qLoose = normalizeLoose(q);
+      const qSkel = consonantSkeleton(q);
       const qTokens = qLower.split(/\s+/).filter(Boolean);
+      const singleToken = qTokens.length === 1 && !/[2356789]/.test(qLower);
+
+      // Expand single-word English synonyms & multi-word synonym sets
+      const directSyns = singleToken ? getEnglishSynonyms(qLower) : [];
+      const tokenContent =
+        qTokens.length >= 2
+          ? qTokens.filter((t) => t.length >= 2 && !ENGLISH_STOP_WORDS.has(t))
+          : [];
+      const tokenSynSets = tokenContent.map((t) => ({
+        word: t,
+        alts: [t, ...getEnglishSynonyms(t)],
+      }));
+
+      // Thresholds for forgiving phonetic / typo distance across ALL words
+      const canFuzzy = qLoose.length >= 4 && !qLower.includes(' ');
+      const maxEdit = qLoose.length >= 7 ? 2 : 1;
 
       for (const it of this.items) {
         if (kindFilter !== 'all' && it.entry.k !== kindFilter) continue;
         let score = 0;
         let matchType: SearchResult['matchType'] = 'contains';
+        let matchNote: string | undefined;
 
         if (it.enLower === qLower || it.enLower === `to ${qLower}`) {
           score = 1000;
@@ -248,19 +365,19 @@ export class DictionaryIndex {
         } else if (
           it.roNorm === qNorm ||
           it.frNorm === qNorm ||
-          (qLoose && it.roLoose === qLoose)
+          (qLoose && (it.roLoose === qLoose || it.frLoose === qLoose))
         ) {
           score = 980;
           matchType = 'exact';
         } else if (it.enLower.startsWith(qLower) || it.enLower.startsWith(`to ${qLower}`)) {
           score = 760 - Math.min(it.enLower.length, 80);
           matchType = 'prefix';
-        } else if (it.enWords.includes(qLower)) {
+        } else if (it.enWordSet.has(qLower)) {
           score = 700 - Math.min(it.enLower.length, 80);
           matchType = 'word';
         } else if (
           (qNorm && (it.roNorm.startsWith(qNorm) || it.frNorm.startsWith(qNorm))) ||
-          (qLoose.length >= 2 && it.roLoose.startsWith(qLoose))
+          (qLoose.length >= 2 && (it.roLoose.startsWith(qLoose) || it.frLoose.startsWith(qLoose)))
         ) {
           score = 680 - Math.min(it.roNorm.length, 80);
           matchType = 'prefix';
@@ -274,7 +391,9 @@ export class DictionaryIndex {
           qNorm &&
           (it.roNorm.split(' ').some((w) => w === qNorm || w.startsWith(qNorm)) ||
             it.frNorm.split(' ').some((w) => w.startsWith(qNorm)) ||
-            (qLoose.length >= 2 && it.roLoose.split(' ').some((w) => w.startsWith(qLoose))))
+            (qLoose.length >= 2 &&
+              (it.roLoose.split(' ').some((w) => w.startsWith(qLoose)) ||
+                it.frLoose.split(' ').some((w) => w.startsWith(qLoose)))))
         ) {
           score = 480 - Math.min(it.roNorm.length, 80);
           matchType = 'word';
@@ -283,14 +402,94 @@ export class DictionaryIndex {
           matchType = 'contains';
         } else if (
           (qNorm && (it.roNorm.includes(qNorm) || it.frNorm.includes(qNorm))) ||
-          (qLoose.length >= 3 && (it.roLoose.includes(qLoose) || it.plRoLoose.includes(qLoose)))
+          (qLoose.length >= 3 &&
+            (it.roLoose.includes(qLoose) ||
+              it.frLoose.includes(qLoose) ||
+              it.plRoLoose.includes(qLoose)))
         ) {
           score = 260 - Math.min(it.roNorm.length, 80);
           matchType = 'contains';
+        } else if (
+          qTokens.length >= 2 &&
+          tokenContent.length >= 2 &&
+          tokenSynSets.every((s) =>
+            s.alts.some((alt) =>
+              alt.includes(' ') ? it.enLower.includes(alt) : it.enWordSet.has(alt)
+            )
+          )
+        ) {
+          score = 590 - Math.min(it.enLower.length, 80);
+          matchType = 'synonym';
         } else if (qTokens.length >= 2 && qTokens.every((t) => it.enLower.includes(t))) {
           score = 290 - Math.min(it.enLower.length, 80);
           matchType = 'contains';
-        } else if (qLower.length >= 4 && it.topicLower.includes(qLower)) {
+        } else if (directSyns.length > 0) {
+          for (const syn of directSyns) {
+            if (it.enLower === syn || it.enLower === `to ${syn}`) {
+              score = 620;
+              matchType = 'synonym';
+              matchNote = `syn: ${syn}`;
+              break;
+            }
+            if (syn.includes(' ') ? it.enLower.includes(syn) : it.enWordSet.has(syn)) {
+              score = 430 - Math.min(it.enLower.length, 80);
+              matchType = 'synonym';
+              matchNote = `syn: ${syn}`;
+              break;
+            }
+          }
+        }
+
+        // Phonetic consonant-skeleton & fuzzy edit-distance approximations across ALL words
+        if (score === 0 && !qLower.includes(' ') && it.entry.k !== 's') {
+          if (
+            qSkel.length >= 3 &&
+            (it.roSkel === qSkel || it.frSkel === qSkel || (it.plRoSkel && it.plRoSkel === qSkel))
+          ) {
+            const dRo = it.roLoose ? boundedEditDistance(qLoose, it.roLoose, 3) : 3;
+            const dFr = it.frLoose ? boundedEditDistance(qLoose, it.frLoose, 3) : 3;
+            const bestD = Math.min(dRo, dFr);
+            if (bestD <= 2 || qSkel.length >= 4) {
+              score = 450 - bestD * 40;
+              matchType = 'fuzzy';
+              matchNote = '≈';
+            }
+          }
+
+          if (score === 0 && canFuzzy) {
+            let bestDist = maxEdit + 1;
+            let bestLen = qLoose.length;
+            const candidates: string[] = [];
+            if (it.roLoose && !it.roLoose.includes(' ')) candidates.push(it.roLoose);
+            if (it.frLoose && !it.frLoose.includes(' ')) candidates.push(it.frLoose);
+            if (it.plRoLoose && !it.plRoLoose.includes(' ')) candidates.push(it.plRoLoose);
+            for (const cand of candidates) {
+              const d = boundedEditDistance(qLoose, cand, maxEdit);
+              if (d < bestDist) {
+                bestDist = d;
+                bestLen = Math.max(qLoose.length, cand.length);
+              }
+            }
+            // Also check English word typos (e.g. "coffie" → "coffee", "resturant" → "restaurant")
+            if (bestDist > maxEdit && !/[2356789]/.test(qLower)) {
+              for (const ew of it.enWords) {
+                if (ew.length < 4) continue;
+                const d = boundedEditDistance(qLower, ew, maxEdit);
+                if (d < bestDist) {
+                  bestDist = d;
+                  bestLen = Math.max(qLower.length, ew.length);
+                }
+              }
+            }
+            if (bestDist <= maxEdit && 1 - bestDist / bestLen >= 0.68) {
+              score = Math.round(310 - bestDist * 75);
+              matchType = 'fuzzy';
+              matchNote = '≈';
+            }
+          }
+        }
+
+        if (score === 0 && qLower.length >= 4 && it.topicLower.includes(qLower)) {
           score = 90;
           matchType = 'contains';
         }
@@ -299,7 +498,7 @@ export class DictionaryIndex {
           if (it.entry.k === 's') score -= 90;
           if (it.entry.t === 0) score += 20;
           if (it.entry.sn && it.entry.sn > 1) score -= Math.min(it.entry.sn * 2, 10);
-          results.push({ entry: it.entry, score, matchType });
+          results.push({ entry: it.entry, score, matchType, matchNote });
         }
       }
     }

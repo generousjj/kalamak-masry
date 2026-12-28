@@ -11,6 +11,7 @@ interface EntryRowProps {
   playingId: number | null;
   pronunciation: PronunciationStyle;
   showTashkeel: boolean;
+  matchNote?: string;
   onSelect: (entry: RawEntry) => void;
 }
 
@@ -21,6 +22,7 @@ export function EntryRow({
   playingId,
   pronunciation,
   showTashkeel,
+  matchNote,
   onSelect,
 }: EntryRowProps) {
   const ar = getDisplayArabic(entry, showTashkeel);
@@ -58,6 +60,11 @@ export function EntryRow({
           {entry.k === 's' ? <span className="entry-row-pos">· Phrase</span> : null}
           {!vpInfo && entry.g && entry.g[0] ? (
             <span className="entry-row-pos">· {entry.g[0]}</span>
+          ) : null}
+          {matchNote ? (
+            <span className="entry-row-pos" style={{ fontStyle: 'italic' }}>
+              · {matchNote}
+            </span>
           ) : null}
           {bookmarked ? (
             <Star size={11} fill="var(--gold)" color="var(--gold)" aria-label="Bookmarked" />

@@ -8,7 +8,12 @@ import { SearchView } from './components/SearchView';
 import { SettingsView } from './components/SettingsView';
 import { StudyView, type ActiveDeck } from './components/StudyView';
 import { WordPopup } from './components/WordPopup';
-import { MASRY_EXTRA_ENTRIES, SLANG_TOPIC } from './data/masryExtras';
+import {
+  MASRY_EXTRA_ENTRIES,
+  MISSING_ROMANIZATIONS,
+  SLANG_TOPIC,
+} from './data/masryExtras';
+import { formatRawRomanization } from './lib/arabic';
 import { audioManager } from './lib/audio';
 import type { MorphemeAnalysis } from './lib/morphology';
 import { DictionaryIndex } from './lib/search';
@@ -289,7 +294,18 @@ export function App() {
     ])
       .then(([dict, state]) => {
         if (cancelled) return;
-        const mergedEntries = [...dict.entries, ...MASRY_EXTRA_ENTRIES];
+        const hydratedBase = dict.entries.map((entry) => {
+          if (entry.r) return entry;
+          const r = MISSING_ROMANIZATIONS[entry.i];
+          if (!r) return entry;
+          return {
+            ...entry,
+            r,
+            f: formatRawRomanization(r, 'franco'),
+            m: formatRawRomanization(r, 'simple'),
+          };
+        });
+        const mergedEntries = [...hydratedBase, ...MASRY_EXTRA_ENTRIES];
         const topicCounts = new Map<number, number>();
         for (const e of mergedEntries) {
           topicCounts.set(e.t, (topicCounts.get(e.t) || 0) + 1);

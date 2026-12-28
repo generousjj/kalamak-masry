@@ -45,7 +45,7 @@ export function normalizeLatin(text: string): string {
     .trim();
 }
 
-/** Loose plain ASCII form with vowel folding (e↔i, o↔u) and silent trailing -ah for forgiving Masry/Franco search */
+/** Loose plain ASCII form with phonetic + vowel folding (c↔k/s, p↔b, v↔f, e↔i, o↔u, ou↔u, q↔k) for forgiving Masry/Franco search */
 export function normalizeLoose(text: string): string {
   return normalizeLatin(text)
     .replace(/2/g, '')
@@ -55,13 +55,69 @@ export function normalizeLoose(text: string): string {
     .replace(/6/g, 't')
     .replace(/8/g, 'gh')
     .replace(/9/g, 's')
-    .replace(/ee/g, 'i')
+    .replace(/ph/g, 'f')
+    .replace(/th/g, 't')
+    .replace(/dh/g, 'd')
+    .replace(/c(?=[eiy])/g, 's')
+    .replace(/[cq]/g, 'k')
+    .replace(/p/g, 'b')
+    .replace(/v/g, 'f')
+    .replace(/ou/g, 'u')
+    .replace(/ie|ei|ee|y/g, 'i')
     .replace(/oo/g, 'u')
     .replace(/aa/g, 'a')
     .replace(/e/g, 'i')
     .replace(/o/g, 'u')
     .replace(/([aiu])h\b/g, '$1')
     .replace(/([a-z])\1+/g, '$1');
+}
+
+/** Vowel-stripped consonant skeleton so "biscota", "baskoota", "beskota", and "baskuta" all map to "bskt" */
+export function consonantSkeleton(text: string): string {
+  return normalizeLoose(text)
+    .replace(/sh|ch/g, 'S')
+    .replace(/kh/g, 'X')
+    .replace(/gh/g, 'G')
+    .replace(/j/g, 'g')
+    .replace(/[aeiou]/g, '')
+    .replace(/([a-zA-Z])\1+/g, '$1');
+}
+
+/** Fast bounded Damerau-Levenshtein distance (returns maxDist + 1 early when exceeded) */
+export function boundedEditDistance(a: string, b: string, maxDist: number): number {
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+  if (a === b) return 0;
+  if (la === 0) return lb;
+  if (lb === 0) return la;
+
+  let prev2 = new Array<number>(lb + 1);
+  let prev = new Array<number>(lb + 1);
+  let curr = new Array<number>(lb + 1);
+  for (let j = 0; j <= lb; j++) prev[j] = j;
+
+  for (let i = 1; i <= la; i++) {
+    curr[0] = i;
+    let rowMin = curr[0];
+    const ca = a.charCodeAt(i - 1);
+    for (let j = 1; j <= lb; j++) {
+      const cb = b.charCodeAt(j - 1);
+      const cost = ca === cb ? 0 : 1;
+      let val = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      if (i > 1 && j > 1 && ca === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === cb) {
+        val = Math.min(val, prev2[j - 2] + 1);
+      }
+      curr[j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+    const tmp = prev2;
+    prev2 = prev;
+    prev = curr;
+    curr = tmp;
+  }
+  return prev[lb];
 }
 
 export function hasArabic(text: string): boolean {

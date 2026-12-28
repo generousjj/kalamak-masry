@@ -69,6 +69,11 @@ export function SearchView({
     return index.analyzePhrase(query);
   }, [query, index]);
 
+  const englishGroups = useMemo(() => {
+    if (!query.trim() || breakdown?.hasUsefulBreakdown) return null;
+    return index.analyzeEnglishWords(query);
+  }, [query, breakdown, index]);
+
   const results = useMemo(() => {
     if (!query.trim()) return [];
     return index.search(query, 80, kindFilter);
@@ -269,16 +274,93 @@ export function SearchView({
               </div>
             )}
 
-            {results.length === 0 && !breakdown?.hasUsefulBreakdown ? (
+            {englishGroups && englishGroups.length >= 2 && (
+              <div className="breakdown-block" id="english-breakdown">
+                <div className="breakdown-header">
+                  <span>Word by Word</span>
+                  <span style={{ fontWeight: 500, letterSpacing: 0, textTransform: 'none' }}>
+                    {englishGroups.filter((g) => g.entries.length > 0).length}/
+                    {englishGroups.length} matched
+                  </span>
+                </div>
+                {englishGroups.map((grp) => {
+                  const top = grp.entries[0];
+                  return (
+                    <div
+                      key={grp.word}
+                      className={`breakdown-row${top ? ' clickable' : ''}`}
+                      role={top ? 'button' : undefined}
+                      tabIndex={top ? 0 : undefined}
+                      onClick={() => {
+                        if (top) {
+                          onCommitSearch(query.trim());
+                          onSelectEntry(top);
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (top && (e.key === 'Enter' || e.key === ' ')) {
+                          e.preventDefault();
+                          onSelectEntry(top);
+                        }
+                      }}
+                    >
+                      <div className="breakdown-row-left">
+                        <div className={`breakdown-gloss${top ? '' : ' muted'}`}>
+                          {grp.word}
+                          {grp.matchedVia ? (
+                            <span style={{ color: 'var(--ink-muted)', fontWeight: 400, fontSize: 12 }}>
+                              {' '}
+                              → {grp.matchedVia}
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="breakdown-morph" style={{ flexWrap: 'wrap', gap: 6 }}>
+                          {grp.entries.length > 0 ? (
+                            grp.entries.map((entry, i) => (
+                              <span key={entry.i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                {i > 0 && <span className="morph-plus">·</span>}
+                                <span
+                                  className="morph-part"
+                                  style={{ cursor: 'pointer' }}
+                                  onClick={(ev) => {
+                                    ev.stopPropagation();
+                                    onCommitSearch(query.trim());
+                                    onSelectEntry(entry);
+                                  }}
+                                >
+                                  {formatPronunciation(entry, pronunciation)}
+                                </span>
+                                <span className="morph-role" style={{ direction: 'rtl', fontFamily: 'var(--font-ar)' }}>
+                                  {getDisplayArabic(entry, showTashkeel)}
+                                </span>
+                              </span>
+                            ))
+                          ) : (
+                            <span className="morph-role">No match</span>
+                          )}
+                        </div>
+                      </div>
+                      {top ? (
+                        <div className="breakdown-ar">
+                          {getDisplayArabic(top, showTashkeel)}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {results.length === 0 && !breakdown?.hasUsefulBreakdown && !englishGroups ? (
               <div className="empty-state">
                 <div className="empty-state-title">No matches for “{query}”</div>
                 <div style={{ fontSize: 13, maxWidth: 270 }}>
-                  Try Arabic script, Franco (like 3ayesh, 3ala mihlak), or English.
+                  Try Arabic script, Franco (like 3ayesh, biscota, 3ala mihlak), or English.
                 </div>
               </div>
             ) : results.length > 0 ? (
               <div className="entry-list">
-                {results.map(({ entry }) => (
+                {results.map(({ entry, matchNote }) => (
                   <EntryRow
                     key={entry.i}
                     entry={entry}
@@ -287,6 +369,7 @@ export function SearchView({
                     playingId={playingId}
                     pronunciation={pronunciation}
                     showTashkeel={showTashkeel}
+                    matchNote={matchNote}
                     onSelect={(e) => {
                       onCommitSearch(query.trim());
                       onSelectEntry(e);
