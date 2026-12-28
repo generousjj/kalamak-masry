@@ -32,6 +32,8 @@ interface EntryDetailProps {
   pronunciation: PronunciationStyle;
   showTashkeel: boolean;
   isOverlay?: boolean;
+  canGoBack?: boolean;
+  onBack?: () => void;
   onClose?: () => void;
   onToggleBookmark: (id: number) => void;
   onChangePronunciation: (style: PronunciationStyle) => void;
@@ -52,6 +54,8 @@ export function EntryDetail({
   pronunciation,
   showTashkeel,
   isOverlay,
+  canGoBack,
+  onBack,
   onClose,
   onToggleBookmark,
   onChangePronunciation,
@@ -129,8 +133,15 @@ export function EntryDetail({
     <div className={isOverlay ? 'detail-overlay' : 'view'}>
       <div className="detail-topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
-          {isOverlay && onClose ? (
-            <button type="button" className="icon-btn" onClick={onClose} aria-label="Back">
+          {(isOverlay || canGoBack) && (onBack || onClose) ? (
+            <button
+              type="button"
+              id="detail-back-btn"
+              className="icon-btn"
+              onClick={onBack || onClose}
+              aria-label="Back"
+              title="Back (Alt+←)"
+            >
               <ArrowLeft size={20} />
             </button>
           ) : null}

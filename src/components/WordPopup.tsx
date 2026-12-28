@@ -46,10 +46,7 @@ export function WordPopup({
               className="icon-btn"
               title="Search in dictionary"
               aria-label="Search full dictionary"
-              onClick={() => {
-                onSearchQuery(token);
-                onClose();
-              }}
+              onClick={() => onSearchQuery(token)}
             >
               <Search size={16} />
             </button>
@@ -100,10 +97,7 @@ export function WordPopup({
                 type="button"
                 className="btn primary"
                 style={{ marginTop: 10 }}
-                onClick={() => {
-                  onSearchQuery(token);
-                  onClose();
-                }}
+                onClick={() => onSearchQuery(token)}
               >
                 <Search size={14} />
                 Search “{token}”
@@ -118,10 +112,7 @@ export function WordPopup({
                 playingId={playingId}
                 pronunciation={pronunciation}
                 showTashkeel={showTashkeel}
-                onSelect={(e) => {
-                  onOpenEntry(e);
-                  onClose();
-                }}
+                onSelect={(e) => onOpenEntry(e)}
               />
             ))
           )}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Gauge, Volume2 } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, RotateCcw, Volume2 } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
 import { isCardDue, previewInterval, type ReviewGrade } from '../lib/srs';
@@ -25,10 +25,12 @@ interface StudyViewProps {
   srs: Record<string, SrsCard>;
   reviewStats: ReviewStats;
   settings: UserSettings;
+  playingId: number | null;
   activeDeck: ActiveDeck | null;
   onStartDeck: (deck: ActiveDeck | null) => void;
   onGrade: (entryId: number, grade: ReviewGrade) => void;
   onOpenEntry: (entry: RawEntry) => void;
+  onExportBackup: () => void;
 }
 
 const SESSION_LIMIT = 20;
@@ -41,15 +43,18 @@ export function StudyView({
   srs,
   reviewStats,
   settings,
+  playingId,
   activeDeck,
   onStartDeck,
   onGrade,
   onOpenEntry,
+  onExportBackup,
 }: StudyViewProps) {
   const [queue, setQueue] = useState<number[]>([]);
   const [doneCount, setDoneCount] = useState(0);
   const [initialTotal, setInitialTotal] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [saveNote, setSaveNote] = useState<string | null>(null);
 
   const byId = useMemo(() => {
     const m = new Map<number, RawEntry>();
@@ -76,6 +81,7 @@ export function StudyView({
       setDoneCount(0);
       setInitialTotal(0);
       setRevealed(false);
+      setSaveNote(null);
       return;
     }
     const now = Date.now();
@@ -90,6 +96,7 @@ export function StudyView({
     setInitialTotal(ordered.length);
     setDoneCount(0);
     setRevealed(false);
+    setSaveNote(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeDeck]);
 
@@ -106,7 +113,9 @@ export function StudyView({
 
   const handleGrade = (grade: ReviewGrade) => {
     if (!currentEntry) return;
+    const intervalText = previewInterval(srs[String(currentEntry.i)], currentEntry.i, grade);
     onGrade(currentEntry.i, grade);
+    setSaveNote(`Saved on device · next in ${intervalText}`);
     const [, ...rest] = queue;
     if (grade === 'again') {
       const pos = Math.min(2, rest.length);
@@ -209,33 +218,6 @@ export function StudyView({
                   if (e.key === 'Enter') setRevealed((r) => !r);
                 }}
               >
-                {currentEntry.au !== 0 && (
-                  <div className="fc-audio-row">
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      aria-label="Play slow"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void audioManager.play(currentEntry, 0.72);
-                      }}
-                    >
-                      <Gauge size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      aria-label="Play audio"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void audioManager.play(currentEntry);
-                      }}
-                    >
-                      <Volume2 size={18} />
-                    </button>
-                  </div>
-                )}
-
                 {settings.flashcardPrompt === 'arabic' ? (
                   <>
                     <div className={`fc-ar${currentEntry.k === 's' ? ' is-sentence' : ''}`}>
@@ -279,7 +261,45 @@ export function StudyView({
                   </>
                 )}
 
-                {!revealed && <div className="fc-hint">Tap to reveal</div>}
+                {currentEntry.au !== 0 && (revealed || settings.flashcardPrompt === 'arabic') && (
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      marginTop: 12,
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      id="flashcard-repeat-audio"
+                      className={`btn${playingId === currentEntry.i ? ' primary' : ''}`}
+                      style={{ height: 34, fontSize: 12.5 }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void audioManager.play(currentEntry, 1);
+                      }}
+                    >
+                      {playingId === currentEntry.i ? <Volume2 size={14} /> : <RotateCcw size={13} />}
+                      {playingId === currentEntry.i ? 'Playing…' : 'Repeat'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ height: 34, fontSize: 12.5, padding: '0 10px' }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void audioManager.play(currentEntry, 0.72);
+                      }}
+                      title="Play slowly at 0.72× speed"
+                    >
+                      0.7×
+                    </button>
+                  </div>
+                )}
+
+                {!revealed && <div className="fc-hint">Tap card to reveal</div>}
               </div>
 
               {!revealed ? (
@@ -309,6 +329,23 @@ export function StudyView({
                   ))}
                 </div>
               )}
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 5,
+                  marginTop: 10,
+                  fontSize: 11.5,
+                  color: 'var(--ink-muted)',
+                }}
+              >
+                <Check size={12} color="var(--success)" />
+                <span className="tabular">
+                  {saveNote || `Saved on this device · ${reviewStats.totalReviews} reviews`}
+                </span>
+              </div>
             </>
           )}
         </div>
@@ -323,7 +360,15 @@ export function StudyView({
       <div className="view-header with-pad">
         <div className="view-header-row">
           <h1 className="view-title">Study</h1>
-          <span className="view-subtitle tabular">{learnedCount} learned</span>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <span className="view-subtitle tabular">{learnedCount} learned</span>
+            <button type="button" className="text-link" onClick={onExportBackup}>
+              Export
+            </button>
+          </div>
+        </div>
+        <div style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginTop: 3 }}>
+          Progress is stored locally in this browser (no cloud sync yet)
         </div>
       </div>
 

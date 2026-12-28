@@ -7,6 +7,7 @@ type PlayListener = (playingId: number | null) => void;
 class AudioManager {
   private audio: HTMLAudioElement | null = null;
   private currentId: number | null = null;
+  private loadedUrl: string | null = null;
   private listeners = new Set<PlayListener>();
 
   getAudioUrl(entry: RawEntry): string | null {
@@ -50,7 +51,12 @@ class AudioManager {
 
     try {
       this.audio.pause();
-      this.audio.src = url;
+      if (this.loadedUrl !== url) {
+        this.audio.src = url;
+        this.loadedUrl = url;
+      } else {
+        this.audio.currentTime = 0;
+      }
       this.audio.playbackRate = rate;
       // Preserve natural pitch on slow playback where supported
       const a = this.audio as HTMLAudioElement & {

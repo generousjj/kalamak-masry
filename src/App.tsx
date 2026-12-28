@@ -31,6 +31,39 @@ import type {
   UserSettings,
 } from './lib/types';
 
+interface NavSnapshot {
+  tab: TabId;
+  query: string;
+  activeTopicId: number | null;
+  selectedEntryId: number | null;
+  mobileDetailOpen: boolean;
+  deckLabel: string | null;
+  deckEntryIds: number[] | null;
+}
+
+const INITIAL_SNAP: NavSnapshot = {
+  tab: 'search',
+  query: '',
+  activeTopicId: null,
+  selectedEntryId: null,
+  mobileDetailOpen: false,
+  deckLabel: null,
+  deckEntryIds: null,
+};
+
+function sameSnap(a: NavSnapshot, b: NavSnapshot): boolean {
+  return (
+    a.tab === b.tab &&
+    a.query === b.query &&
+    a.activeTopicId === b.activeTopicId &&
+    a.selectedEntryId === b.selectedEntryId &&
+    a.mobileDetailOpen === b.mobileDetailOpen &&
+    a.deckLabel === b.deckLabel &&
+    (a.deckEntryIds?.length ?? -1) === (b.deckEntryIds?.length ?? -1) &&
+    (a.deckEntryIds?.[0] ?? -1) === (b.deckEntryIds?.[0] ?? -1)
+  );
+}
+
 function useIsDesktop() {
   const [desktop, setDesktop] = useState(
     () => typeof window !== 'undefined' && window.innerWidth >= 880
@@ -75,11 +108,152 @@ export function App() {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
+  // Unified in-app + browser history stack so Back always returns to the exact previous page/entry
+  const navStackRef = useRef<NavSnapshot[]>([INITIAL_SNAP]);
+  const [navDepth, setNavDepth] = useState(1);
+  const dataRef = useRef<DictionaryData | null>(null);
+  dataRef.current = data;
+
+  const snapRef = useRef<NavSnapshot>(INITIAL_SNAP);
+  snapRef.current = {
+    tab,
+    query,
+    activeTopicId,
+    selectedEntryId: selectedEntry?.i ?? null,
+    mobileDetailOpen,
+    deckLabel: activeDeck?.label ?? null,
+    deckEntryIds: activeDeck?.entryIds ?? null,
+  };
+
+  const modalOpenRef = useRef(false);
+  modalOpenRef.current = Boolean(wordPopup || listModalEntry);
+
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 2200);
   }, []);
+
+  const applySnapshot = useCallback((snap: NavSnapshot) => {
+    setTab(snap.tab);
+    setQuery(snap.query);
+    setActiveTopicId(snap.activeTopicId);
+    setMobileDetailOpen(snap.mobileDetailOpen);
+    setActiveDeck(
+      snap.deckLabel && snap.deckEntryIds
+        ? { label: snap.deckLabel, entryIds: snap.deckEntryIds }
+        : null
+    );
+    const dict = dataRef.current;
+    if (snap.selectedEntryId !== null && dict) {
+      const found = dict.entries[snap.selectedEntryId - 1] ?? dict.entries.find((e) => e.i === snap.selectedEntryId) ?? null;
+      setSelectedEntry(found);
+    } else if (snap.selectedEntryId === null) {
+      setSelectedEntry(null);
+    }
+    setWordPopup(null);
+    setListModalEntry(null);
+  }, []);
+
+  const navigateTo = useCallback(
+    (patch: Partial<NavSnapshot>) => {
+      const base = snapRef.current;
+      const next: NavSnapshot = { ...base, ...patch };
+      const replacingModal = modalOpenRef.current && Boolean(window.history.state?.kalamakModal);
+
+      if (replacingModal) {
+        // Replace the transient popup history slot so Back returns directly to the previous word/page
+        const nextIdx = navStackRef.current.length;
+        navStackRef.current = [...navStackRef.current, next];
+        window.history.replaceState({ kalamakNav: next, idx: nextIdx }, '');
+        setNavDepth(navStackRef.current.length);
+        applySnapshot(next);
+        return;
+      }
+
+      if (sameSnap(base, next)) {
+        setWordPopup(null);
+        setListModalEntry(null);
+        return;
+      }
+
+      const nextIdx = navStackRef.current.length;
+      navStackRef.current = [...navStackRef.current, next];
+      window.history.pushState({ kalamakNav: next, idx: nextIdx }, '');
+      setNavDepth(navStackRef.current.length);
+      applySnapshot(next);
+    },
+    [applySnapshot]
+  );
+
+  const openModalState = useCallback((kind: 'word' | 'list') => {
+    if (window.history.state?.kalamakModal) {
+      window.history.replaceState({ kalamakModal: kind, idx: navStackRef.current.length }, '');
+    } else {
+      window.history.pushState({ kalamakModal: kind, idx: navStackRef.current.length }, '');
+    }
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setWordPopup(null);
+    setListModalEntry(null);
+    if (window.history.state?.kalamakModal) {
+      window.history.back();
+    }
+  }, []);
+
+  const handleBack = useCallback(() => {
+    if (modalOpenRef.current) {
+      closeModal();
+      return;
+    }
+    if (navStackRef.current.length > 1) {
+      const st = window.history.state;
+      if (st?.kalamakNav && typeof st.idx === 'number' && st.idx > 0) {
+        window.history.back();
+      } else {
+        const nextStack = navStackRef.current.slice(0, -1);
+        navStackRef.current = nextStack;
+        setNavDepth(nextStack.length);
+        applySnapshot(nextStack[nextStack.length - 1]);
+      }
+      return;
+    }
+    if (mobileDetailOpen) {
+      setMobileDetailOpen(false);
+    }
+  }, [applySnapshot, closeModal, mobileDetailOpen]);
+
+  // Seed initial browser history state & listen for hardware/swipe Back (popstate)
+  useEffect(() => {
+    if (!window.history.state?.kalamakNav) {
+      window.history.replaceState({ kalamakNav: INITIAL_SNAP, idx: 0 }, '');
+    }
+    const onPopState = (e: PopStateEvent) => {
+      const st = e.state;
+      if (st?.kalamakModal) {
+        return;
+      }
+      if (st?.kalamakNav) {
+        const idx = typeof st.idx === 'number' ? st.idx : 0;
+        const trimmed = navStackRef.current.slice(0, Math.max(1, idx + 1));
+        trimmed[trimmed.length - 1] = st.kalamakNav as NavSnapshot;
+        navStackRef.current = trimmed;
+        setNavDepth(trimmed.length);
+        applySnapshot(st.kalamakNav as NavSnapshot);
+      } else if (modalOpenRef.current) {
+        setWordPopup(null);
+        setListModalEntry(null);
+      } else if (navStackRef.current.length > 1) {
+        const trimmed = navStackRef.current.slice(0, -1);
+        navStackRef.current = trimmed;
+        setNavDepth(trimmed.length);
+        applySnapshot(trimmed[trimmed.length - 1]);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [applySnapshot]);
 
   // Load dictionary JSON + hydrate IndexedDB user state
   useEffect(() => {
@@ -120,13 +294,15 @@ export function App() {
   // Track currently playing audio clip
   useEffect(() => audioManager.subscribe(setPlayingId), []);
 
-  // Global keyboard shortcuts (Escape closes overlays, A plays selected entry audio)
+  // Global keyboard shortcuts (Escape closes overlays, Alt+Left goes Back, A plays selected entry audio)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (wordPopup) setWordPopup(null);
-        else if (listModalEntry) setListModalEntry(null);
-        else if (mobileDetailOpen) setMobileDetailOpen(false);
+        if (modalOpenRef.current) closeModal();
+        else if (mobileDetailOpen) handleBack();
+      } else if (e.altKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleBack();
       } else if (
         e.key.toLowerCase() === 'a' &&
         selectedEntry &&
@@ -139,7 +315,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [wordPopup, listModalEntry, mobileDetailOpen, selectedEntry, tab]);
+  }, [closeModal, handleBack, mobileDetailOpen, selectedEntry, tab]);
 
   const index = useMemo(
     () => (data ? new DictionaryIndex(data.entries, data.topics) : null),
@@ -161,17 +337,40 @@ export function App() {
     });
   }, []);
 
+  const handleQueryChange = useCallback((nextQ: string) => {
+    setQuery(nextQ);
+    const updated: NavSnapshot = { ...snapRef.current, query: nextQ };
+    if (navStackRef.current.length > 0) {
+      navStackRef.current[navStackRef.current.length - 1] = updated;
+    }
+    if (window.history.state?.kalamakNav) {
+      window.history.replaceState({ ...window.history.state, kalamakNav: updated }, '');
+    }
+  }, []);
+
+  const handleTabChange = useCallback(
+    (nextTab: TabId) => {
+      navigateTo({
+        tab: nextTab,
+        mobileDetailOpen: false,
+      });
+    },
+    [navigateTo]
+  );
+
   const handleSelectEntry = useCallback(
     (entry: RawEntry) => {
-      setSelectedEntry(entry);
-      if (!isDesktop) setMobileDetailOpen(true);
+      navigateTo({
+        selectedEntryId: entry.i,
+        mobileDetailOpen: !isDesktop,
+      });
       setHistory((prev) => {
         const next = [entry.i, ...prev.filter((id) => id !== entry.i)].slice(0, 60);
         void kvSet('history', next);
         return next;
       });
     },
-    [isDesktop]
+    [isDesktop, navigateTo]
   );
 
   const handleToggleBookmark = useCallback(
@@ -273,43 +472,99 @@ export function App() {
     });
   }, []);
 
-  const handleOpenTopic = useCallback((topicId: number) => {
-    setActiveTopicId(topicId);
-    setTab('browse');
-    setMobileDetailOpen(false);
-  }, []);
+  const handleOpenTopic = useCallback(
+    (topicId: number) => {
+      navigateTo({
+        tab: 'browse',
+        activeTopicId: topicId,
+        mobileDetailOpen: false,
+      });
+    },
+    [navigateTo]
+  );
+
+  const handleSelectTopic = useCallback(
+    (topicId: number | null) => {
+      if (topicId === null) {
+        handleBack();
+        return;
+      }
+      navigateTo({
+        activeTopicId: topicId,
+      });
+    },
+    [handleBack, navigateTo]
+  );
 
   const handleStudyTopic = useCallback(
     (topicId: number) => {
       if (!data) return;
       const topic = data.topics.find((t) => t.id === topicId);
       const ids = data.entries.filter((e) => e.t === topicId).map((e) => e.i);
-      setActiveDeck({ label: topic?.name || 'Topic Deck', entryIds: ids });
-      setTab('study');
-      setMobileDetailOpen(false);
+      navigateTo({
+        tab: 'study',
+        deckLabel: topic?.name || 'Topic Deck',
+        deckEntryIds: ids,
+        mobileDetailOpen: false,
+      });
     },
-    [data]
+    [data, navigateTo]
   );
 
-  const handleStudyIds = useCallback((label: string, entryIds: number[]) => {
-    setActiveDeck({ label, entryIds });
-    setTab('study');
-    setMobileDetailOpen(false);
-  }, []);
+  const handleStudyIds = useCallback(
+    (label: string, entryIds: number[]) => {
+      navigateTo({
+        tab: 'study',
+        deckLabel: label,
+        deckEntryIds: entryIds,
+        mobileDetailOpen: false,
+      });
+    },
+    [navigateTo]
+  );
 
-  const handleStudySingle = useCallback((entry: RawEntry) => {
-    setActiveDeck({ label: 'Quick Review', entryIds: [entry.i] });
-    setTab('study');
-    setMobileDetailOpen(false);
-  }, []);
+  const handleStudySingle = useCallback(
+    (entry: RawEntry) => {
+      navigateTo({
+        tab: 'study',
+        deckLabel: 'Quick Review',
+        deckEntryIds: [entry.i],
+        mobileDetailOpen: false,
+      });
+    },
+    [navigateTo]
+  );
+
+  const handleStartDeck = useCallback(
+    (deck: ActiveDeck | null) => {
+      if (deck === null) {
+        handleBack();
+        return;
+      }
+      navigateTo({
+        deckLabel: deck.label,
+        deckEntryIds: deck.entryIds,
+      });
+    },
+    [handleBack, navigateTo]
+  );
 
   const handleTapWord = useCallback(
     (token: string) => {
       if (!index) return;
       const { analysis, matches } = index.lookupWordWithMorphology(token);
+      openModalState('word');
       setWordPopup({ token, analysis, matches });
     },
-    [index]
+    [index, openModalState]
+  );
+
+  const handleOpenAddToList = useCallback(
+    (entry: RawEntry) => {
+      openModalState('list');
+      setListModalEntry(entry);
+    },
+    [openModalState]
   );
 
   const handleExportBackup = useCallback(() => {
@@ -368,7 +623,7 @@ export function App() {
           Could not load dictionary
         </div>
         <div style={{ fontSize: 13.5 }}>{loadError}</div>
-        <button type="button" className="action-btn primary" onClick={() => window.location.reload()}>
+        <button type="button" className="btn primary" onClick={() => window.location.reload()}>
           Retry
         </button>
       </div>
@@ -397,13 +652,15 @@ export function App() {
       pronunciation={settings.pronunciation}
       showTashkeel={settings.showTashkeel}
       isOverlay={!isDesktop}
+      canGoBack={navDepth > 1}
+      onBack={handleBack}
       onClose={() => {
-        if (isDesktop) setSelectedEntry(null);
-        else setMobileDetailOpen(false);
+        if (isDesktop) navigateTo({ selectedEntryId: null });
+        else handleBack();
       }}
       onToggleBookmark={handleToggleBookmark}
       onChangePronunciation={(style) => updateSettings({ pronunciation: style })}
-      onOpenAddToList={setListModalEntry}
+      onOpenAddToList={handleOpenAddToList}
       onOpenTopic={handleOpenTopic}
       onSelectEntry={handleSelectEntry}
       onTapWord={handleTapWord}
@@ -415,7 +672,7 @@ export function App() {
   return (
     <div className="app-shell">
       {isDesktop && (
-        <BottomNav activeTab={tab} onSelect={setTab} dueCount={dueCount} />
+        <BottomNav activeTab={tab} onSelect={handleTabChange} dueCount={dueCount} />
       )}
 
       <main className="app-main">
@@ -423,7 +680,7 @@ export function App() {
           {tab === 'search' && (
             <SearchView
               query={query}
-              onQueryChange={setQuery}
+              onQueryChange={handleQueryChange}
               index={index}
               entries={data.entries}
               topics={data.topics}
@@ -450,7 +707,7 @@ export function App() {
               playingId={playingId}
               pronunciation={settings.pronunciation}
               showTashkeel={settings.showTashkeel}
-              onSelectTopic={setActiveTopicId}
+              onSelectTopic={handleSelectTopic}
               onSelectEntry={handleSelectEntry}
               onStudyTopic={handleStudyTopic}
             />
@@ -465,13 +722,17 @@ export function App() {
               srs={srs}
               reviewStats={reviewStats}
               settings={settings}
+              playingId={playingId}
               activeDeck={activeDeck}
-              onStartDeck={setActiveDeck}
+              onStartDeck={handleStartDeck}
               onGrade={handleGrade}
+              onExportBackup={handleExportBackup}
               onOpenEntry={(entry) => {
-                setSelectedEntry(entry);
-                if (isDesktop) setTab('search');
-                else setMobileDetailOpen(true);
+                navigateTo({
+                  tab: isDesktop ? 'search' : tab,
+                  selectedEntryId: entry.i,
+                  mobileDetailOpen: !isDesktop,
+                });
               }}
             />
           )}
@@ -522,7 +783,7 @@ export function App() {
       </main>
 
       {!isDesktop && (
-        <BottomNav activeTab={tab} onSelect={setTab} dueCount={dueCount} />
+        <BottomNav activeTab={tab} onSelect={handleTabChange} dueCount={dueCount} />
       )}
 
       {!isDesktop && mobileDetailOpen && detailNode}
@@ -536,12 +797,14 @@ export function App() {
           playingId={playingId}
           pronunciation={settings.pronunciation}
           showTashkeel={settings.showTashkeel}
-          onClose={() => setWordPopup(null)}
+          onClose={closeModal}
           onOpenEntry={handleSelectEntry}
           onSearchQuery={(q) => {
-            setQuery(q);
-            setTab('search');
-            setMobileDetailOpen(false);
+            navigateTo({
+              tab: 'search',
+              query: q,
+              mobileDetailOpen: false,
+            });
           }}
         />
       )}
@@ -552,7 +815,7 @@ export function App() {
           lists={lists}
           onToggleEntry={handleToggleEntryInList}
           onCreateList={handleCreateList}
-          onClose={() => setListModalEntry(null)}
+          onClose={closeModal}
         />
       )}
 
