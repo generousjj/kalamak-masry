@@ -1,4 +1,10 @@
 import { hasArabic, normalizeArabic, normalizeLatin, normalizeLoose } from './arabic';
+import {
+  analyzeWord,
+  breakDownPhrase,
+  type MorphemeAnalysis,
+  type PhraseBreakdown,
+} from './morphology';
 import type { RawEntry, Topic } from './types';
 
 interface IndexedEntry {
@@ -21,10 +27,26 @@ export interface SearchResult {
   matchType: 'exact' | 'prefix' | 'word' | 'contains';
 }
 
+const COMMON_ENGLISH_WORDS = new Set([
+  'the', 'be', 'to', 'of', 'and', 'a', 'in', 'that', 'have', 'it', 'for', 'not',
+  'on', 'with', 'he', 'as', 'you', 'do', 'at', 'this', 'but', 'his', 'by', 'from',
+  'they', 'we', 'say', 'her', 'she', 'or', 'an', 'will', 'my', 'one', 'all', 'would',
+  'there', 'their', 'what', 'so', 'up', 'out', 'if', 'about', 'who', 'get', 'which',
+  'go', 'me', 'when', 'make', 'can', 'like', 'time', 'no', 'just', 'him', 'know',
+  'take', 'good', 'morning', 'night', 'evening', 'how', 'are', 'is', 'was', 'very',
+  'live', 'eat', 'drink', 'sleep', 'work', 'house', 'home', 'coffee', 'tea', 'water',
+  'food', 'book', 'car', 'man', 'woman', 'boy', 'girl', 'big', 'small', 'hot', 'cold',
+  'new', 'old', 'day', 'love', 'friend', 'school', 'money', 'thanks', 'thank', 'please',
+  'sorry', 'yes', 'where', 'why', 'help', 'open', 'close', 'ice', 'cream', 'bad', 'happy',
+]);
+
 export class DictionaryIndex {
   private items: IndexedEntry[] = [];
   private byId = new Map<number, RawEntry>();
   private byArExact = new Map<string, RawEntry[]>();
+  private byLatinExact = new Map<string, RawEntry[]>();
+  private byLatinLoose = new Map<string, RawEntry[]>();
+  private allEnglishWords = new Set<string>();
   private topicsById = new Map<number, Topic>();
 
   constructor(entries: RawEntry[], topics: Topic[]) {
@@ -38,6 +60,9 @@ export class DictionaryIndex {
         arNorm.startsWith('ال') && arNorm.length >= 4 ? arNorm.slice(2) : arNorm;
       const enLower = entry.e.toLowerCase();
       const enWords = enLower.split(/[^a-z0-9]+/).filter(Boolean);
+      for (const w of enWords) {
+        if (w.length >= 2) this.allEnglishWords.add(w);
+      }
       const roNorm = entry.r ? normalizeLatin(entry.r) : '';
       const roLoose = entry.r ? normalizeLoose(entry.r) : '';
       const frNorm = entry.f ? normalizeLatin(entry.f) : '';
@@ -58,17 +83,34 @@ export class DictionaryIndex {
         topicLower,
       });
 
-      // Exact lookup map for word-tap popup inside example sentences
+      // Exact lookup maps for word-tap popup and morphological segmenter
       if (entry.k !== 's' && arNorm) {
-        const pushKey = (key: string) => {
+        const pushMap = (map: Map<string, RawEntry[]>, key: string) => {
           if (!key) return;
-          const list = this.byArExact.get(key);
+          const list = map.get(key);
           if (list) list.push(entry);
-          else this.byArExact.set(key, [entry]);
+          else map.set(key, [entry]);
         };
-        pushKey(arNorm);
-        if (arNoAl !== arNorm) pushKey(arNoAl);
-        if (plNorm && plNorm !== arNorm) pushKey(plNorm);
+        pushMap(this.byArExact, arNorm);
+        if (arNoAl !== arNorm) pushMap(this.byArExact, arNoAl);
+        if (plNorm && plNorm !== arNorm) pushMap(this.byArExact, plNorm);
+
+        if (entry.r) {
+          const roParts = entry.r.split(',').map((s) => s.trim()).filter(Boolean);
+          for (const rp of roParts) {
+            const rn = normalizeLatin(rp).replace(/\s+/g, ' ').trim();
+            const rl = normalizeLoose(rp).replace(/\s+/g, ' ').trim();
+            pushMap(this.byLatinExact, rn);
+            if (rl && rl.length >= 2) pushMap(this.byLatinLoose, rl);
+          }
+        }
+        if (entry.f) {
+          const frParts = entry.f.split(',').map((s) => s.trim()).filter(Boolean);
+          for (const fp of frParts) {
+            const fn = normalizeLatin(fp).replace(/\s+/g, ' ').trim();
+            pushMap(this.byLatinExact, fn);
+          }
+        }
       }
     }
   }
@@ -79,6 +121,71 @@ export class DictionaryIndex {
 
   getTopic(id: number): Topic | undefined {
     return this.topicsById.get(id);
+  }
+
+  private pickBest(list: RawEntry[] | undefined): RawEntry | null {
+    if (!list || list.length === 0) return null;
+    const GRAMMAR_TOPICS = new Set([0, 51, 52, 53, 54, 55]);
+    const sorted = [...list].sort((a, b) => {
+      const aGram = GRAMMAR_TOPICS.has(a.t) && a.k !== 's' ? 1 : 0;
+      const bGram = GRAMMAR_TOPICS.has(b.t) && b.k !== 's' ? 1 : 0;
+      if (bGram !== aGram) return bGram - aGram;
+      if (a.k !== b.k) return a.k === 's' ? 1 : -1;
+      const aEx = a.ex?.length ? 1 : 0;
+      const bEx = b.ex?.length ? 1 : 0;
+      if (bEx !== aEx) return bEx - aEx;
+      return a.p.length - b.p.length || a.i - b.i;
+    });
+    return sorted[0];
+  }
+
+  /** Exact stem lookup used by the morphological analyzer. */
+  findExactStem = (stem: string, isAr: boolean): RawEntry | null => {
+    if (!stem) return null;
+    if (isAr) {
+      const norm = normalizeArabic(stem);
+      return this.pickBest(this.byArExact.get(norm));
+    }
+    const ln = normalizeLatin(stem);
+    const exact = this.pickBest(this.byLatinExact.get(ln));
+    if (exact) return exact;
+    const loose = normalizeLoose(stem);
+    if (loose.length >= 2) {
+      return this.pickBest(this.byLatinLoose.get(loose));
+    }
+    return null;
+  };
+
+  /**
+   * Break down a multi-word Masry/Franco/Arabic phrase OR single affixed word
+   * into morphemes and root entries — skipping obvious pure-English queries.
+   */
+  analyzePhrase(rawQuery: string): PhraseBreakdown | null {
+    const q = rawQuery.trim();
+    if (!q || q.length < 2) return null;
+
+    const isAr = hasArabic(q);
+    if (!isAr) {
+      const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const hasFrancoDigit = /[2356789]/.test(q);
+      // If all tokens look like everyday English words with no Franco digits, don't clutter with a breakdown
+      if (!hasFrancoDigit) {
+        const englishHits = words.filter((w) => COMMON_ENGLISH_WORDS.has(w)).length;
+        if (englishHits === words.length) return null;
+        if (words.length >= 2 && englishHits >= words.length - 1 && !q.includes('-')) {
+          return null;
+        }
+        // Single pure-English dictionary word check (e.g. "coffee", "alive", "house")
+        if (words.length === 1 && !q.includes('-')) {
+          const w = words[0];
+          const isExactEn = this.items.some((it) => it.enLower === w || it.enLower === `to ${w}`);
+          if (isExactEn) return null;
+        }
+      }
+    }
+
+    const breakdown = breakDownPhrase(q, this.findExactStem);
+    return breakdown.hasUsefulBreakdown ? breakdown : null;
   }
 
   /** Fast multi-script scored search across Arabic, Franco, linguistic, simple phonetics, and English. */
@@ -135,7 +242,6 @@ export class DictionaryIndex {
         let score = 0;
         let matchType: SearchResult['matchType'] = 'contains';
 
-        // Exact English gloss (including "to <verb>")
         if (it.enLower === qLower || it.enLower === `to ${qLower}`) {
           score = 1000;
           matchType = 'exact';
@@ -190,11 +296,8 @@ export class DictionaryIndex {
         }
 
         if (score > 0) {
-          // Prefer concise headwords over full example sentences on ambiguous queries
           if (it.entry.k === 's') score -= 90;
-          // Boost core everyday essentials slightly
           if (it.entry.t === 0) score += 20;
-          // Prefer sense 1 over sense 2/3 when tied
           if (it.entry.sn && it.entry.sn > 1) score -= Math.min(it.entry.sn * 2, 10);
           results.push({ entry: it.entry, score, matchType });
         }
@@ -221,7 +324,17 @@ export class DictionaryIndex {
     return deduped;
   }
 
-  /** Lookup a tapped Arabic token from inside an example sentence (strips common prefixes like و، ب، ف، ل، ال). */
+  /** Lookup a tapped Arabic token from inside an example sentence with full morphology info. */
+  lookupWordWithMorphology(token: string): { analysis: MorphemeAnalysis; matches: RawEntry[] } {
+    const analysis = analyzeWord(token, this.findExactStem);
+    const matches = this.lookupWordToken(token);
+    if (analysis.entry && !matches.some((m) => m.i === analysis.entry!.i)) {
+      matches.unshift(analysis.entry);
+    }
+    return { analysis, matches: matches.slice(0, 6) };
+  }
+
+  /** Lookup a tapped Arabic token from inside an example sentence (strips common prefixes/suffixes). */
   lookupWordToken(token: string): RawEntry[] {
     const norm = normalizeArabic(token);
     if (!norm) return [];
@@ -229,7 +342,6 @@ export class DictionaryIndex {
     const candidates = new Set<string>([norm]);
     if (norm.startsWith('ال') && norm.length >= 4) candidates.add(norm.slice(2));
 
-    // Strip common Egyptian Arabic single-letter prefixes (و، ف، ب، ل)
     const prefixStripped: string[] = [];
     for (const c of candidates) {
       if (/^[وبفل]/.test(c) && c.length >= 4) {
@@ -242,12 +354,15 @@ export class DictionaryIndex {
     }
     prefixStripped.forEach((p) => candidates.add(p));
 
-    // Also try singular stem stripping for common suffix pronouns (ه، ها، هم، ك، ني، ي، نا)
     const suffixStripped: string[] = [];
     for (const c of candidates) {
-      for (const sfx of ['ها', 'هم', 'نا', 'ني', 'كم', 'ك', 'ه', 'ي']) {
+      for (const sfx of ['ها', 'هم', 'نا', 'ني', 'كم', 'ك', 'ه', 'ي', 'ش']) {
         if (c.endsWith(sfx) && c.length - sfx.length >= 3) {
-          suffixStripped.push(c.slice(0, -sfx.length));
+          const base = c.slice(0, -sfx.length);
+          suffixStripped.push(base);
+          if (base.endsWith('ت') && base.length >= 3) {
+            suffixStripped.push(base.slice(0, -1) + 'ه');
+          }
         }
       }
     }
@@ -269,7 +384,6 @@ export class DictionaryIndex {
 
     if (found.length > 0) return found.slice(0, 6);
 
-    // Fallback to fuzzy substring search
     return this.search(norm, 5)
       .filter((r) => r.entry.k !== 's')
       .map((r) => r.entry);

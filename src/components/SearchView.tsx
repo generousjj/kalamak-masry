@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, Search, Shuffle, Volume2, X } from 'lucide-react';
+import { ChevronRight, Clock, Search, Shuffle, Volume2, X } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic, hasArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
+import type { MorphemeAnalysis } from '../lib/morphology';
 import type { DictionaryIndex } from '../lib/search';
 import type { PronunciationStyle, RawEntry, Topic } from '../lib/types';
 import { EntryRow } from './EntryRow';
@@ -24,14 +25,14 @@ interface SearchViewProps {
   onOpenTopic: (topicId: number) => void;
 }
 
-const STARTER_TILES = [
-  { label: 'Everyday', sub: 'Core 3amiya', topicId: 0, ar: 'عَامّيّة' },
-  { label: 'Food & Drink', sub: '343 entries', topicId: 8, ar: 'أَكْل' },
-  { label: 'Verbs', sub: 'Action roots', topicId: 56, ar: 'أَفْعال' },
-  { label: 'Getting Around', sub: 'Cairo transit', topicId: 13, ar: 'مُواصلات' },
-  { label: 'Time', sub: 'Days & hours', topicId: 50, ar: 'وَقْت' },
-  { label: 'Feelings', sub: 'Moods & vibes', topicId: 32, ar: 'مشاعِر' },
+const SAMPLE_PHRASES = [
+  { q: '3ala mihlak', note: 'on your ease (take your time)' },
+  { q: 'shughlak', note: 'shughl + -ak (your work)' },
+  { q: 'sa7biti', note: 'sa7ba + -i (my girlfriend)' },
+  { q: 'على مهلك', note: 'Arabic phrase breakdown' },
 ];
+
+const QUICK_TOPICS = [0, 8, 56, 13, 50, 32];
 
 export function SearchView({
   query,
@@ -53,7 +54,6 @@ export function SearchView({
   const [kindFilter, setKindFilter] = useState<'all' | 'w' | 'v' | 's'>('all');
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Pick a deterministic Word of the Day (only entries with romanization + audio)
   const wordOfDay = useMemo(() => {
     const candidates = entries.filter((e) => e.k !== 's' && e.r && e.au !== 0 && e.p.length <= 14);
     if (candidates.length === 0) return entries[0];
@@ -62,12 +62,16 @@ export function SearchView({
     return candidates[daySeed % candidates.length];
   }, [entries]);
 
+  const breakdown = useMemo(() => {
+    if (!query.trim()) return null;
+    return index.analyzePhrase(query);
+  }, [query, index]);
+
   const results = useMemo(() => {
     if (!query.trim()) return [];
     return index.search(query, 80, kindFilter);
   }, [query, kindFilter, index]);
 
-  // Press '/' anywhere on desktop to jump into search
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
@@ -89,68 +93,142 @@ export function SearchView({
     if (pick) onSelectEntry(pick);
   };
 
+  const renderSegment = (seg: MorphemeAnalysis, idx: number) => {
+    const gloss = seg.entry ? seg.entry.e : seg.core ? seg.core.en : null;
+    const ar = seg.entry
+      ? getDisplayArabic(seg.entry, showTashkeel)
+      : seg.core
+      ? seg.core.ar
+      : seg.original;
+    const pron = seg.entry
+      ? formatPronunciation(seg.entry, pronunciation)
+      : seg.core
+      ? seg.core.fr
+      : '';
+    const clickable = Boolean(seg.entry);
+
+    return (
+      <div
+        key={`${seg.original}-${idx}`}
+        role={clickable ? 'button' : undefined}
+        tabIndex={clickable ? 0 : undefined}
+        className={`breakdown-row${clickable ? ' clickable' : ''}`}
+        onClick={() => {
+          if (seg.entry) {
+            onCommitSearch(query.trim());
+            onSelectEntry(seg.entry);
+          }
+        }}
+        onKeyDown={(e) => {
+          if (clickable && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onSelectEntry(seg.entry!);
+          }
+        }}
+      >
+        <div className="breakdown-row-left">
+          <div className={`breakdown-gloss${gloss ? '' : ' muted'}`}>
+            {gloss || 'No match in dictionary'}
+          </div>
+          <div className="breakdown-morph">
+            {(() => {
+              const useAr =
+                seg.prefixes.some((p) => hasArabic(p.form)) ||
+                seg.suffixes.some((s) => hasArabic(s.form));
+              return (
+                <>
+                  {seg.prefixes.map((p, i) => (
+                    <span key={`p-${i}`}>
+                      <span className={`morph-part affix${hasArabic(p.form) ? ' ar' : ''}`}>
+                        {p.form}-
+                      </span>{' '}
+                      <span className="morph-role">({p.label})</span>
+                      <span className="morph-plus"> + </span>
+                    </span>
+                  ))}
+                  <span className={`morph-part${useAr ? ' ar' : ''}`}>
+                    {useAr ? ar : pron || seg.original}
+                  </span>
+                  {seg.suffixes.map((s, i) => (
+                    <span key={`s-${i}`}>
+                      <span className="morph-plus"> + </span>
+                      <span className={`morph-part affix${hasArabic(s.form) ? ' ar' : ''}`}>
+                        -{s.form}
+                      </span>{' '}
+                      <span className="morph-role">({s.label})</span>
+                    </span>
+                  ))}
+                </>
+              );
+            })()}
+          </div>
+        </div>
+        <div className="breakdown-ar">{ar}</div>
+      </div>
+    );
+  };
+
   const isRtl = hasArabic(query);
+  const showResultsHeader = query.trim().length > 0;
 
   return (
     <div className="view">
       <div className="view-header">
-        <div className="view-header-row" style={{ marginBottom: 10 }}>
-          <h1 className="view-title">
-            Kalamak <span className="ar-brand">كلامك</span>
-          </h1>
+        <div className="search-row">
+          <form
+            className="search-box-wrap"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (query.trim()) onCommitSearch(query.trim());
+              if (results[0]) onSelectEntry(results[0].entry);
+              else if (breakdown?.segments.find((s) => s.entry)?.entry) {
+                onSelectEntry(breakdown.segments.find((s) => s.entry)!.entry!);
+              }
+            }}
+          >
+            <span className="search-icon">
+              <Search size={16} />
+            </span>
+            <input
+              ref={inputRef}
+              id="dictionary-search-input"
+              type="search"
+              className={`search-input${isRtl ? ' rtl-input' : ''}`}
+              placeholder="Arabic, Franco, phrase, or English…"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+            />
+            {query && (
+              <button
+                type="button"
+                className="search-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  onQueryChange('');
+                  inputRef.current?.focus();
+                }}
+              >
+                <X size={15} />
+              </button>
+            )}
+          </form>
           <button
             type="button"
-            className="chip"
+            className="icon-btn"
             onClick={handleRandom}
-            title="Discover a random word"
+            title="Random word"
             aria-label="Random word"
           >
-            <Shuffle size={13} />
-            Random
+            <Shuffle size={16} />
           </button>
         </div>
 
-        <form
-          className="search-box-wrap"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (query.trim()) onCommitSearch(query.trim());
-            if (results[0]) onSelectEntry(results[0].entry);
-          }}
-        >
-          <span className="search-icon">
-            <Search size={18} />
-          </span>
-          <input
-            ref={inputRef}
-            id="dictionary-search-input"
-            type="search"
-            className={`search-input${isRtl ? ' rtl-input' : ''}`}
-            placeholder="Search Arabic, Franco, or English…"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-          />
-          {query && (
-            <button
-              type="button"
-              className="search-clear"
-              aria-label="Clear search"
-              onClick={() => {
-                onQueryChange('');
-                inputRef.current?.focus();
-              }}
-            >
-              <X size={17} />
-            </button>
-          )}
-        </form>
-
-        {query.trim() && (
-          <div className="chip-row" role="tablist" aria-label="Filter results">
+        {showResultsHeader && (
+          <div className="underline-tabs" role="tablist" aria-label="Filter results">
             {([
               ['all', 'All'],
               ['w', 'Words'],
@@ -162,22 +240,14 @@ export function SearchView({
                 type="button"
                 role="tab"
                 aria-selected={kindFilter === key}
-                className={`chip${kindFilter === key ? ' active' : ''}`}
+                className={`u-tab${kindFilter === key ? ' active' : ''}`}
                 onClick={() => setKindFilter(key)}
               >
                 {label}
               </button>
             ))}
-            <span
-              className="tabular"
-              style={{
-                marginLeft: 'auto',
-                fontSize: 11.5,
-                color: 'var(--ink-muted)',
-                flexShrink: 0,
-              }}
-            >
-              {results.length === 80 ? '80+' : results.length} found
+            <span className="u-tab-meta tabular">
+              {results.length === 80 ? '80+' : results.length}
             </span>
           </div>
         )}
@@ -185,157 +255,165 @@ export function SearchView({
 
       <div className="scroll-area">
         {query.trim() ? (
-          results.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-title">No matches for “{query}”</div>
-              <div style={{ fontSize: 13.5, maxWidth: 280 }}>
-                Try searching with Franco digits (like <strong>3ayesh</strong>, <strong>7ayah</strong>), plain English, or Arabic without vowels.
+          <>
+            {breakdown && breakdown.hasUsefulBreakdown && (
+              <div className="breakdown-block" id="phrase-breakdown">
+                <div className="breakdown-header">
+                  <span>
+                    {breakdown.segments.length > 1 ? 'Phrase Breakdown' : 'Root & Affixes'}
+                  </span>
+                  <span style={{ fontWeight: 500, letterSpacing: 0, textTransform: 'none' }}>
+                    {breakdown.segments.filter((s) => s.entry || s.core).length}/
+                    {breakdown.segments.length} matched
+                  </span>
+                </div>
+                {breakdown.segments.map((seg, i) => renderSegment(seg, i))}
               </div>
-            </div>
-          ) : (
-            <div className="entry-list">
-              {results.map(({ entry }) => (
-                <EntryRow
-                  key={entry.i}
-                  entry={entry}
-                  selected={selectedId === entry.i}
-                  bookmarked={bookmarks.has(entry.i)}
-                  playingId={playingId}
-                  pronunciation={pronunciation}
-                  showTashkeel={showTashkeel}
-                  onSelect={(e) => {
-                    onCommitSearch(query.trim());
-                    onSelectEntry(e);
-                  }}
-                />
-              ))}
-            </div>
-          )
+            )}
+
+            {results.length === 0 && !breakdown?.hasUsefulBreakdown ? (
+              <div className="empty-state">
+                <div className="empty-state-title">No matches for “{query}”</div>
+                <div style={{ fontSize: 13, maxWidth: 270 }}>
+                  Try Arabic script, Franco (like 3ayesh, 3ala mihlak), or English.
+                </div>
+              </div>
+            ) : results.length > 0 ? (
+              <div className="entry-list">
+                {results.map(({ entry }) => (
+                  <EntryRow
+                    key={entry.i}
+                    entry={entry}
+                    selected={selectedId === entry.i}
+                    bookmarked={bookmarks.has(entry.i)}
+                    playingId={playingId}
+                    pronunciation={pronunciation}
+                    showTashkeel={showTashkeel}
+                    onSelect={(e) => {
+                      onCommitSearch(query.trim());
+                      onSelectEntry(e);
+                    }}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </>
         ) : (
-          <div className="search-home">
+          <div>
             {wordOfDay && (
-              <div
-                role="button"
-                tabIndex={0}
-                className="word-of-day"
-                onClick={() => onSelectEntry(wordOfDay)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectEntry(wordOfDay);
-                  }
-                }}
-              >
-                <div className="wod-top">
-                  <span className="wod-badge">Word of the Day</span>
+              <>
+                <div className="k-section-head">
+                  <span>Word of the Day</span>
                   {wordOfDay.au !== 0 && (
                     <button
                       type="button"
-                      className={`icon-btn${playingId === wordOfDay.i ? ' playing' : ''}`}
-                      aria-label="Play word of the day"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void audioManager.play(wordOfDay);
-                      }}
+                      className="text-link"
+                      style={{ textTransform: 'none', letterSpacing: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      onClick={() => void audioManager.play(wordOfDay)}
                     >
-                      <Volume2 size={18} />
+                      <Volume2 size={13} />
+                      Listen
                     </button>
                   )}
                 </div>
-                <div className="wod-ar">{getDisplayArabic(wordOfDay, showTashkeel)}</div>
-                {wordOfDay.r && (
-                  <div className="wod-pron">
-                    {formatPronunciation(wordOfDay, pronunciation)}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className="wod-row"
+                  onClick={() => onSelectEntry(wordOfDay)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectEntry(wordOfDay);
+                    }
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    {wordOfDay.r && (
+                      <div className="wod-pron">
+                        {formatPronunciation(wordOfDay, pronunciation)}
+                      </div>
+                    )}
+                    <div className="wod-en">{wordOfDay.e}</div>
                   </div>
-                )}
-                <div className="wod-en">{wordOfDay.e}</div>
-              </div>
+                  <div className="wod-ar">{getDisplayArabic(wordOfDay, showTashkeel)}</div>
+                </div>
+              </>
             )}
 
             {recentSearches.length > 0 && (
-              <div>
-                <div className="section-label">
-                  <span>Recent Searches</span>
-                  <button type="button" className="section-action" onClick={onClearRecent}>
+              <>
+                <div className="k-section-head">
+                  <span>Recent</span>
+                  <button type="button" className="text-link" style={{ textTransform: 'none', letterSpacing: 0 }} onClick={onClearRecent}>
                     Clear
                   </button>
                 </div>
-                <div className="recent-chips">
-                  {recentSearches.map((item) => (
+                <div>
+                  {recentSearches.slice(0, 6).map((item) => (
                     <button
                       key={item}
                       type="button"
-                      className="recent-chip"
+                      className="index-row"
                       onClick={() => onQueryChange(item)}
                     >
-                      <Clock size={12} />
-                      <span className={hasArabic(item) ? 'ar' : undefined}>{item}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}>
+                        <Clock size={13} color="var(--ink-muted)" />
+                        <span className={`index-row-label${hasArabic(item) ? ' ar' : ''}`}>
+                          {item}
+                        </span>
+                      </span>
+                      <ChevronRight size={14} color="var(--ink-muted)" />
                     </button>
                   ))}
                 </div>
-              </div>
+              </>
             )}
 
+            <div className="k-section-head">
+              <span>Phrase Breakdown</span>
+            </div>
             <div>
-              <div className="section-label">
-                <span>Try Searching</span>
-              </div>
-              <div className="recent-chips">
-                {['3ayesh', '7ayah', '2ahwa', 'coffee', 'to live', 'مصر', 'shokran'].map((ex) => (
+              {SAMPLE_PHRASES.map((item) => (
+                <button
+                  key={item.q}
+                  type="button"
+                  className="index-row"
+                  onClick={() => onQueryChange(item.q)}
+                >
+                  <span className={`index-row-label${hasArabic(item.q) ? ' ar' : ''}`}>
+                    {item.q}
+                  </span>
+                  <span className="index-row-meta">{item.note}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="k-section-head">
+              <span>Chapters</span>
+              <span style={{ fontWeight: 500, letterSpacing: 0, textTransform: 'none' }} className="tabular">
+                {entries.length.toLocaleString()} entries
+              </span>
+            </div>
+            <div>
+              {QUICK_TOPICS.map((tid) => {
+                const topic = topics.find((t) => t.id === tid);
+                if (!topic) return null;
+                return (
                   <button
-                    key={ex}
+                    key={topic.id}
                     type="button"
-                    className="recent-chip"
-                    onClick={() => onQueryChange(ex)}
+                    className="index-row"
+                    onClick={() => onOpenTopic(topic.id)}
                   >
-                    <span className={hasArabic(ex) ? 'ar' : undefined}>{ex}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                      <span className="topic-code">{topic.code}</span>
+                      <span className="index-row-label">{topic.name}</span>
+                    </span>
+                    <span className="index-row-meta tabular">{topic.count}</span>
                   </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <div className="section-label">
-                <span>Quick Topics</span>
-              </div>
-              <div className="quick-grid">
-                {STARTER_TILES.map((tile) => {
-                  const topic = topics.find((t) => t.id === tile.topicId);
-                  if (!topic) return null;
-                  return (
-                    <button
-                      key={tile.topicId}
-                      type="button"
-                      className="quick-tile"
-                      onClick={() => onOpenTopic(topic.id)}
-                    >
-                      <div>
-                        <div style={{ fontWeight: 600, fontSize: 13.5 }}>{topic.name}</div>
-                        <div className="quick-tile-sub tabular">{topic.count} entries</div>
-                      </div>
-                      <span className="quick-tile-ar">{tile.ar}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="hero-card">
-              <img src="./icons/icon-192.png" alt="Kalamak icon" className="hero-icon" />
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 14.5 }}>Offline Masry Dictionary</div>
-                <div className="hero-stats tabular">
-                  <span>
-                    <strong>{entries.length.toLocaleString()}</strong> entries
-                  </span>
-                  <span>
-                    <strong>{topics.length}</strong> topics
-                  </span>
-                  <span>
-                    <strong>100%</strong> audio
-                  </span>
-                </div>
-              </div>
+                );
+              })}
             </div>
           </div>
         )}

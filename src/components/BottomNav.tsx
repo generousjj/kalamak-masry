@@ -20,7 +20,6 @@ export function BottomNav({ activeTab, onSelect, dueCount }: BottomNavProps) {
     <nav className="nav-bar" aria-label="Main navigation">
       <div className="nav-brand">
         <img src="./icons/icon-192.png" alt="Kalamak" />
-        <span>KALAMAK</span>
       </div>
       {ITEMS.map(({ id, label, Icon }) => {
         const active = activeTab === id;
@@ -33,7 +32,7 @@ export function BottomNav({ activeTab, onSelect, dueCount }: BottomNavProps) {
             onClick={() => onSelect(id)}
             aria-current={active ? 'page' : undefined}
           >
-            <Icon size={21} strokeWidth={active ? 2.3 : 1.9} />
+            <Icon size={20} strokeWidth={active ? 2.15 : 1.75} />
             <span>{label}</span>
             {id === 'study' && dueCount > 0 && (
               <span className="nav-badge tabular" aria-label={`${dueCount} cards due`}>

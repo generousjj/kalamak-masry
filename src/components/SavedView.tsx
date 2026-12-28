@@ -62,30 +62,30 @@ export function SavedView({
       .filter((e): e is RawEntry => Boolean(e));
     return (
       <div className="view">
-        <div className="view-header">
+        <div className="view-header with-pad">
           <div className="view-header-row">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button
                 type="button"
                 className="icon-btn"
                 onClick={() => setOpenListId(null)}
                 aria-label="Back to lists"
               >
-                <ArrowLeft size={20} />
+                <ArrowLeft size={19} />
               </button>
               <div>
-                <h1 className="view-title" style={{ fontSize: 18 }}>
+                <h1 className="view-title" style={{ fontSize: 16 }}>
                   {openList.name}
                 </h1>
                 <div className="view-subtitle tabular">{items.length} entries</div>
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               {items.length > 0 && (
                 <button
                   type="button"
-                  className="chip active"
-                  style={{ height: 32 }}
+                  className="text-link"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                   onClick={() => onStudyIds(openList.name, openList.entryIds)}
                 >
                   <GraduationCap size={14} />
@@ -101,7 +101,7 @@ export function SavedView({
                   setOpenListId(null);
                 }}
               >
-                <Trash2 size={17} color="var(--danger)" />
+                <Trash2 size={16} color="var(--danger)" />
               </button>
             </div>
           </div>
@@ -109,8 +109,8 @@ export function SavedView({
         <div className="scroll-area">
           {items.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-title">This list is empty</div>
-              <div style={{ fontSize: 13.5 }}>Open any word and tap “List” to add it here.</div>
+              <div className="empty-state-title">Empty list</div>
+              <div style={{ fontSize: 13 }}>Add words from any entry card.</div>
             </div>
           ) : (
             <div className="entry-list">
@@ -131,10 +131,10 @@ export function SavedView({
                     type="button"
                     className="icon-btn"
                     style={{ marginRight: 6 }}
-                    aria-label={`Remove ${entry.e} from list`}
+                    aria-label={`Remove ${entry.e}`}
                     onClick={() => onRemoveFromList(openList.id, entry.i)}
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
               ))}
@@ -148,12 +148,13 @@ export function SavedView({
   return (
     <div className="view">
       <div className="view-header">
-        <div className="view-header-row">
+        <div className="view-header-row" style={{ marginBottom: 4 }}>
           <h1 className="view-title">Saved</h1>
           {subTab === 'bookmarks' && bookmarkEntries.length > 0 && (
             <button
               type="button"
-              className="chip active"
+              className="text-link"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
               onClick={() => onStudyIds('Saved Words', bookmarks)}
             >
               <GraduationCap size={14} />
@@ -161,12 +162,12 @@ export function SavedView({
             </button>
           )}
           {subTab === 'history' && historyEntries.length > 0 && (
-            <button type="button" className="section-action" onClick={onClearHistory}>
+            <button type="button" className="text-link" onClick={onClearHistory}>
               Clear
             </button>
           )}
         </div>
-        <div className="chip-row" role="tablist">
+        <div className="underline-tabs" role="tablist">
           {([
             ['bookmarks', `Bookmarks (${bookmarks.length})`],
             ['lists', `Lists (${lists.length})`],
@@ -177,7 +178,7 @@ export function SavedView({
               type="button"
               role="tab"
               aria-selected={subTab === key}
-              className={`chip${subTab === key ? ' active' : ''}`}
+              className={`u-tab${subTab === key ? ' active' : ''}`}
               onClick={() => setSubTab(key)}
             >
               {label}
@@ -191,8 +192,8 @@ export function SavedView({
           (bookmarkEntries.length === 0 ? (
             <div className="empty-state">
               <div className="empty-state-title">No bookmarks yet</div>
-              <div style={{ fontSize: 13.5, maxWidth: 260 }}>
-                Tap the star icon on any dictionary entry to keep it handy and practice with flashcards.
+              <div style={{ fontSize: 13, maxWidth: 250 }}>
+                Star any entry to save it here for review.
               </div>
             </div>
           ) : (
@@ -213,7 +214,7 @@ export function SavedView({
           ))}
 
         {subTab === 'lists' && (
-          <div className="content-narrow">
+          <div>
             <form
               className="list-input-row"
               onSubmit={(e) => {
@@ -227,38 +228,31 @@ export function SavedView({
               <input
                 type="text"
                 className="text-input"
-                placeholder="New list (e.g. Ordering Coffee)"
+                placeholder="New list name…"
                 value={newListName}
                 onChange={(e) => setNewListName(e.target.value)}
               />
-              <button type="submit" className="action-btn primary" disabled={!newListName.trim()}>
-                <FolderPlus size={16} />
+              <button type="submit" className="btn primary" disabled={!newListName.trim()}>
+                <FolderPlus size={14} />
                 Create
               </button>
             </form>
 
             {lists.length === 0 ? (
               <div className="empty-state">
-                <div className="empty-state-title">Create custom word lists</div>
-                <div style={{ fontSize: 13.5, maxWidth: 270 }}>
-                  Group vocabulary by lesson, trip, or conversation topic — every list doubles as a flashcard deck.
-                </div>
+                <div className="empty-state-title">No custom lists</div>
+                <div style={{ fontSize: 13 }}>Every list works as a flashcard deck.</div>
               </div>
             ) : (
               lists.map((list) => (
                 <button
                   key={list.id}
                   type="button"
-                  className="deck-card"
+                  className="deck-row"
                   onClick={() => setOpenListId(list.id)}
                 >
-                  <div>
-                    <div className="deck-title">{list.name}</div>
-                    <div className="deck-sub tabular">
-                      {list.entryIds.length} {list.entryIds.length === 1 ? 'entry' : 'entries'}
-                    </div>
-                  </div>
-                  <span className="deck-pill">Open</span>
+                  <div className="deck-title">{list.name}</div>
+                  <span className="topic-count tabular">{list.entryIds.length}</span>
                 </button>
               ))
             )}
@@ -268,8 +262,8 @@ export function SavedView({
         {subTab === 'history' &&
           (historyEntries.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-state-title">No recently viewed words</div>
-              <div style={{ fontSize: 13.5 }}>Words you open will appear here for quick recall.</div>
+              <div className="empty-state-title">No history yet</div>
+              <div style={{ fontSize: 13 }}>Entries you open appear here.</div>
             </div>
           ) : (
             <div className="entry-list">

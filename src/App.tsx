@@ -9,6 +9,7 @@ import { SettingsView } from './components/SettingsView';
 import { StudyView, type ActiveDeck } from './components/StudyView';
 import { WordPopup } from './components/WordPopup';
 import { audioManager } from './lib/audio';
+import type { MorphemeAnalysis } from './lib/morphology';
 import { DictionaryIndex } from './lib/search';
 import { isCardDue, reviewCard, type ReviewGrade } from './lib/srs';
 import {
@@ -32,10 +33,10 @@ import type {
 
 function useIsDesktop() {
   const [desktop, setDesktop] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth >= 900
+    () => typeof window !== 'undefined' && window.innerWidth >= 880
   );
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 900px)');
+    const mq = window.matchMedia('(min-width: 880px)');
     const handler = () => setDesktop(mq.matches);
     handler();
     mq.addEventListener('change', handler);
@@ -65,7 +66,11 @@ export function App() {
   const [reviewStats, setReviewStats] = useState<ReviewStats>(getDefaultStats);
 
   const [playingId, setPlayingId] = useState<number | null>(null);
-  const [wordPopup, setWordPopup] = useState<{ token: string; matches: RawEntry[] } | null>(null);
+  const [wordPopup, setWordPopup] = useState<{
+    token: string;
+    analysis?: MorphemeAnalysis;
+    matches: RawEntry[];
+  } | null>(null);
   const [listModalEntry, setListModalEntry] = useState<RawEntry | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -301,8 +306,8 @@ export function App() {
   const handleTapWord = useCallback(
     (token: string) => {
       if (!index) return;
-      const matches = index.lookupWordToken(token);
-      setWordPopup({ token, matches });
+      const { analysis, matches } = index.lookupWordWithMorphology(token);
+      setWordPopup({ token, analysis, matches });
     },
     [index]
   );
@@ -397,6 +402,7 @@ export function App() {
         else setMobileDetailOpen(false);
       }}
       onToggleBookmark={handleToggleBookmark}
+      onChangePronunciation={(style) => updateSettings({ pronunciation: style })}
       onOpenAddToList={setListModalEntry}
       onOpenTopic={handleOpenTopic}
       onSelectEntry={handleSelectEntry}
@@ -506,12 +512,8 @@ export function App() {
             {detailNode || (
               <div className="detail-empty">
                 <div className="detail-empty-ar">كلامك</div>
-                <div style={{ fontWeight: 600, fontSize: 16, color: 'var(--ink-secondary)' }}>
-                  Select any word to read its card
-                </div>
-                <div style={{ fontSize: 13.5, maxWidth: 280 }}>
-                  Press <kbd>/</kbd> to search across Arabic, Franco-Arabic, or English, and{' '}
-                  <kbd>A</kbd> to hear the audio clip.
+                <div style={{ fontSize: 13.5, maxWidth: 260 }}>
+                  Select an entry, or type a phrase like <strong>3ala mihlak</strong> to break it down.
                 </div>
               </div>
             )}
@@ -528,6 +530,7 @@ export function App() {
       {wordPopup && (
         <WordPopup
           token={wordPopup.token}
+          analysis={wordPopup.analysis}
           matches={wordPopup.matches}
           bookmarks={bookmarkSet}
           playingId={playingId}

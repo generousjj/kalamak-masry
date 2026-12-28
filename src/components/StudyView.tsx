@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Flame, Gauge, Volume2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Gauge, Volume2 } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
 import { isCardDue, previewInterval, type ReviewGrade } from '../lib/srs';
@@ -70,7 +70,6 @@ export function StudyView({
     [srs]
   );
 
-  // Initialize queue whenever activeDeck changes
   useEffect(() => {
     if (!activeDeck) {
       setQueue([]);
@@ -96,7 +95,6 @@ export function StudyView({
 
   const currentEntry = queue.length > 0 ? byId.get(queue[0]) ?? null : null;
 
-  // Auto-play audio on card display when prompt is Arabic (or on reveal if prompt is English)
   useEffect(() => {
     if (!currentEntry || !settings.autoPlayAudio || currentEntry.au === 0) return;
     if (settings.flashcardPrompt === 'arabic' && !revealed) {
@@ -111,10 +109,8 @@ export function StudyView({
     onGrade(currentEntry.i, grade);
     const [, ...rest] = queue;
     if (grade === 'again') {
-      // Re-insert shortly in the same session so learner gets immediate reinforcement
       const pos = Math.min(2, rest.length);
-      const nextQueue = [...rest.slice(0, pos), currentEntry.i, ...rest.slice(pos)];
-      setQueue(nextQueue);
+      setQueue([...rest.slice(0, pos), currentEntry.i, ...rest.slice(pos)]);
     } else {
       setQueue(rest);
       setDoneCount((c) => c + 1);
@@ -122,7 +118,6 @@ export function StudyView({
     setRevealed(false);
   };
 
-  // Keyboard shortcuts for desktop power users (Space to reveal, 1-4 to grade, A to replay audio)
   useEffect(() => {
     if (!activeDeck || !currentEntry) return;
     const onKey = (e: KeyboardEvent) => {
@@ -148,33 +143,33 @@ export function StudyView({
 
     return (
       <div className="view">
-        <div className="view-header">
+        <div className="view-header with-pad">
           <div className="view-header-row">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button
                 type="button"
                 className="icon-btn"
                 aria-label="Exit study session"
                 onClick={() => onStartDeck(null)}
               >
-                <ArrowLeft size={20} />
+                <ArrowLeft size={19} />
               </button>
               <div>
-                <h1 className="view-title" style={{ fontSize: 17 }}>
+                <h1 className="view-title" style={{ fontSize: 16 }}>
                   {activeDeck.label}
                 </h1>
                 <div className="view-subtitle tabular">
-                  {doneCount} / {initialTotal} done
+                  {doneCount} / {initialTotal} reviewed
                 </div>
               </div>
             </div>
             {currentEntry && (
               <button
                 type="button"
-                className="chip"
+                className="text-link"
                 onClick={() => onOpenEntry(currentEntry)}
               >
-                Details
+                Entry
               </button>
             )}
           </div>
@@ -187,17 +182,17 @@ export function StudyView({
 
           {!currentEntry ? (
             <div className="empty-state" style={{ margin: 'auto 0' }}>
-              <CheckCircle2 size={46} color="var(--success)" strokeWidth={1.8} />
-              <div className="empty-state-title" style={{ fontSize: 20, marginTop: 6 }}>
+              <CheckCircle2 size={38} color="var(--success)" strokeWidth={1.7} />
+              <div className="empty-state-title" style={{ fontSize: 18, marginTop: 4 }}>
                 Session complete
               </div>
-              <div style={{ fontSize: 14, maxWidth: 280 }}>
-                Nice work! Reviewed <strong>{doneCount}</strong> {doneCount === 1 ? 'card' : 'cards'} in {activeDeck.label}.
+              <div style={{ fontSize: 13.5, maxWidth: 260 }}>
+                Reviewed {doneCount} {doneCount === 1 ? 'card' : 'cards'} in {activeDeck.label}.
               </div>
               <button
                 type="button"
-                className="action-btn primary"
-                style={{ marginTop: 14 }}
+                className="btn primary"
+                style={{ marginTop: 12 }}
                 onClick={() => onStartDeck(null)}
               >
                 Back to Decks
@@ -225,7 +220,7 @@ export function StudyView({
                         void audioManager.play(currentEntry, 0.72);
                       }}
                     >
-                      <Gauge size={18} />
+                      <Gauge size={16} />
                     </button>
                     <button
                       type="button"
@@ -236,7 +231,7 @@ export function StudyView({
                         void audioManager.play(currentEntry);
                       }}
                     >
-                      <Volume2 size={20} />
+                      <Volume2 size={18} />
                     </button>
                   </div>
                 )}
@@ -256,8 +251,8 @@ export function StudyView({
                         <div className="fc-divider" />
                         <div className="fc-en">{currentEntry.e}</div>
                         {currentEntry.pl && (
-                          <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)' }}>
-                            Plural / Alt: <span className="ar" style={{ fontSize: 18 }}>{currentEntry.pl}</span>
+                          <div style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
+                            Plural: <span className="ar" style={{ fontSize: 17, color: 'var(--ink-secondary)' }}>{currentEntry.pl}</span>
                           </div>
                         )}
                       </>
@@ -265,7 +260,7 @@ export function StudyView({
                   </>
                 ) : (
                   <>
-                    <div className="fc-en" style={{ fontSize: 28 }}>
+                    <div className="fc-en" style={{ fontSize: 26 }}>
                       {currentEntry.e}
                     </div>
                     {revealed && (
@@ -284,7 +279,7 @@ export function StudyView({
                   </>
                 )}
 
-                {!revealed && <div className="fc-hint">Tap card or press Space to reveal</div>}
+                {!revealed && <div className="fc-hint">Tap to reveal</div>}
               </div>
 
               {!revealed ? (
@@ -325,120 +320,105 @@ export function StudyView({
 
   return (
     <div className="view">
-      <div className="view-header">
-        <h1 className="view-title">Study</h1>
-        <div className="view-subtitle">Spaced repetition flashcards backed by native audio</div>
+      <div className="view-header with-pad">
+        <div className="view-header-row">
+          <h1 className="view-title">Study</h1>
+          <span className="view-subtitle tabular">{learnedCount} learned</span>
+        </div>
       </div>
 
       <div className="scroll-area">
-        <div className="content-narrow">
-          <div className="study-stats-row">
-            <div className="stat-card">
-              <div className="stat-val accent">{dueIds.length}</div>
-              <div className="stat-label">Due Now</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-val">{reviewStats.reviewedToday}</div>
-              <div className="stat-label">Today</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-val gold" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <Flame size={18} />
-                {reviewStats.streak}
-              </div>
-              <div className="stat-label">Day Streak</div>
-            </div>
+        <div className="study-stats">
+          <div className="stat-cell">
+            <div className="stat-val accent">{dueIds.length}</div>
+            <div className="stat-label">Due</div>
           </div>
-
-          <div className="section-label">
-            <span>Review Decks</span>
-            <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>
-              {learnedCount} learned
-            </span>
+          <div className="stat-cell">
+            <div className="stat-val">{reviewStats.reviewedToday}</div>
+            <div className="stat-label">Today</div>
           </div>
+          <div className="stat-cell">
+            <div className="stat-val">{reviewStats.streak}</div>
+            <div className="stat-label">Streak</div>
+          </div>
+        </div>
 
+        <div className="k-section-head" style={{ paddingTop: 8 }}>
+          <span>Decks</span>
+        </div>
+
+        <button
+          type="button"
+          className="deck-row"
+          disabled={dueIds.length === 0}
+          style={{ opacity: dueIds.length === 0 ? 0.5 : 1, borderTop: '1px solid var(--rule)' }}
+          onClick={() => onStartDeck({ label: 'Due Today', entryIds: dueIds })}
+        >
+          <div>
+            <div className="deck-title">Due for Review</div>
+            <div className="deck-sub">Scheduled cards ready right now</div>
+          </div>
+          <span className="deck-count">{dueIds.length}</span>
+        </button>
+
+        <button
+          type="button"
+          className="deck-row"
+          disabled={bookmarks.length === 0}
+          style={{ opacity: bookmarks.length === 0 ? 0.5 : 1 }}
+          onClick={() => onStartDeck({ label: 'Saved Words', entryIds: bookmarks })}
+        >
+          <div>
+            <div className="deck-title">Bookmarks</div>
+            <div className="deck-sub">Every starred word</div>
+          </div>
+          <span className="deck-count">{bookmarks.length}</span>
+        </button>
+
+        {lists.map((list) => (
           <button
+            key={list.id}
             type="button"
-            className="deck-card"
-            disabled={dueIds.length === 0}
-            style={{ opacity: dueIds.length === 0 ? 0.6 : 1 }}
-            onClick={() => onStartDeck({ label: 'Due Today', entryIds: dueIds })}
+            className="deck-row"
+            disabled={list.entryIds.length === 0}
+            style={{ opacity: list.entryIds.length === 0 ? 0.5 : 1 }}
+            onClick={() => onStartDeck({ label: list.name, entryIds: list.entryIds })}
           >
             <div>
-              <div className="deck-title">Due for Review</div>
-              <div className="deck-sub">
-                {dueIds.length > 0
-                  ? 'Cards scheduled by SM-2 for right now'
-                  : 'All caught up — start a topic deck below!'}
-              </div>
+              <div className="deck-title">{list.name}</div>
+              <div className="deck-sub">Custom list</div>
             </div>
-            <span className="deck-pill">{dueIds.length}</span>
+            <span className="deck-count">{list.entryIds.length}</span>
           </button>
+        ))}
 
-          <button
-            type="button"
-            className="deck-card"
-            disabled={bookmarks.length === 0}
-            style={{ opacity: bookmarks.length === 0 ? 0.6 : 1 }}
-            onClick={() => onStartDeck({ label: 'Saved Words', entryIds: bookmarks })}
-          >
-            <div>
-              <div className="deck-title">Bookmarked Words</div>
-              <div className="deck-sub">
-                {bookmarks.length > 0
-                  ? 'Practice every word you starred'
-                  : 'Star words in the dictionary to build your deck'}
-              </div>
-            </div>
-            <span className="deck-pill">{bookmarks.length}</span>
-          </button>
-
-          {lists.map((list) => (
+        <div className="k-section-head">
+          <span>Topics</span>
+        </div>
+        {starterTopics.map((topic, idx) => {
+          const topicIds = entries.filter((e) => e.t === topic.id).map((e) => e.i);
+          const reviewed = topicIds.filter((id) => srs[String(id)]).length;
+          return (
             <button
-              key={list.id}
+              key={topic.id}
               type="button"
-              className="deck-card"
-              disabled={list.entryIds.length === 0}
-              style={{ opacity: list.entryIds.length === 0 ? 0.6 : 1 }}
-              onClick={() => onStartDeck({ label: list.name, entryIds: list.entryIds })}
+              className="deck-row"
+              style={idx === 0 ? { borderTop: '1px solid var(--rule)' } : undefined}
+              onClick={() => onStartDeck({ label: topic.name, entryIds: topicIds })}
             >
-              <div>
-                <div className="deck-title">{list.name}</div>
-                <div className="deck-sub">Custom list</div>
-              </div>
-              <span className="deck-pill">{list.entryIds.length}</span>
-            </button>
-          ))}
-
-          <div className="section-label" style={{ marginTop: 22 }}>
-            <span>Start a Topic Deck</span>
-          </div>
-          {starterTopics.map((topic) => {
-            const topicIds = entries.filter((e) => e.t === topic.id).map((e) => e.i);
-            const reviewed = topicIds.filter((id) => srs[String(id)]).length;
-            return (
-              <button
-                key={topic.id}
-                type="button"
-                className="deck-card"
-                onClick={() => onStartDeck({ label: topic.name, entryIds: topicIds })}
-              >
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+                <span className="topic-code">{topic.code}</span>
                 <div>
-                  <div className="deck-title">
-                    <span style={{ color: 'var(--accent)', fontSize: 12.5, marginRight: 6 }} className="tabular">
-                      {topic.code}
-                    </span>
-                    {topic.name}
-                  </div>
+                  <div className="deck-title">{topic.name}</div>
                   <div className="deck-sub tabular">
                     {reviewed} / {topic.count} started
                   </div>
                 </div>
-                <span className="deck-pill">{topic.count}</span>
-              </button>
-            );
-          })}
-        </div>
+              </div>
+              <span className="topic-count">{topic.count}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

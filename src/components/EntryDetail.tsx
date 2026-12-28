@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  ChevronRight,
   Copy,
   FolderPlus,
-  Gauge,
   GraduationCap,
   Star,
   Volume2,
@@ -34,6 +34,7 @@ interface EntryDetailProps {
   isOverlay?: boolean;
   onClose?: () => void;
   onToggleBookmark: (id: number) => void;
+  onChangePronunciation: (style: PronunciationStyle) => void;
   onOpenAddToList: (entry: RawEntry) => void;
   onOpenTopic: (topicId: number) => void;
   onSelectEntry: (entry: RawEntry) => void;
@@ -53,6 +54,7 @@ export function EntryDetail({
   isOverlay,
   onClose,
   onToggleBookmark,
+  onChangePronunciation,
   onOpenAddToList,
   onOpenTopic,
   onSelectEntry,
@@ -83,7 +85,7 @@ export function EntryDetail({
     try {
       await navigator.clipboard.writeText(arDisplay);
       setCopied(true);
-      onToast('Copied Arabic text');
+      onToast('Copied Arabic');
       window.setTimeout(() => setCopied(false), 1400);
     } catch {
       onToast('Could not copy');
@@ -124,41 +126,64 @@ export function EntryDetail({
   };
 
   return (
-    <div className={isOverlay ? 'detail-overlay' : 'view'} style={{ background: 'var(--bg-elevated)' }}>
+    <div className={isOverlay ? 'detail-overlay' : 'view'}>
       <div className="detail-topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
           {isOverlay && onClose ? (
             <button type="button" className="icon-btn" onClick={onClose} aria-label="Back">
-              <ArrowLeft size={21} />
+              <ArrowLeft size={20} />
             </button>
           ) : null}
           {topic ? (
             <button
               type="button"
-              className="info-pill topic"
+              className="detail-breadcrumb"
               onClick={() => onOpenTopic(topic.id)}
             >
-              {topic.code} · {topic.name}
+              <span className="tabular">{topic.code}</span>
+              <ChevronRight size={12} style={{ opacity: 0.6 }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {topic.name}
+              </span>
             </button>
           ) : null}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        <div className="detail-toolbar">
           <button
             type="button"
-            className="chip"
-            style={{
-              height: 30,
-              fontSize: 11.5,
-              fontWeight: 600,
-              background: localTashkeel ? 'var(--accent-soft)' : 'var(--bg-subtle)',
-              color: localTashkeel ? 'var(--accent)' : 'var(--ink-secondary)',
-              borderColor: 'transparent',
-            }}
+            className={`tashkeel-toggle${localTashkeel ? ' on' : ''}`}
             onClick={() => setLocalTashkeel((v) => !v)}
-            title="Toggle vowel marks (tashkeel)"
+            title="Toggle Arabic vowel marks (tashkeel)"
           >
-            Vowels {localTashkeel ? 'ON' : 'OFF'}
+            {localTashkeel ? 'Vowels' : 'Plain'}
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => void handleCopy()}
+            aria-label="Copy Arabic"
+            title="Copy Arabic"
+          >
+            {copied ? <Check size={16} color="var(--success)" /> : <Copy size={16} />}
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => onOpenAddToList(entry)}
+            aria-label="Add to list"
+            title="Add to list"
+          >
+            <FolderPlus size={17} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => onStudyEntry(entry)}
+            aria-label="Study as flashcard"
+            title={srsCard ? 'Review card' : 'Study as flashcard'}
+          >
+            <GraduationCap size={17} />
           </button>
           <button
             type="button"
@@ -167,198 +192,167 @@ export function EntryDetail({
             aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark entry'}
             title={bookmarked ? 'Bookmarked' : 'Bookmark'}
           >
-            <Star size={19} fill={bookmarked ? 'var(--gold)' : 'none'} />
+            <Star size={17} fill={bookmarked ? 'var(--gold)' : 'none'} />
           </button>
           {!isOverlay && onClose ? (
-            <button type="button" className="icon-btn" onClick={onClose} aria-label="Close detail">
-              <X size={19} />
+            <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+              <X size={17} />
             </button>
           ) : null}
         </div>
       </div>
 
       <div className="detail-body">
-        <div className="detail-headword-block">
+        <div className="detail-headword-row">
+          {hasAudio && (
+            <div className="detail-audio-controls">
+              <button
+                type="button"
+                id="detail-play-audio"
+                className={`play-circle${isPlaying ? ' playing' : ''}`}
+                aria-label="Listen"
+                title="Listen (A)"
+                onClick={() => void audioManager.play(entry, 1)}
+              >
+                <Volume2 size={19} />
+              </button>
+              <button
+                type="button"
+                className="slow-link"
+                onClick={() => void audioManager.play(entry, 0.72)}
+                title="Play at 0.72× speed"
+              >
+                0.7×
+              </button>
+            </div>
+          )}
+
           <div className={`detail-arabic selectable${entry.k === 's' ? ' is-sentence' : ''}`}>
             {entry.k === 's' || arDisplay.includes(' ')
               ? renderTappableArabic(arDisplay)
               : arDisplay}
           </div>
+        </div>
 
-          {pluralDisplay ? (
-            <div className="detail-plural-line">
-              {entry.plr ? (
-                <span>{formatRawRomanization(entry.plr, pronunciation)}</span>
-              ) : null}
-              <span className="ar">{pluralDisplay}</span>
-              <span className="mini-tag">Plural / Alt</span>
-            </div>
-          ) : null}
-
+        <div className="detail-pron-line">
           {pronDisplay ? (
-            <div className="detail-pron-row">
+            <>
               <span className="detail-pron selectable">{pronDisplay}</span>
-            </div>
+              <span className="pron-switcher" role="group" aria-label="Pronunciation style">
+                {([
+                  ['franco', 'Franco'],
+                  ['simple', 'Simple'],
+                  ['linguistic', 'ECAV'],
+                ] as [PronunciationStyle, string][]).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    className={`pron-sw-btn${pronunciation === val ? ' active' : ''}`}
+                    onClick={() => onChangePronunciation(val)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </span>
+            </>
           ) : (
-            <div className="detail-pron-row">
-              <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
-                Audio available — no romanization in source deck
-              </span>
-            </div>
-          )}
-
-          <div className="detail-en selectable">
-            {entry.e}
-            {entry.sn ? (
-              <span style={{ color: 'var(--ink-muted)', fontSize: 16, fontWeight: 500 }}>
-                {' '}
-                (sense {entry.sn})
-              </span>
-            ) : null}
-          </div>
-
-          <div className="detail-actions">
-            {hasAudio && (
-              <>
-                <button
-                  type="button"
-                  id="detail-play-audio"
-                  className="action-btn primary"
-                  onClick={() => void audioManager.play(entry, 1)}
-                >
-                  <Volume2 size={17} />
-                  {isPlaying ? 'Playing…' : 'Listen'}
-                </button>
-                <button
-                  type="button"
-                  className="action-btn"
-                  onClick={() => void audioManager.play(entry, 0.72)}
-                  title="Play slowly at 0.72× speed"
-                >
-                  <Gauge size={16} />
-                  Slow
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              className={`action-btn${bookmarked ? ' gold' : ''}`}
-              onClick={() => onToggleBookmark(entry.i)}
-            >
-              <Star size={16} fill={bookmarked ? 'var(--gold)' : 'none'} />
-              {bookmarked ? 'Saved' : 'Save'}
-            </button>
-            <button
-              type="button"
-              className="action-btn"
-              onClick={() => onOpenAddToList(entry)}
-            >
-              <FolderPlus size={16} />
-              List
-            </button>
-            <button
-              type="button"
-              className="action-btn"
-              onClick={() => void handleCopy()}
-            >
-              {copied ? <Check size={16} /> : <Copy size={16} />}
-              {copied ? 'Copied' : 'Copy'}
-            </button>
-            <button
-              type="button"
-              className="action-btn"
-              onClick={() => onStudyEntry(entry)}
-            >
-              <GraduationCap size={16} />
-              {srsCard ? 'Review' : 'Study'}
-            </button>
-          </div>
-          {(entry.k === 's' || arDisplay.includes(' ')) && (
-            <div className="tap-hint">Tip: tap any Arabic word above for an instant popup lookup.</div>
+            <span style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>
+              No romanization in source deck
+            </span>
           )}
         </div>
 
-        {(vpInfo || (entry.g && entry.g.length > 0) || entry.k === 's' || srsCard) && (
-          <div className="detail-section">
-            <div className="section-label">Grammar & Study</div>
-            <div className="info-pills">
-              {vpInfo && <span className="info-pill verb">{vpInfo.shortLabel}</span>}
-              {entry.k === 's' && <span className="info-pill">Phrase / Sentence</span>}
+        <div className="detail-en-block">
+          <div className="detail-en selectable">
+            {entry.e}
+            {entry.sn ? <span className="detail-sense-note">sense {entry.sn}</span> : null}
+          </div>
+          {(vpInfo || entry.k === 's' || (entry.g && entry.g.length > 0)) && (
+            <div className="detail-pos-inline">
+              {vpInfo && <span>{vpInfo.shortLabel}</span>}
+              {entry.k === 's' && <span>Phrase / Sentence</span>}
               {entry.g?.map((g) => (
-                <span key={g} className="info-pill">
-                  {formatGrammarTag(g)}
-                </span>
+                <span key={g}>{formatGrammarTag(g)}</span>
               ))}
-              {srsCard && (
-                <span className="info-pill">
-                  SRS · {srsCard.reps} {srsCard.reps === 1 ? 'review' : 'reviews'}
-                  {srsCard.interval >= 1 ? ` · ${Math.round(srsCard.interval)}d interval` : ''}
-                </span>
-              )}
             </div>
-            {vpInfo && <div className="pattern-note">{vpInfo.explanation}</div>}
+          )}
+          {(entry.k === 's' || arDisplay.includes(' ')) && (
+            <div className="tap-hint">Tap any Arabic word above to look up its stem and affixes.</div>
+          )}
+        </div>
+
+        {pluralDisplay && (
+          <div className="detail-section">
+            <div className="detail-label">Plural / Alternate</div>
+            <div className="detail-kv-row">
+              <span style={{ fontSize: 15, color: 'var(--ink-secondary)' }} className="selectable">
+                {entry.plr ? formatRawRomanization(entry.plr, pronunciation) : '—'}
+              </span>
+              <span className="detail-kv-ar selectable">{pluralDisplay}</span>
+            </div>
           </div>
         )}
 
-        {entry.r && (
+        {vpInfo && (
           <div className="detail-section">
-            <div className="section-label">Transliteration Styles</div>
-            <div className="pron-compare">
-              <div className={`pron-box${pronunciation === 'franco' ? ' active' : ''}`}>
-                <div className="pron-box-label">Franco / Arabizi</div>
-                <div className="pron-box-val selectable">{entry.f || entry.r}</div>
-              </div>
-              <div className={`pron-box${pronunciation === 'simple' ? ' active' : ''}`}>
-                <div className="pron-box-label">Simple</div>
-                <div className="pron-box-val selectable">{entry.m || entry.f || entry.r}</div>
-              </div>
-              <div className={`pron-box${pronunciation === 'linguistic' ? ' active' : ''}`}>
-                <div className="pron-box-label">Linguistic (ECAV)</div>
-                <div className="pron-box-val selectable">{entry.r}</div>
-              </div>
+            <div className="detail-label">Verb Pattern</div>
+            <div className="detail-note" style={{ color: 'var(--ink)', fontWeight: 500, marginTop: 0 }}>
+              {vpInfo.shortLabel}
+              <span style={{ color: 'var(--ink-muted)', fontWeight: 400 }}> · {vpInfo.code}</span>
             </div>
+            <div className="detail-note">{vpInfo.explanation}</div>
           </div>
         )}
 
         {examples.length > 0 && (
           <div className="detail-section">
-            <div className="section-label">
-              In Context ({examples.length})
-            </div>
+            <div className="detail-label">Examples ({examples.length})</div>
             {examples.map((ex) => {
               const exAr = getDisplayArabic(ex, localTashkeel);
               const exPron = formatPronunciation(ex, pronunciation);
               const exPlaying = playingId === ex.i;
               return (
-                <div key={ex.i} className="example-card">
-                  <div className="example-card-top">
-                    <div className="example-ar selectable">{renderTappableArabic(exAr)}</div>
+                <div key={ex.i} className="example-row">
+                  <div className="example-row-top">
                     {ex.au !== 0 && (
                       <button
                         type="button"
                         className={`icon-btn${exPlaying ? ' playing' : ''}`}
-                        aria-label={`Play example sentence ${ex.e}`}
+                        style={{ width: 30, height: 30, marginTop: 2 }}
+                        aria-label={`Play example ${ex.e}`}
                         onClick={() => void audioManager.play(ex)}
                       >
-                        <Volume2 size={18} />
+                        <Volume2 size={15} />
                       </button>
                     )}
+                    <div className="example-ar selectable">{renderTappableArabic(exAr)}</div>
                   </div>
                   {exPron && <div className="example-pron selectable">{exPron}</div>}
-                  <div className="example-en selectable">{ex.e}</div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <div className="example-en selectable">
+                    <span>{ex.e}</span>
                     <button
                       type="button"
-                      className="section-action"
+                      className="text-link"
+                      style={{ flexShrink: 0 }}
                       onClick={() => onSelectEntry(ex)}
                     >
-                      Open sentence →
+                      Open
                     </button>
                   </div>
                 </div>
               );
             })}
-            <div className="tap-hint">Tap any word inside an example to look it up immediately.</div>
+            <div className="tap-hint">Tap any word inside an example to inspect its root & affixes.</div>
+          </div>
+        )}
+
+        {srsCard && (
+          <div className="detail-section">
+            <div className="detail-label">Study Progress</div>
+            <div className="detail-note" style={{ marginTop: 0 }}>
+              {srsCard.reps} {srsCard.reps === 1 ? 'review' : 'reviews'}
+              {srsCard.interval >= 1 ? ` · next interval ${Math.round(srsCard.interval)}d` : ''}
+            </div>
           </div>
         )}
       </div>

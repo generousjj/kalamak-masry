@@ -46,19 +46,21 @@ export function EntryRow({
         <div className="entry-row-en">
           {entry.e}
           {entry.sn ? (
-            <span style={{ color: 'var(--ink-muted)', fontSize: 12, fontWeight: 500 }}>
+            <span style={{ color: 'var(--ink-muted)', fontSize: 12, fontWeight: 400 }}>
               {' '}
               ({entry.sn})
             </span>
           ) : null}
         </div>
-        <div className="entry-row-meta">
+        <div className="entry-row-sub">
           {pron ? <span className="entry-row-pron">{pron}</span> : null}
-          {vpInfo ? <span className="mini-tag verb">{vpInfo.formName}</span> : null}
-          {entry.k === 's' ? <span className="mini-tag sentence">Phrase</span> : null}
-          {entry.g && entry.g[0] ? <span className="mini-tag">{entry.g[0]}</span> : null}
+          {vpInfo ? <span className="entry-row-pos">· {vpInfo.formName}</span> : null}
+          {entry.k === 's' ? <span className="entry-row-pos">· Phrase</span> : null}
+          {!vpInfo && entry.g && entry.g[0] ? (
+            <span className="entry-row-pos">· {entry.g[0]}</span>
+          ) : null}
           {bookmarked ? (
-            <Star size={12} fill="var(--gold)" color="var(--gold)" aria-label="Bookmarked" />
+            <Star size={11} fill="var(--gold)" color="var(--gold)" aria-label="Bookmarked" />
           ) : null}
         </div>
       </div>
@@ -69,6 +71,7 @@ export function EntryRow({
           <button
             type="button"
             className={`icon-btn${isPlaying ? ' playing' : ''}`}
+            style={{ width: 28, height: 28, opacity: isPlaying ? 1 : 0.55 }}
             aria-label={`Play pronunciation for ${entry.e}`}
             onClick={(e) => {
               e.stopPropagation();
@@ -76,7 +79,7 @@ export function EntryRow({
               else void audioManager.play(entry);
             }}
           >
-            <Volume2 size={17} />
+            <Volume2 size={15} />
           </button>
         )}
       </div>

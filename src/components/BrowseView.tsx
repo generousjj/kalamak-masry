@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, GraduationCap, Search, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, GraduationCap, Search, X } from 'lucide-react';
 import type { PronunciationStyle, RawEntry, Topic } from '../lib/types';
 import { EntryRow } from './EntryRow';
 
@@ -61,9 +61,9 @@ export function BrowseView({
   if (activeTopic) {
     return (
       <div className="view">
-        <div className="view-header">
-          <div className="view-header-row" style={{ marginBottom: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+        <div className="view-header with-pad">
+          <div className="view-header-row" style={{ marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
               <button
                 type="button"
                 className="icon-btn"
@@ -73,40 +73,39 @@ export function BrowseView({
                   onSelectTopic(null);
                 }}
               >
-                <ArrowLeft size={20} />
+                <ArrowLeft size={19} />
               </button>
               <div style={{ minWidth: 0 }}>
-                <h1 className="view-title" style={{ fontSize: 17.5 }}>
-                  <span style={{ color: 'var(--accent)', fontSize: 14 }} className="tabular">
+                <h1 className="view-title" style={{ fontSize: 16 }}>
+                  <span style={{ color: 'var(--ink-muted)', fontWeight: 500 }} className="tabular">
                     {activeTopic.code}
                   </span>
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {activeTopic.name}
                   </span>
                 </h1>
-                <div className="view-subtitle tabular">{activeTopic.count} entries</div>
               </div>
             </div>
             <button
               type="button"
-              className="chip active"
-              style={{ height: 32 }}
+              className="text-link"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0 }}
               onClick={() => onStudyTopic(activeTopic.id)}
             >
-              <GraduationCap size={14} />
+              <GraduationCap size={15} />
               Study
             </button>
           </div>
 
           <div className="search-box-wrap">
             <span className="search-icon">
-              <Search size={16} />
+              <Search size={15} />
             </span>
             <input
               type="search"
               className="search-input"
-              style={{ height: 38, fontSize: 14 }}
-              placeholder={`Filter inside ${activeTopic.name}…`}
+              style={{ height: 34, fontSize: 13.5 }}
+              placeholder={`Filter ${activeTopic.count} entries…`}
               value={entryFilter}
               onChange={(e) => setEntryFilter(e.target.value)}
             />
@@ -117,7 +116,7 @@ export function BrowseView({
                 aria-label="Clear filter"
                 onClick={() => setEntryFilter('')}
               >
-                <X size={16} />
+                <X size={14} />
               </button>
             )}
           </div>
@@ -145,20 +144,20 @@ export function BrowseView({
 
   return (
     <div className="view">
-      <div className="view-header">
-        <h1 className="view-title">Topics</h1>
-        <div className="view-subtitle tabular" style={{ marginBottom: 10 }}>
-          {topics.length} thematic chapters · browse or launch a flashcard deck
+      <div className="view-header with-pad">
+        <div className="view-header-row" style={{ marginBottom: 10 }}>
+          <h1 className="view-title">Topics</h1>
+          <span className="view-subtitle tabular">{topics.length} chapters</span>
         </div>
         <div className="search-box-wrap">
           <span className="search-icon">
-            <Search size={16} />
+            <Search size={15} />
           </span>
           <input
             type="search"
             className="search-input"
-            style={{ height: 40, fontSize: 14.5 }}
-            placeholder="Find a topic (e.g. Food, Travel, Verbs)…"
+            style={{ height: 36, fontSize: 14 }}
+            placeholder="Filter topics…"
             value={topicQuery}
             onChange={(e) => setTopicQuery(e.target.value)}
           />
@@ -169,26 +168,25 @@ export function BrowseView({
               aria-label="Clear"
               onClick={() => setTopicQuery('')}
             >
-              <X size={16} />
+              <X size={14} />
             </button>
           )}
         </div>
       </div>
 
       <div className="scroll-area">
-        <div className="topic-grid">
+        <div className="topic-list">
           {filteredTopics.map((topic) => (
             <button
               key={topic.id}
               type="button"
-              className="topic-card"
+              className="topic-row"
               onClick={() => onSelectTopic(topic.id)}
             >
-              <div>
-                <div className="topic-num">{topic.code}</div>
-                <div className="topic-name">{topic.name}</div>
-              </div>
-              <div className="topic-count tabular">{topic.count} entries</div>
+              <span className="topic-code">{topic.code}</span>
+              <span className="topic-name">{topic.name}</span>
+              <span className="topic-count">{topic.count}</span>
+              <ChevronRight size={14} color="var(--rule-strong)" />
             </button>
           ))}
         </div>
