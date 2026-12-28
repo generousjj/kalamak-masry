@@ -154,17 +154,27 @@ export function StudyView({
       <div className="view">
         <div className="view-header with-pad">
           <div className="view-header-row">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 0, overflow: 'hidden' }}>
               <button
                 type="button"
                 className="icon-btn"
+                style={{ flexShrink: 0 }}
                 aria-label="Exit study session"
                 onClick={() => onStartDeck(null)}
               >
                 <ArrowLeft size={19} />
               </button>
-              <div>
-                <h1 className="view-title" style={{ fontSize: 16 }}>
+              <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+                <h1
+                  className="view-title"
+                  style={{
+                    display: 'block',
+                    fontSize: 16,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   {activeDeck.label}
                 </h1>
                 <div className="view-subtitle tabular">
@@ -176,6 +186,7 @@ export function StudyView({
               <button
                 type="button"
                 className="text-link"
+                style={{ flexShrink: 0 }}
                 onClick={() => onOpenEntry(currentEntry)}
               >
                 Entry

@@ -137,12 +137,13 @@ export function EntryDetail({
   return (
     <div className={isOverlay ? 'detail-overlay' : 'view'}>
       <div className="detail-topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
+        <div className="detail-topbar-left">
           {(isOverlay || canGoBack) && (onBack || onClose) ? (
             <button
               type="button"
               id="detail-back-btn"
               className="icon-btn"
+              style={{ flexShrink: 0 }}
               onClick={onBack || onClose}
               aria-label={isRandom ? 'Back to start' : 'Back'}
               title={isRandom ? 'Back to before random (Alt+←)' : 'Back (Alt+←)'}
@@ -155,12 +156,11 @@ export function EntryDetail({
               type="button"
               className="detail-breadcrumb"
               onClick={() => onOpenTopic(topic.id)}
+              title={topic.name}
             >
-              <span className="tabular">{topic.code}</span>
-              <ChevronRight size={12} style={{ opacity: 0.6 }} />
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {topic.name}
-              </span>
+              <span className="tabular" style={{ flexShrink: 0 }}>{topic.code}</span>
+              <ChevronRight size={12} style={{ opacity: 0.6, flexShrink: 0 }} />
+              <span className="detail-breadcrumb-name">{topic.name}</span>
             </button>
           ) : null}
         </div>

@@ -63,10 +63,11 @@ export function BrowseView({
       <div className="view">
         <div className="view-header with-pad">
           <div className="view-header-row" style={{ marginBottom: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1, minWidth: 0, overflow: 'hidden' }}>
               <button
                 type="button"
                 className="icon-btn"
+                style={{ flexShrink: 0 }}
                 aria-label="All topics"
                 onClick={() => {
                   setEntryFilter('');
@@ -75,12 +76,12 @@ export function BrowseView({
               >
                 <ArrowLeft size={19} />
               </button>
-              <div style={{ minWidth: 0 }}>
-                <h1 className="view-title" style={{ fontSize: 16 }}>
-                  <span style={{ color: 'var(--ink-muted)', fontWeight: 500 }} className="tabular">
+              <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+                <h1 className="view-title" style={{ fontSize: 16, minWidth: 0 }}>
+                  <span style={{ color: 'var(--ink-muted)', fontWeight: 500, flexShrink: 0 }} className="tabular">
                     {activeTopic.code}
                   </span>
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {activeTopic.name}
                   </span>
                 </h1>
