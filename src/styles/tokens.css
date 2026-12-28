@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light;
+
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
   --font-arabic: 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', 'SF Arabic', Tahoma, sans-serif;
 
@@ -47,6 +49,8 @@
 }
 
 :root[data-theme='dark'] {
+  color-scheme: dark;
+
   --bg: #0E1012;
   --bg-chrome: #14171B;
   --bg-subtle: #1B1F24;
@@ -83,6 +87,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] {
+    color-scheme: dark;
+
     --bg: #0E1012;
     --bg-chrome: #14171B;
     --bg-subtle: #1B1F24;

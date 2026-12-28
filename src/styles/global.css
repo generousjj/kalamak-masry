@@ -5,6 +5,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html {
+  background: var(--bg);
+}
+
 html,
 body,
 #root {
@@ -331,7 +335,7 @@ select:focus-visible {
   border: 1px solid transparent;
   background: var(--bg-subtle);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px; /* below 16px iOS may zoom the page on focus */
   font-family: inherit;
   transition: background 0.14s ease, border-color 0.14s ease;
 }

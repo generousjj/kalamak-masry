@@ -350,6 +350,15 @@ export function App() {
   // Apply theme attribute to document root
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', settings.theme);
+    // Status bar color follows the in-app theme, even when it differs from the system one
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((meta) => {
+        const dark =
+          settings.theme === 'dark' ||
+          (settings.theme === 'system' && meta.media.includes('dark'));
+        meta.content = dark ? '#0E1012' : '#0E6B6E';
+      });
   }, [settings.theme]);
 
   // Track currently playing audio clip

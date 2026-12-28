@@ -99,6 +99,21 @@ export function SearchView({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // iOS slides the whole page under the status bar while the keyboard is open; pin it back
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const pin = () => {
+      if (vv.scale === 1 && (window.scrollY > 0 || vv.offsetTop > 0)) window.scrollTo(0, 0);
+    };
+    vv.addEventListener('resize', pin);
+    vv.addEventListener('scroll', pin);
+    return () => {
+      vv.removeEventListener('resize', pin);
+      vv.removeEventListener('scroll', pin);
+    };
+  }, []);
+
   const handleRandom = onRandom;
 
   const renderSegment = (seg: MorphemeAnalysis, idx: number) => {
@@ -281,7 +296,13 @@ export function SearchView({
         )}
       </div>
 
-      <div className="scroll-area">
+      <div
+        className="scroll-area"
+        // Dragging the results dismisses the keyboard, as in native iOS lists
+        onTouchMove={() => {
+          if (document.activeElement === inputRef.current) inputRef.current?.blur();
+        }}
+      >
         {query.trim() ? (
           <>
             {breakdown && breakdown.hasUsefulBreakdown && (
