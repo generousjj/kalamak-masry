@@ -9,6 +9,10 @@ import { SettingsView } from './components/SettingsView';
 import { StudyView, type ActiveDeck } from './components/StudyView';
 import { WordPopup } from './components/WordPopup';
 import {
+  attachCuratedExamples,
+  MASRY_EXTRA_EXAMPLES,
+} from './data/masryExamples';
+import {
   MASRY_EXTRA_ENTRIES,
   MISSING_ROMANIZATIONS,
   SLANG_TOPIC,
@@ -305,7 +309,8 @@ export function App() {
             m: formatRawRomanization(r, 'simple'),
           };
         });
-        const mergedEntries = [...hydratedBase, ...MASRY_EXTRA_ENTRIES];
+        const linkedExtras = attachCuratedExamples(MASRY_EXTRA_ENTRIES);
+        const mergedEntries = [...hydratedBase, ...linkedExtras, ...MASRY_EXTRA_EXAMPLES];
         const topicCounts = new Map<number, number>();
         for (const e of mergedEntries) {
           topicCounts.set(e.t, (topicCounts.get(e.t) || 0) + 1);

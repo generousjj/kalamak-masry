@@ -23,8 +23,10 @@ import {
 } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
 import type { DictionaryIndex } from '../lib/search';
+import { isTtsSupported, speakArabicPreview } from '../lib/tts';
 import type { PronunciationStyle, RawEntry, SrsCard } from '../lib/types';
 import { generateNounVariations } from '../lib/variations';
+import { generateVerbConjugation, type VerbTenseId } from '../lib/verbConjugation';
 import { describeVerbPattern, formatGrammarTag } from '../lib/verbInfo';
 
 interface EntryDetailProps {
@@ -81,16 +83,27 @@ export function EntryDetail({
   const [localTashkeel, setLocalTashkeel] = useState(showTashkeel);
   const [copied, setCopied] = useState(false);
   const [variationsOpen, setVariationsOpen] = useState(false);
+  const [conjOpen, setConjOpen] = useState(false);
+  const [conjTense, setConjTense] = useState<VerbTenseId>('present');
 
   useEffect(() => {
     setLocalTashkeel(showTashkeel);
     setVariationsOpen(false);
+    setConjOpen(false);
+    setConjTense('present');
   }, [entry.i, showTashkeel]);
 
   const variations = useMemo(
     () => generateNounVariations(entry, pronunciation),
     [entry, pronunciation]
   );
+
+  const conjugation = useMemo(
+    () => generateVerbConjugation(entry, pronunciation),
+    [entry, pronunciation]
+  );
+
+  const ttsAvailable = useMemo(() => isTtsSupported(), []);
 
   const arDisplay = getDisplayArabic(entry, localTashkeel);
   const pluralDisplay = getDisplayPlural(entry, localTashkeel);
@@ -317,20 +330,38 @@ export function EntryDetail({
               </button>
             </div>
           ) : (
-            <div
-              style={{
-                fontSize: 11,
-                color: 'var(--ink-muted)',
-                border: '1px solid var(--border)',
-                borderRadius: 6,
-                padding: '4px 8px',
-                lineHeight: 1.2,
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-              title="Curated Masry entry added without a recording"
-            >
-              No audio · Curated
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
+              <div
+                style={{
+                  fontSize: 10.5,
+                  color: 'var(--ink-muted)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 6,
+                  padding: '3px 7px',
+                  lineHeight: 1.2,
+                  whiteSpace: 'nowrap',
+                  textAlign: 'center',
+                }}
+                title="Curated Masry entry added without a native recording"
+              >
+                No audio · Curated
+              </div>
+              {ttsAvailable && (
+                <button
+                  type="button"
+                  id="detail-tts-btn"
+                  className="slow-link"
+                  style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 3, fontSize: 11 }}
+                  title="Synthetic device speech preview (not a native recording)"
+                  onClick={() => {
+                    const ok = speakArabicPreview(entry.a, 0.9);
+                    if (!ok) onToast('Speech preview unavailable on this device');
+                  }}
+                >
+                  <Volume2 size={11} />
+                  TTS
+                </button>
+              )}
             </div>
           )}
 
@@ -408,6 +439,89 @@ export function EntryDetail({
               <span style={{ color: 'var(--ink-muted)', fontWeight: 400 }}> · {vpInfo.code}</span>
             </div>
             <div className="detail-note">{vpInfo.explanation}</div>
+          </div>
+        )}
+
+        {conjugation && (
+          <div className="detail-section">
+            <button
+              type="button"
+              id="conjugation-toggle-btn"
+              className="variations-toggle"
+              aria-expanded={conjOpen}
+              onClick={() => setConjOpen((v) => !v)}
+            >
+              <span className="detail-label" style={{ marginBottom: 0 }}>
+                Conjugation
+              </span>
+              <span className="variations-meta tabular">
+                {conjugation.totalForms} forms
+                {conjOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+              </span>
+            </button>
+
+            {conjOpen && (
+              <div className="variations-body" id="conjugation-panel">
+                <div
+                  className="underline-tabs"
+                  role="tablist"
+                  aria-label="Verb tenses"
+                  style={{ margin: '2px -2px 8px', gap: 14, overflowX: 'auto' }}
+                >
+                  {conjugation.tenses.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={conjTense === t.id}
+                      className={`u-tab${conjTense === t.id ? ' active' : ''}`}
+                      style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+                      onClick={() => setConjTense(t.id)}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+
+                {(() => {
+                  const active = conjugation.tenses.find((t) => t.id === conjTense) || conjugation.tenses[0];
+                  return (
+                    <>
+                      <div className="variations-subhead" style={{ textTransform: 'none', letterSpacing: 0 }}>
+                        {active.note}
+                      </div>
+                      {active.rows.map((row) => {
+                        const text = localTashkeel ? row.ar : row.arPlain;
+                        return (
+                          <button
+                            key={row.pronoun}
+                            type="button"
+                            className="var-row"
+                            onClick={() => {
+                              void navigator.clipboard
+                                ?.writeText(text)
+                                .then(() => onToast(`Copied ${text}`))
+                                .catch(() => {});
+                            }}
+                            title="Tap to copy Arabic"
+                          >
+                            <span className="var-row-left">
+                              <span className="var-label">{row.pronoun}</span>
+                              <span className="var-ro">{row.ro}</span>
+                            </span>
+                            <span className="var-ar">{text}</span>
+                          </button>
+                        );
+                      })}
+                    </>
+                  );
+                })()}
+
+                <div className="tap-hint">
+                  Cairene Egyptian ({conjugation.patternLabel}) · tap any row to copy · rare irregulars may differ.
+                </div>
+              </div>
+            )}
           </div>
         )}
 

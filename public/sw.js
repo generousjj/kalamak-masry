@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'kalamak-shell-v11';
+const SHELL_CACHE = 'kalamak-shell-v12';
 const DATA_CACHE = 'kalamak-data-v1';
 const AUDIO_CACHE = 'kalamak-audio-v1';
 
