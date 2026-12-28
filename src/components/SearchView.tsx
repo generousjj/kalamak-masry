@@ -3,7 +3,7 @@ import { ChevronRight, Clock, Search, Shuffle, Volume2, X } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic, hasArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
 import type { MorphemeAnalysis } from '../lib/morphology';
-import type { DictionaryIndex } from '../lib/search';
+import type { DictionaryIndex, SearchLang } from '../lib/search';
 import type { PronunciationStyle, RawEntry, Topic } from '../lib/types';
 import { EntryRow } from './EntryRow';
 
@@ -54,6 +54,7 @@ export function SearchView({
   onRandom,
 }: SearchViewProps) {
   const [kindFilter, setKindFilter] = useState<'all' | 'w' | 'v' | 's'>('all');
+  const [langFilter, setLangFilter] = useState<SearchLang>('all');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const wordOfDay = useMemo(() => {
@@ -64,20 +65,24 @@ export function SearchView({
     return candidates[daySeed % candidates.length];
   }, [entries]);
 
+  const isRtl = hasArabic(query);
+  // Arabic script can only match Arabic, so the language filter applies to Latin-script queries only
+  const lang: SearchLang = isRtl ? 'all' : langFilter;
+
   const breakdown = useMemo(() => {
-    if (!query.trim()) return null;
+    if (!query.trim() || lang === 'en') return null;
     return index.analyzePhrase(query);
-  }, [query, index]);
+  }, [query, lang, index]);
 
   const englishGroups = useMemo(() => {
-    if (!query.trim() || breakdown?.hasUsefulBreakdown) return null;
+    if (!query.trim() || lang === 'ar' || breakdown?.hasUsefulBreakdown) return null;
     return index.analyzeEnglishWords(query);
-  }, [query, breakdown, index]);
+  }, [query, lang, breakdown, index]);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return index.search(query, 80, kindFilter);
-  }, [query, kindFilter, index]);
+    return index.search(query, 80, kindFilter, lang);
+  }, [query, kindFilter, lang, index]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -171,7 +176,6 @@ export function SearchView({
     );
   };
 
-  const isRtl = hasArabic(query);
   const showResultsHeader = query.trim().length > 0;
 
   return (
@@ -229,6 +233,27 @@ export function SearchView({
             <Shuffle size={16} />
           </button>
         </div>
+
+        {showResultsHeader && !isRtl && (
+          <div className="underline-tabs" role="tablist" aria-label="Search language">
+            {([
+              ['all', 'Both languages'],
+              ['en', 'English only'],
+              ['ar', 'Arabic only'],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={langFilter === key}
+                className={`u-tab${langFilter === key ? ' active' : ''}`}
+                onClick={() => setLangFilter(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {showResultsHeader && (
           <div className="underline-tabs" role="tablist" aria-label="Filter results">
@@ -355,7 +380,9 @@ export function SearchView({
               <div className="empty-state">
                 <div className="empty-state-title">No matches for “{query}”</div>
                 <div style={{ fontSize: 13, maxWidth: 270 }}>
-                  Try Arabic script, Franco (like 3ayesh, biscota, 3ala mihlak), or English.
+                  {lang === 'all'
+                    ? 'Try Arabic script, Franco (like 3ayesh, biscota, 3ala mihlak), or English.'
+                    : `Searching ${lang === 'en' ? 'English' : 'Arabic'} only. Switch to “Both languages” to see more.`}
                 </div>
               </div>
             ) : results.length > 0 ? (
