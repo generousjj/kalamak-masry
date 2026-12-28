@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  ChevronDown,
   ChevronRight,
   Copy,
   FolderPlus,
@@ -23,6 +24,7 @@ import {
 import { audioManager } from '../lib/audio';
 import type { DictionaryIndex } from '../lib/search';
 import type { PronunciationStyle, RawEntry, SrsCard } from '../lib/types';
+import { generateNounVariations } from '../lib/variations';
 import { describeVerbPattern, formatGrammarTag } from '../lib/verbInfo';
 
 interface EntryDetailProps {
@@ -78,10 +80,17 @@ export function EntryDetail({
 }: EntryDetailProps) {
   const [localTashkeel, setLocalTashkeel] = useState(showTashkeel);
   const [copied, setCopied] = useState(false);
+  const [variationsOpen, setVariationsOpen] = useState(false);
 
   useEffect(() => {
     setLocalTashkeel(showTashkeel);
+    setVariationsOpen(false);
   }, [entry.i, showTashkeel]);
+
+  const variations = useMemo(
+    () => generateNounVariations(entry, pronunciation),
+    [entry, pronunciation]
+  );
 
   const arDisplay = getDisplayArabic(entry, localTashkeel);
   const pluralDisplay = getDisplayPlural(entry, localTashkeel);
@@ -383,6 +392,91 @@ export function EntryDetail({
               <span style={{ color: 'var(--ink-muted)', fontWeight: 400 }}> · {vpInfo.code}</span>
             </div>
             <div className="detail-note">{vpInfo.explanation}</div>
+          </div>
+        )}
+
+        {variations && (
+          <div className="detail-section">
+            <button
+              type="button"
+              id="variations-toggle-btn"
+              className="variations-toggle"
+              aria-expanded={variationsOpen}
+              onClick={() => setVariationsOpen((v) => !v)}
+            >
+              <span className="detail-label" style={{ marginBottom: 0 }}>
+                Variations
+              </span>
+              <span className="variations-meta tabular">
+                {variations.totalCount} forms
+                {variationsOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+              </span>
+            </button>
+
+            {variationsOpen && (
+              <div className="variations-body" id="variations-panel">
+                <div className="variations-subhead">Possessives</div>
+                {variations.possessives.map((item) => {
+                  const text = localTashkeel ? item.ar : item.arPlain;
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      className="var-row"
+                      onClick={() => {
+                        void navigator.clipboard
+                          ?.writeText(text)
+                          .then(() => onToast(`Copied ${text}`))
+                          .catch(() => {});
+                      }}
+                      title="Tap to copy Arabic"
+                    >
+                      <span className="var-row-left">
+                        <span className="var-label">{item.label}</span>
+                        <span className="var-ro">{item.ro}</span>
+                      </span>
+                      <span className="var-ar">{text}</span>
+                    </button>
+                  );
+                })}
+
+                {variations.numbers.length > 0 && (
+                  <>
+                    <div className="variations-subhead">Dual &amp; Plural</div>
+                    {variations.numbers.map((item) => {
+                      const text = localTashkeel ? item.ar : item.arPlain;
+                      return (
+                        <button
+                          key={item.label}
+                          type="button"
+                          className="var-row"
+                          onClick={() => {
+                            void navigator.clipboard
+                              ?.writeText(text)
+                              .then(() => onToast(`Copied ${text}`))
+                              .catch(() => {});
+                          }}
+                          title="Tap to copy Arabic"
+                        >
+                          <span className="var-row-left">
+                            <span className="var-label">
+                              {item.label}
+                              {item.isDeckPlural ? ' · dictionary' : ''}
+                            </span>
+                            <span className="var-ro">{item.ro}</span>
+                          </span>
+                          <span className="var-ar">{text}</span>
+                        </button>
+                      );
+                    })}
+                  </>
+                )}
+
+                <div className="tap-hint">
+                  Cairene Egyptian patterns · tap any row to copy · rare irregulars may differ.
+                </div>
+              </div>
+            )}
           </div>
         )}
 
