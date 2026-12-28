@@ -17,6 +17,7 @@ import {
   MISSING_ROMANIZATIONS,
   SLANG_TOPIC,
 } from './data/masryExtras';
+import { EXTRA_MEANINGS, MASRY_CORE_ENTRIES } from './data/masryCore';
 import { formatRawRomanization } from './lib/arabic';
 import { audioManager } from './lib/audio';
 import type { MorphemeAnalysis } from './lib/morphology';
@@ -310,7 +311,12 @@ export function App() {
           };
         });
         const linkedExtras = attachCuratedExamples(MASRY_EXTRA_ENTRIES);
-        const mergedEntries = [...hydratedBase, ...linkedExtras, ...MASRY_EXTRA_EXAMPLES];
+        const mergedEntries = [
+          ...hydratedBase,
+          ...linkedExtras,
+          ...MASRY_CORE_ENTRIES,
+          ...MASRY_EXTRA_EXAMPLES,
+        ].map((e) => (EXTRA_MEANINGS[e.i] ? { ...e, x: EXTRA_MEANINGS[e.i] } : e));
         const topicCounts = new Map<number, number>();
         for (const e of mergedEntries) {
           topicCounts.set(e.t, (topicCounts.get(e.t) || 0) + 1);

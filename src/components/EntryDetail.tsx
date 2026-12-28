@@ -405,6 +405,11 @@ export function EntryDetail({
             {entry.e}
             {entry.sn ? <span className="detail-sense-note">sense {entry.sn}</span> : null}
           </div>
+          {entry.x && entry.x.length > 0 && (
+            <div className="selectable" style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 4 }}>
+              Also: {entry.x.join(', ')}
+            </div>
+          )}
           {(vpInfo || entry.k === 's' || (entry.g && entry.g.length > 0)) && (
             <div className="detail-pos-inline">
               {vpInfo && <span>{vpInfo.shortLabel}</span>}

@@ -9,6 +9,8 @@ export interface RawEntry {
   p: string;
   /** English gloss */
   e: string;
+  /** Further English meanings, searchable and shown as "Also" */
+  x?: string[];
   /** Topic ID */
   t: number;
   /** Kind: word ('w'), verb ('v'), sentence/phrase ('s') */

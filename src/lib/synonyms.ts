@@ -347,3 +347,52 @@ export const ENGLISH_STOP_WORDS = new Set([
   'the', 'a', 'an', 'of', 'to', 'for', 'and', 'or', 'in', 'on', 'at', 'with',
   'is', 'are', 'was', 'were', 'be', 'do', 'does', 'it', 'that', 'this',
 ]);
+
+/** Irregular forms → base word, for the common verbs, nouns and comparatives learners type. */
+const IRREGULAR_FORMS = new Map<string, string>(
+  `ate eaten:eat became:become began begun:begin bit bitten:bite blew blown:blow bought:buy
+  broke broken:break brought:bring built:build burnt:burn came:come caught:catch chose chosen:choose
+  did done:do drank drunk:drink drew drawn:draw driven drove:drive fell fallen:fall fed:feed felt:feel
+  flew flown:fly forgave forgiven:forgive forgot forgotten:forget fought:fight found:find froze
+  frozen:freeze gave given:give gone went:go got gotten:get grew grown:grow had has:have heard:hear held:hold
+  hid hidden:hide hung:hang kept:keep knew known:know laid:lay led:lead learnt:learn left:leave
+  lent:lend lit:light lost:lose made:make meant:mean met:meet paid:pay ran:run rang rung:ring
+  rode ridden:ride rose risen:rise said:say sang sung:sing sat:sit saw seen:see sent:send shone:shine
+  shook shaken:shake shot:shoot shown:show slept:sleep slid:slide smelt:smell sold:sell sought:seek
+  spent:spend spoke spoken:speak stole stolen:steal stood:stand stuck:stick swam swum:swim
+  swore sworn:swear swept:sweep taken took:take taught:teach threw thrown:throw told:tell tore torn:tear
+  thought:think understood:understand woke woken:wake won:win wore worn:wear wrote written:write
+  children:child feet:foot men:man mice:mouse people:person teeth:tooth women:woman wives:wife
+  lives:life knives:knife better best:good worse worst:bad`
+    .split(/\s*\n\s*|\s+(?=[a-z ]+:)/)
+    .join(' ')
+    .split(/(?<=:[a-z]+)\s+/)
+    .flatMap((group) => {
+      const [forms, base] = group.split(':');
+      return forms.split(' ').map((form): [string, string] => [form, base]);
+    })
+);
+
+/** Possible base forms of an inflected English word: "gave" → give, "loved" → love, "stories" → story. */
+export function getEnglishBaseForms(word: string): string[] {
+  const w = word.toLowerCase();
+  const out: string[] = [];
+  const irregular = IRREGULAR_FORMS.get(w);
+  if (irregular) out.push(irregular);
+  const strip = (suffix: string, ...endings: string[]) => {
+    if (!w.endsWith(suffix) || w.length - suffix.length < 2) return;
+    const stem = w.slice(0, -suffix.length);
+    for (const ending of endings) out.push(stem + ending);
+    // stopped → stop, planning → plan
+    if (suffix !== 's' && /([^aeiou])\1$/.test(stem)) out.push(stem.slice(0, -1));
+  };
+  if (w.length >= 4) {
+    strip('ies', 'y');
+    strip('ied', 'y');
+    if (!w.endsWith('ss')) strip('s', '');
+    if (/(?:s|x|z|ch|sh|o)es$/.test(w)) strip('es', '');
+    strip('ed', '', 'e');
+    if (w.length >= 5) strip('ing', '', 'e');
+  }
+  return [...new Set(out)].filter((b) => b !== w);
+}
