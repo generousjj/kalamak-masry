@@ -261,6 +261,10 @@ export function SettingsView({
               Dictionary entries and audio originate from the AnkiWeb shared deck{' '}
               <strong>“Misr words Egyptian”</strong> (ECAV & core 3amiya). Full credit to the original authors and voice contributors.
             </div>
+            <div className="settings-row-desc">
+              Added words were cross-checked with Wiktionary (CC BY-SA), ArzEn-MultiGenre by Rania
+              Al-Sabbagh (CC BY 4.0) and an Egyptian Arabic Wikipedia corpus (CC BY-SA 4.0).
+            </div>
             <a
               href={data.meta.sourceUrl}
               target="_blank"

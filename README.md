@@ -3,7 +3,7 @@
 A fast, offline-first **Egyptian Arabic (Masry)** dictionary and flashcard PWA inspired by Pleco — zero backend required, works offline on your phone's Home Screen.
 
 ## Highlights
-- **5,200+ entries** across **59 thematic topics** (`00 Everyday Essentials` through `58 Everyday Spoken & Slang`): the 4,517-entry base deck plus curated Masry additions checked against an Egyptian Arabic corpus
+- **5,400+ entries** across **59 thematic topics** (`00 Everyday Essentials` through `58 Everyday Spoken & Slang`): the 4,517-entry base deck plus curated Masry additions cross-checked against Egyptian Arabic sources
 - **Native audio for all 4,517 base-deck entries** with normal and **0.72× slow replay**
 - **Instant multi-script search** across Arabic (with or without vowels/hamza variants), Franco-Arabic (`3ayesh`, `7ayah`), simple phonetics, and English
 - **Pronunciation style toggle** — switch live between **Franco / Arabizi**, **Simple**, and **ECAV linguistic** notation
@@ -30,3 +30,5 @@ python3 scripts/parse_apkg.py /path/to/Misr_words_Egyptian.apkg ./public
 
 ## Credits & Attribution
 Dictionary entries, romanizations, topic categories, and audio recordings originate from the community-shared AnkiWeb deck **[Misr words Egyptian](https://ankiweb.net/shared/info/2079748341)** (based on ECAV — Egyptian Colloquial Arabic Vocabulary — and core 3amiya vocabulary). Full credit to the original authors and voice contributors.
+
+Entries in `src/data/masryCore.ts` are curated additions cross-checked against, and in part drawn from, [Wiktionary](https://en.wiktionary.org/wiki/Category:Egyptian_Arabic_lemmas)'s Egyptian Arabic entries (CC BY-SA 4.0, via [kaikki.org](https://kaikki.org)), with usage evidence from [ArzEn-MultiGenre](https://doi.org/10.17632/6k97jty9xg.3) (Rania Al-Sabbagh, CC BY 4.0), the [Egyptian Arabic Wikipedia corpus](https://github.com/motazsaad/egy-arb-dialect-id) (Motaz Saad, CC BY-SA 4.0) and [wordfreq](https://pypi.org/project/wordfreq/). Each row records which sources support it.
