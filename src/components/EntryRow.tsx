@@ -1,0 +1,85 @@
+import { Star, Volume2 } from 'lucide-react';
+import { formatPronunciation, getDisplayArabic } from '../lib/arabic';
+import { audioManager } from '../lib/audio';
+import { describeVerbPattern } from '../lib/verbInfo';
+import type { PronunciationStyle, RawEntry } from '../lib/types';
+
+interface EntryRowProps {
+  entry: RawEntry;
+  selected?: boolean;
+  bookmarked?: boolean;
+  playingId: number | null;
+  pronunciation: PronunciationStyle;
+  showTashkeel: boolean;
+  onSelect: (entry: RawEntry) => void;
+}
+
+export function EntryRow({
+  entry,
+  selected,
+  bookmarked,
+  playingId,
+  pronunciation,
+  showTashkeel,
+  onSelect,
+}: EntryRowProps) {
+  const ar = getDisplayArabic(entry, showTashkeel);
+  const pron = formatPronunciation(entry, pronunciation);
+  const isPlaying = playingId === entry.i;
+  const vpInfo = describeVerbPattern(entry.vp);
+  const hasAudio = entry.au !== 0;
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      className={`entry-row${selected ? ' selected' : ''}`}
+      onClick={() => onSelect(entry)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(entry);
+        }
+      }}
+    >
+      <div className="entry-row-left">
+        <div className="entry-row-en">
+          {entry.e}
+          {entry.sn ? (
+            <span style={{ color: 'var(--ink-muted)', fontSize: 12, fontWeight: 500 }}>
+              {' '}
+              ({entry.sn})
+            </span>
+          ) : null}
+        </div>
+        <div className="entry-row-meta">
+          {pron ? <span className="entry-row-pron">{pron}</span> : null}
+          {vpInfo ? <span className="mini-tag verb">{vpInfo.formName}</span> : null}
+          {entry.k === 's' ? <span className="mini-tag sentence">Phrase</span> : null}
+          {entry.g && entry.g[0] ? <span className="mini-tag">{entry.g[0]}</span> : null}
+          {bookmarked ? (
+            <Star size={12} fill="var(--gold)" color="var(--gold)" aria-label="Bookmarked" />
+          ) : null}
+        </div>
+      </div>
+
+      <div className="entry-row-right">
+        <div className={`entry-row-ar${entry.k === 's' ? ' is-sentence' : ''}`}>{ar}</div>
+        {hasAudio && (
+          <button
+            type="button"
+            className={`icon-btn${isPlaying ? ' playing' : ''}`}
+            aria-label={`Play pronunciation for ${entry.e}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isPlaying) audioManager.stop();
+              else void audioManager.play(entry);
+            }}
+          >
+            <Volume2 size={17} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

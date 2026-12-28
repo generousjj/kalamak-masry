@@ -1,0 +1,26 @@
+{
+  "name": "Kalamak · Egyptian Arabic Dictionary",
+  "short_name": "Kalamak",
+  "description": "Fast, offline-first Egyptian Arabic (Masry) dictionary with audio, Franco-Arabic search, verb patterns, and spaced repetition flashcards.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0E6B6E",
+  "categories": ["education", "reference"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
