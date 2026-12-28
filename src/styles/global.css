@@ -240,6 +240,13 @@ select:focus-visible {
   z-index: 10;
 }
 
+/* Keep the header clear of the fade iOS draws below the status bar */
+@media (max-width: 879px) {
+  .view-header {
+    padding-top: calc(24px + var(--safe-top));
+  }
+}
+
 .view-header.with-pad {
   padding-bottom: 12px;
 }
@@ -393,7 +400,6 @@ select:focus-visible {
   font-weight: 500;
   color: var(--ink-muted);
   border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
   transition: color 0.14s ease, border-color 0.14s ease;
 }
 
