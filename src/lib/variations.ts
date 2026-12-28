@@ -161,7 +161,8 @@ function stripAccent(s: string): string {
     .replace(/á/g, 'a')
     .replace(/í/g, 'i')
     .replace(/ú/g, 'u')
-    .replace(/é/g, 'e');
+    .replace(/é/g, 'e')
+    .replace(/ó/g, 'o');
 }
 
 function shortenFinalLongVowel(s: string): string {
@@ -282,6 +283,8 @@ const IRREGULAR_EN_PLURALS: Record<string, string> = {
   sheep: 'sheep',
   deer: 'deer',
   fish: 'fish',
+  potato: 'potatoes',
+  tomato: 'tomatoes',
 };
 
 function getShortEnglishLabel(en: string): string {

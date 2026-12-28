@@ -295,7 +295,7 @@ export function EntryDetail({
         )}
 
         <div className="detail-headword-row">
-          {hasAudio && (
+          {hasAudio ? (
             <div className="detail-audio-controls">
               <button
                 type="button"
@@ -315,6 +315,22 @@ export function EntryDetail({
               >
                 0.7×
               </button>
+            </div>
+          ) : (
+            <div
+              style={{
+                fontSize: 11,
+                color: 'var(--ink-muted)',
+                border: '1px solid var(--border)',
+                borderRadius: 6,
+                padding: '4px 8px',
+                lineHeight: 1.2,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+              title="Curated Masry entry added without a recording"
+            >
+              No audio · Curated
             </div>
           )}
 

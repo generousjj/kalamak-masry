@@ -8,6 +8,7 @@ import { SearchView } from './components/SearchView';
 import { SettingsView } from './components/SettingsView';
 import { StudyView, type ActiveDeck } from './components/StudyView';
 import { WordPopup } from './components/WordPopup';
+import { MASRY_EXTRA_ENTRIES, SLANG_TOPIC } from './data/masryExtras';
 import { audioManager } from './lib/audio';
 import type { MorphemeAnalysis } from './lib/morphology';
 import { DictionaryIndex } from './lib/search';
@@ -288,7 +289,25 @@ export function App() {
     ])
       .then(([dict, state]) => {
         if (cancelled) return;
-        setData(dict);
+        const mergedEntries = [...dict.entries, ...MASRY_EXTRA_ENTRIES];
+        const topicCounts = new Map<number, number>();
+        for (const e of mergedEntries) {
+          topicCounts.set(e.t, (topicCounts.get(e.t) || 0) + 1);
+        }
+        const mergedTopics = [
+          ...dict.topics.map((t) => ({ ...t, count: topicCounts.get(t.id) ?? t.count })),
+          { ...SLANG_TOPIC, count: topicCounts.get(SLANG_TOPIC.id) ?? 0 },
+        ];
+        setData({
+          ...dict,
+          meta: {
+            ...dict.meta,
+            count: mergedEntries.length,
+            topicsCount: mergedTopics.length,
+          },
+          topics: mergedTopics,
+          entries: mergedEntries,
+        });
         setSettings(state.settings);
         setBookmarks(state.bookmarks);
         setLists(state.lists);

@@ -39,7 +39,7 @@ export function normalizeLatin(text: string): string {
     .replace(/[īí]/g, 'i')
     .replace(/[ūú]/g, 'u')
     .replace(/[ēé]/g, 'e')
-    .replace(/ō/g, 'o')
+    .replace(/[ōó]/g, 'o')
     .replace(/[^\w\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -116,7 +116,7 @@ export function formatRawRomanization(
     .replace(/ú/g, 'u')
     .replace(/ē/g, 'e')
     .replace(/é/g, 'e')
-    .replace(/ō/g, 'o');
+    .replace(/[ōó]/g, 'o');
 
   if (style === 'franco') {
     s = s.replace(/ʔ/g, '2').replace(/ɧ/g, '7').replace(/[‘’]/g, '2');
