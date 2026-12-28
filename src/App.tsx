@@ -39,6 +39,7 @@ interface NavSnapshot {
   mobileDetailOpen: boolean;
   deckLabel: string | null;
   deckEntryIds: number[] | null;
+  isRandom?: boolean;
 }
 
 const INITIAL_SNAP: NavSnapshot = {
@@ -49,6 +50,7 @@ const INITIAL_SNAP: NavSnapshot = {
   mobileDetailOpen: false,
   deckLabel: null,
   deckEntryIds: null,
+  isRandom: false,
 };
 
 function sameSnap(a: NavSnapshot, b: NavSnapshot): boolean {
@@ -58,6 +60,7 @@ function sameSnap(a: NavSnapshot, b: NavSnapshot): boolean {
     a.activeTopicId === b.activeTopicId &&
     a.selectedEntryId === b.selectedEntryId &&
     a.mobileDetailOpen === b.mobileDetailOpen &&
+    Boolean(a.isRandom) === Boolean(b.isRandom) &&
     a.deckLabel === b.deckLabel &&
     (a.deckEntryIds?.length ?? -1) === (b.deckEntryIds?.length ?? -1) &&
     (a.deckEntryIds?.[0] ?? -1) === (b.deckEntryIds?.[0] ?? -1)
@@ -114,6 +117,8 @@ export function App() {
   const dataRef = useRef<DictionaryData | null>(null);
   dataRef.current = data;
 
+  const [isRandomMode, setIsRandomMode] = useState(false);
+
   const snapRef = useRef<NavSnapshot>(INITIAL_SNAP);
   snapRef.current = {
     tab,
@@ -123,6 +128,7 @@ export function App() {
     mobileDetailOpen,
     deckLabel: activeDeck?.label ?? null,
     deckEntryIds: activeDeck?.entryIds ?? null,
+    isRandom: isRandomMode,
   };
 
   const modalOpenRef = useRef(false);
@@ -139,6 +145,7 @@ export function App() {
     setQuery(snap.query);
     setActiveTopicId(snap.activeTopicId);
     setMobileDetailOpen(snap.mobileDetailOpen);
+    setIsRandomMode(Boolean(snap.isRandom));
     setActiveDeck(
       snap.deckLabel && snap.deckEntryIds
         ? { label: snap.deckLabel, entryIds: snap.deckEntryIds }
@@ -156,17 +163,31 @@ export function App() {
   }, []);
 
   const navigateTo = useCallback(
-    (patch: Partial<NavSnapshot>) => {
+    (patch: Partial<NavSnapshot>, replaceCurrent = false) => {
       const base = snapRef.current;
-      const next: NavSnapshot = { ...base, ...patch };
+      const next: NavSnapshot = {
+        ...base,
+        isRandom: false,
+        ...patch,
+      };
       const replacingModal = modalOpenRef.current && Boolean(window.history.state?.kalamakModal);
 
       if (replacingModal) {
-        // Replace the transient popup history slot so Back returns directly to the previous word/page
         const nextIdx = navStackRef.current.length;
         navStackRef.current = [...navStackRef.current, next];
         window.history.replaceState({ kalamakNav: next, idx: nextIdx }, '');
         setNavDepth(navStackRef.current.length);
+        applySnapshot(next);
+        return;
+      }
+
+      if (replaceCurrent && navStackRef.current.length > 0) {
+        // Keep stack depth unchanged so Back jumps straight back before the random streak
+        const idx = navStackRef.current.length - 1;
+        const copy = [...navStackRef.current];
+        copy[idx] = next;
+        navStackRef.current = copy;
+        window.history.replaceState({ kalamakNav: next, idx }, '');
         applySnapshot(next);
         return;
       }
@@ -294,28 +315,56 @@ export function App() {
   // Track currently playing audio clip
   useEffect(() => audioManager.subscribe(setPlayingId), []);
 
-  // Global keyboard shortcuts (Escape closes overlays, Alt+Left goes Back, A plays selected entry audio)
+  const handleRandom = useCallback(() => {
+    const dict = dataRef.current;
+    if (!dict) return;
+    const pool = dict.entries.filter((e) => e.k !== 's' && e.i !== snapRef.current.selectedEntryId);
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const alreadyRandom = Boolean(snapRef.current.isRandom);
+    navigateTo(
+      {
+        selectedEntryId: pick.i,
+        mobileDetailOpen: !isDesktop,
+        isRandom: true,
+      },
+      alreadyRandom
+    );
+    setHistory((prev) => {
+      const next = [pick.i, ...prev.filter((id) => id !== pick.i)].slice(0, 60);
+      void kvSet('history', next);
+      return next;
+    });
+  }, [isDesktop, navigateTo]);
+
+  // Global keyboard shortcuts (Escape closes overlays, Alt+Left goes Back, A plays audio, R picks random)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const inField =
+        document.activeElement?.tagName === 'INPUT' ||
+        document.activeElement?.tagName === 'TEXTAREA';
       if (e.key === 'Escape') {
         if (modalOpenRef.current) closeModal();
         else if (mobileDetailOpen) handleBack();
       } else if (e.altKey && e.key === 'ArrowLeft') {
         e.preventDefault();
         handleBack();
-      } else if (
-        e.key.toLowerCase() === 'a' &&
-        selectedEntry &&
-        tab !== 'study' &&
-        document.activeElement?.tagName !== 'INPUT' &&
-        document.activeElement?.tagName !== 'TEXTAREA'
-      ) {
+      } else if (e.key.toLowerCase() === 'a' && selectedEntry && tab !== 'study' && !inField) {
         void audioManager.play(selectedEntry);
+      } else if (
+        e.key.toLowerCase() === 'r' &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        tab !== 'study' &&
+        !inField
+      ) {
+        handleRandom();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [closeModal, handleBack, mobileDetailOpen, selectedEntry, tab]);
+  }, [closeModal, handleBack, handleRandom, mobileDetailOpen, selectedEntry, tab]);
 
   const index = useMemo(
     () => (data ? new DictionaryIndex(data.entries, data.topics) : null),
@@ -653,11 +702,13 @@ export function App() {
       showTashkeel={settings.showTashkeel}
       isOverlay={!isDesktop}
       canGoBack={navDepth > 1}
+      isRandom={isRandomMode}
       onBack={handleBack}
       onClose={() => {
         if (isDesktop) navigateTo({ selectedEntryId: null });
         else handleBack();
       }}
+      onRandom={handleRandom}
       onToggleBookmark={handleToggleBookmark}
       onChangePronunciation={(style) => updateSettings({ pronunciation: style })}
       onOpenAddToList={handleOpenAddToList}
@@ -694,6 +745,7 @@ export function App() {
               onCommitSearch={handleCommitSearch}
               onClearRecent={handleClearRecent}
               onOpenTopic={handleOpenTopic}
+              onRandom={handleRandom}
             />
           )}
 

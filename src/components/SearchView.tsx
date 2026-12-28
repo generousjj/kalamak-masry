@@ -23,6 +23,7 @@ interface SearchViewProps {
   onCommitSearch: (q: string) => void;
   onClearRecent: () => void;
   onOpenTopic: (topicId: number) => void;
+  onRandom: () => void;
 }
 
 const SAMPLE_PHRASES = [
@@ -50,6 +51,7 @@ export function SearchView({
   onCommitSearch,
   onClearRecent,
   onOpenTopic,
+  onRandom,
 }: SearchViewProps) {
   const [kindFilter, setKindFilter] = useState<'all' | 'w' | 'v' | 's'>('all');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -87,11 +89,7 @@ export function SearchView({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const handleRandom = () => {
-    const pool = entries.filter((e) => e.k !== 's');
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pick) onSelectEntry(pick);
-  };
+  const handleRandom = onRandom;
 
   const renderSegment = (seg: MorphemeAnalysis, idx: number) => {
     const gloss = seg.entry ? seg.entry.e : seg.core ? seg.core.en : null;

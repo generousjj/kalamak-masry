@@ -6,6 +6,7 @@ import {
   Copy,
   FolderPlus,
   GraduationCap,
+  Shuffle,
   Star,
   Volume2,
   X,
@@ -33,8 +34,10 @@ interface EntryDetailProps {
   showTashkeel: boolean;
   isOverlay?: boolean;
   canGoBack?: boolean;
+  isRandom?: boolean;
   onBack?: () => void;
   onClose?: () => void;
+  onRandom?: () => void;
   onToggleBookmark: (id: number) => void;
   onChangePronunciation: (style: PronunciationStyle) => void;
   onOpenAddToList: (entry: RawEntry) => void;
@@ -55,8 +58,10 @@ export function EntryDetail({
   showTashkeel,
   isOverlay,
   canGoBack,
+  isRandom,
   onBack,
   onClose,
+  onRandom,
   onToggleBookmark,
   onChangePronunciation,
   onOpenAddToList,
@@ -139,8 +144,8 @@ export function EntryDetail({
               id="detail-back-btn"
               className="icon-btn"
               onClick={onBack || onClose}
-              aria-label="Back"
-              title="Back (Alt+←)"
+              aria-label={isRandom ? 'Back to start' : 'Back'}
+              title={isRandom ? 'Back to before random (Alt+←)' : 'Back (Alt+←)'}
             >
               <ArrowLeft size={20} />
             </button>
@@ -161,6 +166,19 @@ export function EntryDetail({
         </div>
 
         <div className="detail-toolbar">
+          {onRandom ? (
+            <button
+              type="button"
+              id="detail-random-btn"
+              className="icon-btn"
+              style={isRandom ? { color: 'var(--accent)' } : undefined}
+              onClick={onRandom}
+              aria-label="Next random word"
+              title="Random word (R)"
+            >
+              <Shuffle size={16} />
+            </button>
+          ) : null}
           <button
             type="button"
             className={`tashkeel-toggle${localTashkeel ? ' on' : ''}`}
