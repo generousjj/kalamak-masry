@@ -29,6 +29,7 @@ import {
   checkReading,
   isSpeechModelDownloaded,
   loadSpeechModel,
+  prepareReading,
   unloadSpeechModel,
 } from '../lib/speechCheck';
 import { SPEECH_MODEL_SIZE } from '../lib/speechModelInfo';
@@ -203,6 +204,7 @@ export function ReadAloudView({
       audioManager.setMicActive(true);
       const recording = recordSpeech(() => undefined);
       recordingRef.current = recording;
+      prepareReading(current, entries);
       stopRef.current = recording.stop;
       const isCurrent = () => recordingRef.current === recording;
       void (async () => {

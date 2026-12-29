@@ -17,6 +17,7 @@ import { SPEECH_MODEL, SPEECH_MODEL_REVISION } from './speechModelInfo';
 
 export type WorkerRequest =
   | { type: 'load' }
+  | { type: 'prepare'; texts: string[] }
   | { type: 'score'; id: number; audio: Float32Array; texts: string[] };
 
 export type WorkerResponse =
@@ -76,6 +77,7 @@ async function load() {
 let loading: ReturnType<typeof load> | null = null;
 
 let silence: Promise<Tensor> | null = null;
+const baselines = new Map<string, number>();
 
 /** Run the encoder once per recording and share it between texts; the library would repeat it */
 async function encodeAudio(audio: Float32Array): Promise<Tensor> {
@@ -93,8 +95,16 @@ async function encodeAudio(audio: Float32Array): Promise<Tensor> {
 
 async function score(audio: Float32Array, texts: string[]): Promise<number[]> {
   const heard = await textFit(await encodeAudio(audio), texts);
-  const baseline = await textFit(await (silence ??= encodeAudio(new Float32Array(16000))), texts);
-  return heard.map((s, i) => s - baseline[i]);
+  await prepare(texts);
+  return heard.map((s, i) => s - baselines.get(texts[i])!);
+}
+
+/** Score texts against silence. Sent when recording starts, so it's done before speech ends. */
+async function prepare(texts: string[]): Promise<void> {
+  const missing = texts.filter((t) => !baselines.has(t));
+  if (missing.length === 0) return;
+  const scores = await textFit(await (silence ??= encodeAudio(new Float32Array(16000))), missing);
+  missing.forEach((t, i) => baselines.set(t, scores[i]));
 }
 
 /** Mean log-probability of each text's tokens */
@@ -131,7 +141,13 @@ async function textFit(encoded: Tensor, texts: string[]): Promise<number[]> {
 
 const text = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-ctx.onmessage = async ({ data }) => {
+// One at a time: the runtime can't run a model twice at once
+let queue: Promise<void> = Promise.resolve();
+ctx.onmessage = ({ data }) => {
+  queue = queue.then(() => handle(data));
+};
+
+async function handle(data: WorkerRequest): Promise<void> {
   if (data.type === 'load') {
     try {
       await (loading ??= load());
@@ -142,9 +158,16 @@ ctx.onmessage = async ({ data }) => {
     }
     return;
   }
+  if (data.type === 'prepare') {
+    // Only a head start: scoring does this itself if it failed
+    await prepare(data.texts).catch(() => {
+      silence = null;
+    });
+    return;
+  }
   try {
     ctx.postMessage({ type: 'scores', id: data.id, scores: await score(data.audio, data.texts) });
   } catch (e) {
     ctx.postMessage({ type: 'score-failed', id: data.id, message: text(e) });
   }
-};
+}

@@ -97,6 +97,12 @@ function pickSimilarWords(target: RawEntry, entries: RawEntry[]): RawEntry[] {
   return others.slice(0, SIMILAR_COUNT).map((o) => o.entry);
 }
 
+/** Do the part of the check that doesn't need the recording while the person speaks */
+export function prepareReading(target: RawEntry, entries: RawEntry[]): void {
+  const texts = [target, ...pickSimilarWords(target, entries)].map(spokenText);
+  worker?.postMessage({ type: 'prepare', texts } satisfies WorkerRequest);
+}
+
 export async function checkReading(
   target: RawEntry,
   audio: Float32Array,
