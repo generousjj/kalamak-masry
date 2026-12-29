@@ -1,4 +1,4 @@
-import { createQuietAudioContext, holdPlayback, releasePlayback } from './audioSession';
+import { createQuietAudioContext, requestPlayback } from './audioSession';
 import { stopTts } from './tts';
 import type { RawEntry } from './types';
 
@@ -10,6 +10,8 @@ type PlayListener = (playingId: number | null) => void;
 const MAX_BUFFERS = 48;
 /** Give up on a tap if the device refuses to start audio, rather than playing late */
 const RESUME_TIMEOUT_MS = 1500;
+/** A working context's clock has moved by this long after a clip starts */
+const STALL_CHECK_MS = 350;
 /** Release the audio hardware after this long without playback */
 const IDLE_SUSPEND_MS = 15_000;
 
@@ -21,6 +23,8 @@ const IDLE_SUSPEND_MS = 15_000;
  */
 class AudioManager {
   private ctx: AudioContext | null = null;
+  /** The context was interrupted (speech, a call…) and may be silent even if it says it runs */
+  private stale = false;
   private source: AudioBufferSourceNode | null = null;
   private currentId: number | null = null;
   private listeners = new Set<PlayListener>();
@@ -104,6 +108,26 @@ class AudioManager {
     return out;
   }
 
+  /** The current context, or a new one if it was interrupted. iOS doesn't always revive one. */
+  private freshContext(): AudioContext {
+    const old = this.ctx;
+    if (old && !this.stale && (old.state === 'running' || old.state === 'suspended')) return old;
+    if (old) {
+      old.onstatechange = null;
+      if (old.state !== 'closed') old.close().catch(() => undefined);
+    }
+    const ctx = createQuietAudioContext();
+    this.ctx = ctx;
+    this.stale = false;
+    ctx.onstatechange = () => {
+      // "interrupted" is iOS-only, so it is missing from the standard types
+      if (this.ctx !== ctx || (ctx.state as string) !== 'interrupted') return;
+      this.stale = true;
+      if (this.source) this.stop();
+    };
+    return ctx;
+  }
+
   private stopSource() {
     const src = this.source;
     this.source = null;
@@ -125,7 +149,6 @@ class AudioManager {
   private suspend() {
     this.clearIdleTimer();
     if (this.ctx?.state === 'running') this.ctx.suspend().catch(() => undefined);
-    releasePlayback('clips');
   }
 
   private scheduleIdleSuspend() {
@@ -136,24 +159,24 @@ class AudioManager {
   stop() {
     this.token += 1;
     this.stopSource();
-    stopTts();
+    if (stopTts()) this.stale = true;
     if (this.ctx) this.scheduleIdleSuspend();
     this.emit(null);
   }
 
-  async play(entry: RawEntry, rate = 1): Promise<boolean> {
+  async play(entry: RawEntry, rate = 1, isRetry = false): Promise<boolean> {
     const url = this.getAudioUrl(entry);
     if (!url || document.visibilityState === 'hidden') return false;
 
     const token = ++this.token;
     this.stopSource();
-    stopTts();
+    if (stopTts()) this.stale = true;
     this.clearIdleTimer();
 
     try {
       // Must happen before any await: iOS only unlocks audio inside the tap itself
-      holdPlayback('clips');
-      const ctx = (this.ctx ??= createQuietAudioContext());
+      requestPlayback();
+      const ctx = this.freshContext();
       const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
       resumed.catch(() => undefined);
       this.emit(entry.i);
@@ -164,7 +187,10 @@ class AudioManager {
         new Promise((resolve) => window.setTimeout(resolve, RESUME_TIMEOUT_MS)),
       ]);
       if (token !== this.token) return false;
-      if (ctx.state !== 'running') throw new Error('Audio is locked');
+      if (ctx.state !== 'running') {
+        this.stale = true;
+        throw new Error('Audio is locked');
+      }
 
       const src = ctx.createBufferSource();
       src.buffer = this.atRate(buffer, rate);
@@ -176,7 +202,15 @@ class AudioManager {
         this.emit(null);
       };
       this.source = src;
+      const startedAt = ctx.currentTime;
       src.start();
+      window.setTimeout(() => {
+        // iOS can report "running" while producing nothing: rebuild and try once more
+        if (this.source !== src || ctx.currentTime > startedAt) return;
+        this.stale = true;
+        if (!isRetry) void this.play(entry, rate, true);
+        else this.stop();
+      }, STALL_CHECK_MS);
       return true;
     } catch {
       if (token === this.token) {

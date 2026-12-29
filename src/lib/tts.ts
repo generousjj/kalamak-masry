@@ -1,10 +1,11 @@
-import { holdPlayback, releasePlayback } from './audioSession';
-
 /**
  * Optional browser Speech Synthesis (TTS) preview strictly for curated entries
  * that have no native MP3 recording (`au === 0`).
  * Never replaces native recordings and prefers an Egyptian (`ar-EG`) voice
  * when available on the user's device.
+ *
+ * On iOS this runs in a system speech engine that follows the ringer switch; a page
+ * cannot override that.
  */
 
 export function isTtsSupported(): boolean {
@@ -21,23 +22,19 @@ function pickArabicVoice(): SpeechSynthesisVoice | null {
   return ar || null;
 }
 
-/** The utterance being spoken, so a cancelled one can't end the next one's session */
-let current: SpeechSynthesisUtterance | null = null;
+/** Set once speech has run, until a clip player has recovered from it */
+let used = false;
 
-function finish(utter: SpeechSynthesisUtterance | null) {
-  if (current !== utter) return;
-  current = null;
-  releasePlayback('tts');
-}
-
-export function stopTts(): void {
-  if (!isTtsSupported()) return;
-  finish(current);
+/** Stop speech. Returns true if speech has run since the last call. */
+export function stopTts(): boolean {
+  if (!used) return false;
+  used = false;
   try {
     window.speechSynthesis.cancel();
   } catch {
     // ignore
   }
+  return true;
 }
 
 export function speakArabicPreview(text: string, rate = 0.92): boolean {
@@ -53,13 +50,10 @@ export function speakArabicPreview(text: string, rate = 0.92): boolean {
       utter.lang = 'ar-EG';
     }
     utter.rate = rate;
-    utter.onend = utter.onerror = () => finish(utter);
-    current = utter;
-    holdPlayback('tts');
+    used = true;
     window.speechSynthesis.speak(utter);
     return true;
   } catch {
-    finish(current);
     return false;
   }
 }

@@ -11,46 +11,40 @@
 type AudioSessionNavigator = Navigator & { audioSession?: { type: string } };
 type AudioWindow = Window & { AudioContext?: typeof AudioContext };
 
-const holders = new Set<string>();
-
-function apply() {
+/**
+ * Make clips audible with the ringer off. Call inside the tap, before starting sound.
+ * Never handed back: it only affects other apps while our audio is running, and
+ * switching back and forth gives iOS chances to start a clip under the old setting.
+ */
+export function requestPlayback(): void {
   const session = (navigator as AudioSessionNavigator).audioSession;
-  if (!session) return;
-  const type = holders.size > 0 ? 'playback' : 'auto';
   try {
-    if (session.type !== type) session.type = type;
+    if (session && session.type !== 'playback') session.type = 'playback';
   } catch {
     // Unsupported: audio still plays, but follows the ringer switch
   }
 }
 
-/** Make audio play with the ringer off. Call before starting sound. */
-export function holdPlayback(holder: string): void {
-  holders.add(holder);
-  apply();
-}
-
-/** Hand the audio session back once this holder has gone quiet. */
-export function releasePlayback(holder: string): void {
-  if (holders.delete(holder)) apply();
-}
+/** Reused by every context, so rebuilding one doesn't pile up frames */
+let frame: HTMLIFrameElement | null = null;
 
 /** An AudioContext that iOS will not list in Now Playing. */
 export function createQuietAudioContext(): AudioContext {
   if (!(navigator as AudioSessionNavigator).audioSession) return new AudioContext();
   try {
-    const frame = document.createElement('iframe');
-    // Must be set before the frame is attached, when its permissions are fixed
-    frame.setAttribute('allow', "microphone 'none'");
-    frame.setAttribute('aria-hidden', 'true');
-    frame.tabIndex = -1;
-    frame.title = 'Audio player';
-    frame.style.cssText =
-      'position:fixed;top:0;left:0;width:0;height:0;border:0;visibility:hidden;pointer-events:none';
-    document.body.appendChild(frame);
+    if (!frame) {
+      frame = document.createElement('iframe');
+      // Must be set before the frame is attached, when its permissions are fixed
+      frame.setAttribute('allow', "microphone 'none'");
+      frame.setAttribute('aria-hidden', 'true');
+      frame.tabIndex = -1;
+      frame.title = 'Audio player';
+      frame.style.cssText =
+        'position:fixed;top:0;left:0;width:0;height:0;border:0;visibility:hidden;pointer-events:none';
+      document.body.appendChild(frame);
+    }
     const Ctx = (frame.contentWindow as AudioWindow | null)?.AudioContext;
     if (Ctx) return new Ctx();
-    frame.remove();
   } catch {
     // Fall through to a normal context
   }
