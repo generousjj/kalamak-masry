@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   showTashkeel: true,
   theme: 'system',
   autoPlayAudio: true,
+  ignoreRinger: true,
   flashcardPrompt: 'arabic',
   showPronunciationOnCard: true,
 };

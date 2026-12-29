@@ -66,6 +66,8 @@ export interface UserSettings {
   showTashkeel: boolean;
   theme: ThemeMode;
   autoPlayAudio: boolean;
+  /** iPhone: heard with the ringer off, but stops other apps' audio. Off: the reverse. */
+  ignoreRinger: boolean;
   flashcardPrompt: 'arabic' | 'english';
   showPronunciationOnCard: boolean;
 }

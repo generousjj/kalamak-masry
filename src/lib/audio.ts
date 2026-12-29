@@ -1,4 +1,3 @@
-import { createQuietAudioContext, requestPlayback } from './audioSession';
 import { stopTts } from './tts';
 import type { RawEntry } from './types';
 
@@ -16,12 +15,15 @@ const STALL_CHECK_MS = 350;
 const IDLE_SUSPEND_MS = 15_000;
 
 /**
- * Plays clips through Web Audio rather than an <audio> element: iOS treats a media
- * element as "now playing" media (lock screen, Dynamic Island), and starts it slowly.
- * `audioSession` keeps it audible with the ringer off without undoing that.
- * Clips are fetched and decoded ahead of time with `preload`.
+ * iOS offers a page two kinds of sound, and neither does everything:
+ *  - an <audio> element is heard with the ringer off, but stops other apps' audio.
+ *    WebKit never tells those apps they may resume, so music stays paused.
+ *  - Web Audio mixes with other apps' audio, but is muted by the ringer switch.
+ * `ignoreRinger` picks between them. Elsewhere both sound the same.
  */
 class AudioManager {
+  private ignoreRinger = true;
+  private element: HTMLAudioElement | null = null;
   private ctx: AudioContext | null = null;
   /** The context was interrupted (speech, a call…) and may be silent even if it says it runs */
   private stale = false;
@@ -61,6 +63,21 @@ class AudioManager {
     if (this.currentId === id) return;
     this.currentId = id;
     this.listeners.forEach((l) => l(id));
+  }
+
+  setIgnoreRinger(on: boolean): void {
+    if (on === this.ignoreRinger) return;
+    this.stop();
+    this.suspend();
+    this.element = null;
+    this.ignoreRinger = on;
+    // Pin the mixing kind: iOS otherwise remembers that the element was playing
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    try {
+      if (session) session.type = on ? 'auto' : 'ambient';
+    } catch {
+      // Unsupported before Safari 17
+    }
   }
 
   getPlayingId(): number | null {
@@ -116,7 +133,7 @@ class AudioManager {
       old.onstatechange = null;
       if (old.state !== 'closed') old.close().catch(() => undefined);
     }
-    const ctx = createQuietAudioContext();
+    const ctx = new AudioContext();
     this.ctx = ctx;
     this.stale = false;
     ctx.onstatechange = () => {
@@ -128,7 +145,39 @@ class AudioManager {
     return ctx;
   }
 
+  /** Stop the element and unload its clip, so it doesn't linger in Now Playing */
+  private releaseElement() {
+    const el = this.element;
+    if (!el?.hasAttribute('src')) return;
+    el.onended = el.onerror = null;
+    el.pause();
+    el.removeAttribute('src');
+    el.load();
+  }
+
+  private async playElement(entry: RawEntry, url: string, rate: number, token: number) {
+    const el = (this.element ??= new Audio());
+    const finish = () => {
+      if (token !== this.token) return;
+      this.releaseElement();
+      this.emit(null);
+    };
+    this.emit(entry.i);
+    try {
+      el.src = url;
+      el.defaultPlaybackRate = el.playbackRate = rate;
+      el.preservesPitch = true;
+      el.onended = el.onerror = finish;
+      await el.play();
+      return token === this.token;
+    } catch {
+      finish();
+      return false;
+    }
+  }
+
   private stopSource() {
+    this.releaseElement();
     const src = this.source;
     this.source = null;
     if (!src) return;
@@ -172,10 +221,10 @@ class AudioManager {
     this.stopSource();
     if (stopTts()) this.stale = true;
     this.clearIdleTimer();
+    if (this.ignoreRinger) return this.playElement(entry, url, rate, token);
 
     try {
       // Must happen before any await: iOS only unlocks audio inside the tap itself
-      requestPlayback();
       const ctx = this.freshContext();
       const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
       resumed.catch(() => undefined);

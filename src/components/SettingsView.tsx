@@ -183,6 +183,25 @@ export function SettingsView({
               onClick={() => onUpdateSettings({ autoPlayAudio: !settings.autoPlayAudio })}
             />
           </div>
+
+          <div className="settings-row">
+            <div>
+              <div className="settings-row-title">Play When Ringer Is Off (iPhone)</div>
+              <div className="settings-row-desc">
+                {settings.ignoreRinger
+                  ? 'Playing a word stops your music, and it won’t restart by itself.'
+                  : 'Words play over your music, but are silent when the ringer is off.'}
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.ignoreRinger}
+              aria-label="Play when ringer is off"
+              className={`toggle${settings.ignoreRinger ? ' on' : ''}`}
+              onClick={() => onUpdateSettings({ ignoreRinger: !settings.ignoreRinger })}
+            />
+          </div>
         </div>
 
         <div className="settings-group">

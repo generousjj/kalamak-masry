@@ -369,6 +369,7 @@ export function App() {
 
   // Track currently playing audio clip
   useEffect(() => audioManager.subscribe(setPlayingId), []);
+  useEffect(() => audioManager.setIgnoreRinger(settings.ignoreRinger), [settings.ignoreRinger]);
 
   // Leaving a page silences it. Done in cleanup so it runs before the next page's autoplay.
   useEffect(
