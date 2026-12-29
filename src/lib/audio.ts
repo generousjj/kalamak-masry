@@ -71,10 +71,20 @@ class AudioManager {
     this.suspend();
     this.element = null;
     this.ignoreRinger = on;
+    this.applySession();
+  }
+
+  /** The microphone can't open while the session is pinned to playing only */
+  setMicActive(active: boolean): void {
+    if (active) this.stop();
+    this.applySession(active);
+  }
+
+  private applySession(micActive = false) {
     // Pin the mixing kind: iOS otherwise remembers that the element was playing
     const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
     try {
-      if (session) session.type = on ? 'auto' : 'ambient';
+      if (session) session.type = this.ignoreRinger || micActive ? 'auto' : 'ambient';
     } catch {
       // Unsupported before Safari 17
     }

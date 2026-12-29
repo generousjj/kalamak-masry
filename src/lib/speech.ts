@@ -41,6 +41,7 @@ export interface SpeechRecognitionLike {
   onresult: ((e: SpeechRecognitionEventLike) => void) | null;
   onerror: ((e: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
+  onstart: (() => void) | null;
   start: () => void;
   stop: () => void;
   abort: () => void;
@@ -61,11 +62,29 @@ export function isSpeechRecognitionSupported(): boolean {
   return Boolean(getSpeechCtor());
 }
 
-export function createArabicRecognizer(): SpeechRecognitionLike | null {
+/**
+ * Tried in order. iPhones appear to offer only Saudi Arabic, and report a missing
+ * language as "service-not-allowed" rather than as a language error.
+ */
+export const ARABIC_SPEECH_LANGS = ['ar-EG', 'ar-SA'];
+
+export function isIos(): boolean {
+  return (
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
+/** Opened from the iPhone Home Screen, where speech recognition often doesn't work */
+export function isIosHomeScreenApp(): boolean {
+  return isIos() && (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+export function createArabicRecognizer(lang: string): SpeechRecognitionLike | null {
   const Ctor = getSpeechCtor();
   if (!Ctor) return null;
   const rec = new Ctor();
-  rec.lang = 'ar-EG';
+  rec.lang = lang;
   rec.continuous = false;
   rec.interimResults = true;
   rec.maxAlternatives = 5;

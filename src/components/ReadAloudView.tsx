@@ -14,13 +14,40 @@ import {
 import { formatPronunciation, getDisplayArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
 import {
+  ARABIC_SPEECH_LANGS,
   createArabicRecognizer,
+  isIos,
+  isIosHomeScreenApp,
   isSpeechRecognitionSupported,
   scoreArabicReading,
   type ReadingScore,
   type SpeechRecognitionLike,
 } from '../lib/speech';
 import type { PronunciationStyle, RawEntry } from '../lib/types';
+
+/** Say so if the recognizer hasn't started by now */
+const NO_START_MS = 8000;
+/** Give up if it started but heard nothing */
+const NO_SPEECH_MS = 10_000;
+/** Silence that ends an attempt when the browser doesn't end it itself */
+const PAUSE_MS = 1500;
+/** After Stop, how long to wait for a last result */
+const STOP_MS = 1200;
+
+const NO_SPEECH_MESSAGE = 'No speech detected — tap Speak and try again.';
+
+/** The language that has produced a result here, so later attempts skip the others */
+let speechLang: string | null = null;
+
+function unavailableMessage(): string {
+  if (isIosHomeScreenApp()) {
+    return 'iPhone often blocks speech checking in Home Screen apps. Open this site in Safari to use it, or reveal & compare with audio.';
+  }
+  if (isIos()) {
+    return 'Speech checking isn’t available. Turn on Siri, and Dictation under Settings → General → Keyboard, then try again.';
+  }
+  return 'Arabic speech checking isn’t available in this browser. You can still reveal & compare with audio.';
+}
 
 type PoolMode = 'mixed' | 'words' | 'phrases';
 
@@ -53,6 +80,7 @@ export function ReadAloudView({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [stats, setStats] = useState({ attempted: 0, matched: 0 });
   const recRef = useRef<SpeechRecognitionLike | null>(null);
+  const stopRef = useRef<(() => void) | null>(null);
   const speechSupported = useMemo(() => isSpeechRecognitionSupported(), []);
 
   const pool = useMemo(() => {
@@ -70,6 +98,7 @@ export function ReadAloudView({
         // ignore
       }
       recRef.current = null;
+      audioManager.setMicActive(false);
     }
     setListening(false);
   }, []);
@@ -107,82 +136,141 @@ export function ReadAloudView({
   const startSpeaking = useCallback(() => {
     if (!current) return;
     if (listening) {
-      recRef.current?.stop();
-      setListening(false);
-      return;
-    }
-
-    const rec = createArabicRecognizer();
-    if (!rec) {
-      setErrorMsg('Speech recognition is not supported on this browser. Try Chrome or Safari.');
+      stopRef.current?.();
       return;
     }
 
     setErrorMsg(null);
     setResult(null);
     setInterim('');
-    recRef.current = rec;
-    setListening(true);
 
-    let finalAlts: string[] = [];
+    const listen = (langIndex: number) => {
+      const lang = speechLang ?? ARABIC_SPEECH_LANGS[langIndex];
+      const rec = createArabicRecognizer(lang);
+      if (!rec) {
+        setErrorMsg('Speech recognition is not supported on this browser. Try Chrome or Safari.');
+        return;
+      }
+      recRef.current = rec;
+      setListening(true);
+      audioManager.setMicActive(true);
 
-    rec.onresult = (event) => {
-      let interimText = '';
-      const finals: string[] = [];
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const res = event.results[i];
-        if (res.isFinal) {
-          for (let k = 0; k < res.length; k++) {
-            finals.push(res[k].transcript);
-          }
-        } else {
-          interimText += res[0].transcript;
+      let heard: string[] = [];
+      let settled = false;
+      let timer = 0;
+      const wait = (ms: number, then: () => void) => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(then, ms);
+      };
+      /** False once another attempt or card has replaced this one */
+      const isCurrent = () => recRef.current === rec;
+
+      const finish = (message?: string) => {
+        window.clearTimeout(timer);
+        if (settled || !isCurrent()) return;
+        settled = true;
+        recRef.current = null;
+        setListening(false);
+        setInterim('');
+        audioManager.setMicActive(false);
+        if (heard.length > 0) {
+          const scored = scoreArabicReading(current.a, heard);
+          setResult(scored);
+          setRevealed(true);
+          setErrorMsg(null);
+          setStats((prev) => ({
+            attempted: prev.attempted + 1,
+            matched: prev.matched + (scored.verdict === 'match' ? 1 : 0),
+          }));
+        } else if (message) {
+          setErrorMsg(message);
         }
-      }
-      if (interimText) setInterim(interimText);
-      if (finals.length > 0) {
-        finalAlts = finals;
-        const scored = scoreArabicReading(current.a, finals);
-        setResult(scored);
-        setRevealed(true);
-        setInterim('');
-        setStats((prev) => ({
-          attempted: prev.attempted + 1,
-          matched: prev.matched + (scored.verdict === 'match' ? 1 : 0),
-        }));
+        try {
+          rec.abort();
+        } catch {
+          // already ended
+        }
+      };
+
+      stopRef.current = () => {
+        setListening(false);
+        wait(STOP_MS, () => finish());
+        try {
+          rec.stop();
+        } catch {
+          finish();
+        }
+      };
+
+      rec.onstart = () => {
+        if (!isCurrent()) return;
+        setErrorMsg(null);
+        wait(NO_SPEECH_MS, () => finish(NO_SPEECH_MESSAGE));
+      };
+
+      rec.onresult = (event) => {
+        if (!isCurrent()) return;
+        speechLang = lang;
+        const finals: string[] = [];
+        let partial = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const res = event.results[i];
+          if (res.isFinal) {
+            for (let k = 0; k < res.length; k++) finals.push(res[k].transcript);
+          }
+          partial += res[0].transcript;
+        }
+        if (finals.length > 0) {
+          heard = finals;
+          finish();
+        } else if (partial.trim()) {
+          // Some iOS versions never mark a result final, so settle after a pause
+          heard = [partial];
+          setInterim(partial);
+          wait(PAUSE_MS, () => finish());
+        }
+      };
+
+      rec.onerror = (e) => {
+        if (!isCurrent()) return;
+        const unavailable =
+          e.error === 'service-not-allowed' || e.error === 'language-not-supported';
+        if (unavailable && !speechLang && langIndex + 1 < ARABIC_SPEECH_LANGS.length) {
+          window.clearTimeout(timer);
+          recRef.current = null;
+          listen(langIndex + 1);
+        } else if (unavailable) {
+          finish(unavailableMessage());
+        } else if (e.error === 'not-allowed') {
+          finish('Microphone permission denied. Allow mic access in browser settings.');
+        } else if (e.error === 'no-speech') {
+          finish(NO_SPEECH_MESSAGE);
+        } else {
+          finish(
+            e.error === 'aborted'
+              ? undefined
+              : `Speech check unavailable (${e.error}). You can still reveal & compare with audio.`
+          );
+        }
+      };
+
+      rec.onend = () => finish(NO_SPEECH_MESSAGE);
+
+      // A dead recognizer sends no events at all. Only hint: a permission prompt may be open.
+      wait(NO_START_MS, () => {
+        if (isCurrent()) {
+          setErrorMsg(isIos() ? unavailableMessage() : 'Still waiting for the microphone…');
+        }
+      });
+
+      try {
+        rec.start();
+      } catch {
+        finish('Could not start microphone.');
       }
     };
 
-    rec.onerror = (e) => {
-      setListening(false);
-      recRef.current = null;
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        setErrorMsg('Microphone permission denied. Allow mic access in browser settings.');
-      } else if (e.error === 'no-speech') {
-        setErrorMsg('No speech detected — tap Speak and try again.');
-      } else if (e.error === 'aborted') {
-        // user canceled
-      } else {
-        setErrorMsg(`Speech check unavailable (${e.error}). You can still reveal & compare with audio.`);
-      }
-    };
-
-    rec.onend = () => {
-      setListening(false);
-      recRef.current = null;
-      if (finalAlts.length === 0) {
-        setInterim('');
-      }
-    };
-
-    try {
-      audioManager.stop();
-      rec.start();
-    } catch {
-      setListening(false);
-      recRef.current = null;
-      setErrorMsg('Could not start microphone.');
-    }
+    listen(0);
   }, [current, listening]);
 
   // Keyboard shortcuts: Space to speak/stop, R for next card, A to listen
@@ -317,7 +405,7 @@ export function ReadAloudView({
                   {interim}
                 </span>
               ) : (
-                'Listening (ar-EG)…'
+                'Listening…'
               )}
             </div>
           )}
