@@ -370,6 +370,12 @@ export function App() {
   // Track currently playing audio clip
   useEffect(() => audioManager.subscribe(setPlayingId), []);
 
+  // Leaving a page silences it. Done in cleanup so it runs before the next page's autoplay.
+  useEffect(
+    () => () => audioManager.stop(),
+    [tab, selectedEntry?.i, mobileDetailOpen, activeTopicId, activeDeck, wordPopup]
+  );
+
   const randomHistoryRef = useRef<number[]>([]);
   const [randomHistoryLen, setRandomHistoryLen] = useState(0);
 

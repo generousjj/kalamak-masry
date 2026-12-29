@@ -1,14 +1,44 @@
+import { stopTts } from './tts';
 import type { RawEntry } from './types';
 
 export const AUDIO_CACHE_NAME = 'kalamak-audio-v1';
 
 type PlayListener = (playingId: number | null) => void;
 
+/** Decoded clips kept in memory (about 0.3 MB each) */
+const MAX_BUFFERS = 48;
+/** Give up on a tap if the device refuses to start audio, rather than playing late */
+const RESUME_TIMEOUT_MS = 1500;
+/** Release the audio hardware after this long without playback */
+const IDLE_SUSPEND_MS = 15_000;
+
+/**
+ * Plays clips through Web Audio rather than an <audio> element: iOS treats a media
+ * element as "now playing" media (lock screen, Dynamic Island), and starts it slowly.
+ * Clips are fetched and decoded ahead of time with `preload`.
+ */
 class AudioManager {
-  private audio: HTMLAudioElement | null = null;
+  private ctx: AudioContext | null = null;
+  private source: AudioBufferSourceNode | null = null;
   private currentId: number | null = null;
-  private loadedUrl: string | null = null;
   private listeners = new Set<PlayListener>();
+  private buffers = new Map<string, Promise<AudioBuffer>>();
+  private slowBuffers = new WeakMap<AudioBuffer, Map<number, AudioBuffer>>();
+  /** Bumped by every play/stop so a clip still loading knows it was superseded */
+  private token = 0;
+  private idleTimer: number | null = null;
+
+  constructor() {
+    if (typeof document === 'undefined') return;
+    const leave = () => {
+      this.stop();
+      this.suspend();
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') leave();
+    });
+    window.addEventListener('pagehide', leave);
+  }
 
   getAudioUrl(entry: RawEntry): string | null {
     if (entry.au === 0) return null;
@@ -22,6 +52,7 @@ class AudioManager {
   }
 
   private emit(id: number | null) {
+    if (this.currentId === id) return;
     this.currentId = id;
     this.listeners.forEach((l) => l(id));
   }
@@ -30,50 +61,189 @@ class AudioManager {
     return this.currentId;
   }
 
-  stop() {
-    if (this.audio) {
-      this.audio.pause();
-      this.audio.currentTime = 0;
+  /** Fetch and decode a clip so a later tap plays immediately. Safe to call repeatedly. */
+  preload(entry: RawEntry | null | undefined): void {
+    const url = entry && this.getAudioUrl(entry);
+    if (url) this.load(url).catch(() => undefined);
+  }
+
+  private load(url: string): Promise<AudioBuffer> {
+    const existing = this.buffers.get(url);
+    if (existing) {
+      // Move to the end: the Map doubles as a least-recently-used list
+      this.buffers.delete(url);
+      this.buffers.set(url, existing);
+      return existing;
     }
+    const pending = (async () => {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const bytes = await resp.arrayBuffer();
+      // An offline context can decode before the first tap, when live audio is still locked
+      return new OfflineAudioContext(1, 1, 44100).decodeAudioData(bytes);
+    })();
+    this.buffers.set(url, pending);
+    pending.catch(() => {
+      // Let a failed clip be retried
+      if (this.buffers.get(url) === pending) this.buffers.delete(url);
+    });
+    while (this.buffers.size > MAX_BUFFERS) {
+      this.buffers.delete(this.buffers.keys().next().value as string);
+    }
+    return pending;
+  }
+
+  private atRate(buffer: AudioBuffer, rate: number): AudioBuffer {
+    if (rate === 1) return buffer;
+    let byRate = this.slowBuffers.get(buffer);
+    if (!byRate) this.slowBuffers.set(buffer, (byRate = new Map()));
+    let out = byRate.get(rate);
+    if (!out) byRate.set(rate, (out = timeStretch(buffer, rate)));
+    return out;
+  }
+
+  private stopSource() {
+    const src = this.source;
+    this.source = null;
+    if (!src) return;
+    src.onended = null;
+    try {
+      src.stop();
+    } catch {
+      // already stopped
+    }
+    src.disconnect();
+  }
+
+  private clearIdleTimer() {
+    if (this.idleTimer !== null) window.clearTimeout(this.idleTimer);
+    this.idleTimer = null;
+  }
+
+  private suspend() {
+    this.clearIdleTimer();
+    if (this.ctx?.state === 'running') this.ctx.suspend().catch(() => undefined);
+  }
+
+  private scheduleIdleSuspend() {
+    this.clearIdleTimer();
+    this.idleTimer = window.setTimeout(() => this.suspend(), IDLE_SUSPEND_MS);
+  }
+
+  stop() {
+    this.token += 1;
+    this.stopSource();
+    stopTts();
+    if (this.ctx) this.scheduleIdleSuspend();
     this.emit(null);
   }
 
   async play(entry: RawEntry, rate = 1): Promise<boolean> {
     const url = this.getAudioUrl(entry);
-    if (!url) return false;
+    if (!url || document.visibilityState === 'hidden') return false;
 
-    if (!this.audio) {
-      this.audio = new Audio();
-      this.audio.preload = 'auto';
-      this.audio.addEventListener('ended', () => this.emit(null));
-      this.audio.addEventListener('error', () => this.emit(null));
-    }
+    const token = ++this.token;
+    this.stopSource();
+    stopTts();
+    this.clearIdleTimer();
 
     try {
-      this.audio.pause();
-      if (this.loadedUrl !== url) {
-        this.audio.src = url;
-        this.loadedUrl = url;
-      } else {
-        this.audio.currentTime = 0;
-      }
-      this.audio.playbackRate = rate;
-      // Preserve natural pitch on slow playback where supported
-      const a = this.audio as HTMLAudioElement & {
-        preservesPitch?: boolean;
-        webkitPreservesPitch?: boolean;
-      };
-      if (typeof a.preservesPitch === 'boolean') a.preservesPitch = true;
-      if (typeof a.webkitPreservesPitch === 'boolean') a.webkitPreservesPitch = true;
-
+      // Must happen before any await: iOS only unlocks audio inside the tap itself
+      const ctx = (this.ctx ??= new AudioContext());
+      const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+      resumed.catch(() => undefined);
       this.emit(entry.i);
-      await this.audio.play();
+
+      const buffer = await this.load(url);
+      await Promise.race([
+        resumed,
+        new Promise((resolve) => window.setTimeout(resolve, RESUME_TIMEOUT_MS)),
+      ]);
+      if (token !== this.token) return false;
+      if (ctx.state !== 'running') throw new Error('Audio is locked');
+
+      const src = ctx.createBufferSource();
+      src.buffer = this.atRate(buffer, rate);
+      src.connect(ctx.destination);
+      src.onended = () => {
+        if (this.source !== src) return;
+        this.source = null;
+        this.scheduleIdleSuspend();
+        this.emit(null);
+      };
+      this.source = src;
+      src.start();
       return true;
     } catch {
-      this.emit(null);
+      if (token === this.token) {
+        this.scheduleIdleSuspend();
+        this.emit(null);
+      }
       return false;
     }
   }
+}
+
+/**
+ * Change speed without changing pitch (Web Audio's own playbackRate shifts both).
+ * WSOLA: overlap-add short windows, nudging each to best line up with the last.
+ */
+function timeStretch(input: AudioBuffer, rate: number): AudioBuffer {
+  const sr = input.sampleRate;
+  const hop = Math.round(sr * 0.015);
+  const win = hop * 2;
+  const seek = Math.round(sr * 0.008);
+  const outLen = Math.ceil(input.length / rate);
+  const out = new AudioBuffer({
+    length: outLen,
+    numberOfChannels: input.numberOfChannels,
+    sampleRate: sr,
+  });
+  const guide = input.getChannelData(0);
+
+  // Choose where each window is read from, once, so channels stay in phase
+  const starts: number[] = [];
+  let prev = 0;
+  for (let o = 0; o < outLen; o += hop) {
+    const ideal = Math.round(o * rate);
+    let best = ideal;
+    if (starts.length > 0) {
+      const target = prev + hop;
+      let bestScore = -Infinity;
+      for (let d = -seek; d <= seek; d += 2) {
+        const at = ideal + d;
+        if (at < 0) continue;
+        let dot = 0;
+        let energy = 1e-9;
+        for (let n = 0; n < hop; n += 4) {
+          const x = guide[at + n] ?? 0;
+          dot += x * (guide[target + n] ?? 0);
+          energy += x * x;
+        }
+        const score = dot / Math.sqrt(energy);
+        if (score > bestScore) {
+          bestScore = score;
+          best = at;
+        }
+      }
+    }
+    starts.push(best);
+    prev = best;
+  }
+
+  for (let c = 0; c < input.numberOfChannels; c++) {
+    const src = input.getChannelData(c);
+    const dst = out.getChannelData(c);
+    starts.forEach((from, k) => {
+      const o = k * hop;
+      for (let n = 0; n < win && o + n < outLen; n++) {
+        // Hann windows at 50% overlap sum to 1; the first window has no fade-in
+        const w = k === 0 && n < hop ? 1 : 0.5 - 0.5 * Math.cos((2 * Math.PI * n) / win);
+        dst[o + n] += (src[from + n] ?? 0) * w;
+      }
+    });
+  }
+  return out;
 }
 
 export const audioManager = new AudioManager();

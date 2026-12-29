@@ -65,6 +65,8 @@ export function SearchView({
     return candidates[daySeed % candidates.length];
   }, [entries]);
 
+  useEffect(() => audioManager.preload(wordOfDay), [wordOfDay]);
+
   const isRtl = hasArabic(query);
   // Arabic script can only match Arabic, so the language filter applies to Latin-script queries only
   const lang: SearchLang = isRtl ? 'all' : langFilter;

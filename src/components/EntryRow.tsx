@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Star, Volume2 } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
@@ -31,8 +32,26 @@ export function EntryRow({
   const vpInfo = describeVerbPattern(entry.vp);
   const hasAudio = entry.au !== 0;
 
+  // Load the clip once the row has been on screen for a moment, so scrolling and typing stay cheap
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el || !hasAudio || typeof IntersectionObserver === 'undefined') return;
+    let timer = 0;
+    const observer = new IntersectionObserver(([hit]) => {
+      window.clearTimeout(timer);
+      if (hit.isIntersecting) timer = window.setTimeout(() => audioManager.preload(entry), 300);
+    });
+    observer.observe(el);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [entry, hasAudio]);
+
   return (
     <div
+      ref={rowRef}
       role="button"
       tabIndex={0}
       className={`entry-row${selected ? ' selected' : ''}`}
