@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, ExternalLink, HardDriveDownload, Trash2, Upload } from 'lucide-react';
 import { clearAudioCache, downloadAllAudio, getCachedAudioCount } from '../lib/audio';
+import { isIos, resolveSpeechCheck } from '../lib/speech';
+import { SPEECH_MODEL_SIZE } from '../lib/speechModelInfo';
 import type { DictionaryData, PronunciationStyle, ThemeMode, UserSettings } from '../lib/types';
 
 interface SettingsViewProps {
@@ -61,6 +63,7 @@ export function SettingsView({
     onToast('Cleared cached audio');
   };
 
+  const speechCheck = resolveSpeechCheck(settings.speechCheck);
   const totalAudio = data.meta.audioCount || data.entries.length;
   const pct =
     progress && progress.total > 0
@@ -201,6 +204,38 @@ export function SettingsView({
               className={`toggle${settings.ignoreRinger ? ' on' : ''}`}
               onClick={() => onUpdateSettings({ ignoreRinger: !settings.ignoreRinger })}
             />
+          </div>
+        </div>
+
+        <div className="settings-group">
+          <div className="settings-group-label">Read Aloud</div>
+          <div className="settings-row" style={{ flexWrap: 'wrap' }}>
+            <div>
+              <div className="settings-row-title">Speech Checker</div>
+              <div className="settings-row-desc">
+                {speechCheck === 'device'
+                  ? `Runs in this app and works offline, after one ${SPEECH_MODEL_SIZE} download.`
+                  : isIos()
+                    ? 'Uses Apple’s speech recognition. From the Home Screen, it opens Safari.'
+                    : 'Uses this browser’s speech recognition, where it has one.'}
+              </div>
+            </div>
+            <div className="segmented">
+              {([
+                ['browser', isIos() ? 'Apple' : 'Browser'],
+                ['device', 'In-App'],
+              ] as ['browser' | 'device', string][]).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  aria-pressed={speechCheck === val}
+                  className={`seg-btn${speechCheck === val ? ' active' : ''}`}
+                  onClick={() => onUpdateSettings({ speechCheck: val })}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

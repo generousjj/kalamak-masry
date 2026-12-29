@@ -6,6 +6,7 @@ import { EntryDetail } from './components/EntryDetail';
 import { SavedView } from './components/SavedView';
 import { SearchView } from './components/SearchView';
 import { SettingsView } from './components/SettingsView';
+import { getLinkedReadAloudId } from './lib/speech';
 import { StudyView, type ActiveDeck } from './components/StudyView';
 import { WordPopup } from './components/WordPopup';
 import {
@@ -54,7 +55,7 @@ interface NavSnapshot {
 }
 
 const INITIAL_SNAP: NavSnapshot = {
-  tab: 'search',
+  tab: getLinkedReadAloudId() === null ? 'search' : 'study',
   query: '',
   activeTopicId: null,
   selectedEntryId: null,
@@ -97,7 +98,7 @@ export function App() {
   const [data, setData] = useState<DictionaryData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [tab, setTab] = useState<TabId>('search');
+  const [tab, setTab] = useState<TabId>(INITIAL_SNAP.tab);
   const [query, setQuery] = useState('');
   const [activeTopicId, setActiveTopicId] = useState<number | null>(null);
   const [selectedEntry, setSelectedEntry] = useState<RawEntry | null>(null);
@@ -874,6 +875,7 @@ export function App() {
               onGrade={handleGrade}
               onToggleBookmark={handleToggleBookmark}
               onExportBackup={handleExportBackup}
+              onUpdateSettings={updateSettings}
               onOpenEntry={(entry) => {
                 navigateTo({
                   tab: isDesktop ? 'search' : tab,

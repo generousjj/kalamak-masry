@@ -59,6 +59,8 @@ export interface DictionaryData {
 
 export type PronunciationStyle = 'linguistic' | 'franco' | 'simple';
 export type ThemeMode = 'system' | 'light' | 'dark';
+/** auto: Apple's recognition on iPhone and iPad, the in-app checker elsewhere */
+export type SpeechCheckMode = 'auto' | 'browser' | 'device';
 export type TabId = 'search' | 'browse' | 'study' | 'saved' | 'settings';
 
 export interface UserSettings {
@@ -68,6 +70,7 @@ export interface UserSettings {
   autoPlayAudio: boolean;
   /** iPhone: heard with the ringer off, but stops other apps' audio. Off: the reverse. */
   ignoreRinger: boolean;
+  speechCheck: SpeechCheckMode;
   flashcardPrompt: 'arabic' | 'english';
   showPronunciationOnCard: boolean;
 }

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Download,
+  ExternalLink,
   Eye,
   Mic,
   MicOff,
@@ -21,6 +22,7 @@ import {
   isIos,
   isIosHomeScreenApp,
   isSpeechRecognitionSupported,
+  openReadAloudInSafari,
   scoreArabicReading,
   type ReadingScore,
   type SpeechRecognitionLike,
@@ -50,17 +52,14 @@ const NO_SPEECH_MESSAGE = 'No speech detected — tap Speak and try again.';
 let speechLang: string | null = null;
 
 function unavailableMessage(): string {
-  if (isIosHomeScreenApp()) {
-    return 'iPhone often blocks speech checking in Home Screen apps. Open this site in Safari to use it, or reveal & compare with audio.';
-  }
   if (isIos()) {
-    return 'Speech checking isn’t available. Turn on Siri, and Dictation under Settings → General → Keyboard, then try again.';
+    return 'Speech checking isn’t available. Turn on Siri, and Dictation under Settings → General → Keyboard, or switch to the in-app checker under More.';
   }
   return 'Arabic speech checking isn’t available in this browser. You can still reveal & compare with audio.';
 }
 
-/** `failed` falls back to the browser's own speech recognition */
-type ModelState = 'unknown' | 'missing' | 'loading' | 'ready' | 'failed';
+/** `browser`: use the browser's own speech recognition, by choice or because the model failed */
+type ModelState = 'unknown' | 'missing' | 'loading' | 'ready' | 'browser';
 
 type PoolMode = 'mixed' | 'words' | 'phrases';
 
@@ -69,6 +68,10 @@ interface ReadAloudViewProps {
   bookmarks: Set<number>;
   playingId: number | null;
   pronunciation: PronunciationStyle;
+  speechCheck: 'browser' | 'device';
+  /** Word to start on instead of a random one */
+  initialId: number | null;
+  onUseInAppCheck: () => void;
   onToggleBookmark: (id: number) => void;
   onOpenEntry: (entry: RawEntry) => void;
   onBack: () => void;
@@ -79,11 +82,17 @@ export function ReadAloudView({
   bookmarks,
   playingId,
   pronunciation,
+  speechCheck,
+  initialId,
+  onUseInAppCheck,
   onToggleBookmark,
   onOpenEntry,
   onBack,
 }: ReadAloudViewProps) {
-  const [poolMode, setPoolMode] = useState<PoolMode>('words');
+  const initialEntry = useRef(entries.find((e) => e.i === initialId) ?? null);
+  const [poolMode, setPoolMode] = useState<PoolMode>(
+    initialEntry.current?.k === 's' ? 'phrases' : 'words'
+  );
   const [showTashkeel, setShowTashkeel] = useState(false); // OFF by default for real fast-reading skills!
   const [current, setCurrent] = useState<RawEntry | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -96,10 +105,15 @@ export function ReadAloudView({
   const stopRef = useRef<(() => void) | null>(null);
   const recordingRef = useRef<Recording | null>(null);
   const canRecord = useMemo(() => isRecordingSupported(), []);
-  const speechSupported = useMemo(() => canRecord || isSpeechRecognitionSupported(), [canRecord]);
+  const speechSupported = useMemo(
+    () => canRecord || isSpeechRecognitionSupported() || isIosHomeScreenApp(),
+    [canRecord]
+  );
   const [model, setModel] = useState<ModelState>('unknown');
   const [modelPercent, setModelPercent] = useState(0);
   const [scoring, setScoring] = useState(false);
+  // Apple's recognition doesn't work in Home Screen apps, so offer Safari instead
+  const needsSafari = model === 'browser' && isIosHomeScreenApp();
 
   const startModel = useCallback(() => {
     setErrorMsg(null);
@@ -107,14 +121,14 @@ export function ReadAloudView({
     setModelPercent(0);
     loadSpeechModel(setModelPercent).then(
       () => setModel('ready'),
-      () => setModel((m) => (m === 'loading' ? 'failed' : m))
+      () => setModel((m) => (m === 'loading' ? 'browser' : m))
     );
   }, []);
 
   // Start it straight away if it is already on this device; otherwise ask first
   useEffect(() => {
-    if (!canRecord) {
-      setModel('failed');
+    if (!canRecord || (speechCheck === 'browser' && (isIos() || isSpeechRecognitionSupported()))) {
+      setModel('browser');
       return;
     }
     let left = false;
@@ -127,7 +141,7 @@ export function ReadAloudView({
       left = true;
       unloadSpeechModel();
     };
-  }, [canRecord, startModel]);
+  }, [canRecord, speechCheck, startModel]);
 
   const pool = useMemo(() => {
     const base = entries.filter((e) => e.au !== 0 && Boolean(e.r));
@@ -175,7 +189,12 @@ export function ReadAloudView({
 
   // Pick initial card and refresh when switching Words / Phrases / Mixed
   useEffect(() => {
-    pickNext();
+    if (initialEntry.current) {
+      setCurrent(initialEntry.current);
+      initialEntry.current = null;
+    } else {
+      pickNext();
+    }
     return () => stopListening();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poolMode, pool.length]);
@@ -193,6 +212,13 @@ export function ReadAloudView({
     }
     if (model === 'missing') {
       startModel();
+      return;
+    }
+    if (needsSafari) {
+      setErrorMsg(null);
+      openReadAloudInSafari(current.i, () =>
+        setErrorMsg(`If Safari didn’t open, go to ${window.location.host}${window.location.pathname} there.`)
+      );
       return;
     }
 
@@ -377,7 +403,7 @@ export function ReadAloudView({
     };
 
     listen(0);
-  }, [current, entries, listening, model, scoring, startModel]);
+  }, [current, entries, listening, model, needsSafari, scoring, startModel]);
 
   // Keyboard shortcuts: Space to speak/stop, R for next card, A to listen
   useEffect(() => {
@@ -506,8 +532,25 @@ export function ReadAloudView({
                 ? `Checking your pronunciation needs a one-time ${SPEECH_MODEL_SIZE} download. After that it’s free, works offline, and your voice stays on this device.`
                 : model === 'loading'
                   ? 'Getting the pronunciation checker ready…'
-                  : 'Read aloud in Egyptian Arabic, then check your pronunciation.'}
+                  : needsSafari
+                    ? 'Apple’s speech check doesn’t work in Home Screen apps. Open this card in Safari to check it, or use the in-app checker here.'
+                    : 'Read aloud in Egyptian Arabic, then check your pronunciation.'}
             </div>
+          )}
+
+          {needsSafari && canRecord && !revealed && (
+            <button
+              type="button"
+              id="use-in-app-check-btn"
+              className="btn"
+              onClick={() => {
+                setErrorMsg(null);
+                if (speechCheck === 'device') startModel();
+                else onUseInAppCheck();
+              }}
+            >
+              Use in-app checker
+            </button>
           )}
 
           {listening && (
@@ -618,6 +661,8 @@ export function ReadAloudView({
                   ? 'Stop listening'
                   : model === 'missing'
                     ? 'Download the pronunciation checker'
+                    : needsSafari
+                      ? 'Open in Safari'
                     : 'Speak aloud'
               }
             >
@@ -630,6 +675,8 @@ export function ReadAloudView({
                     <RotateCcw size={21} />
                   ) : model === 'missing' ? (
                     <Download size={21} />
+                  ) : needsSafari ? (
+                    <ExternalLink size={21} />
                   ) : (
                     <Mic size={22} />
                   )
@@ -642,6 +689,8 @@ export function ReadAloudView({
                   ? 'Stop'
                   : model === 'missing'
                     ? 'Download'
+                    : needsSafari
+                      ? 'Safari'
                     : model === 'loading'
                       ? `${modelPercent}%`
                       : result
@@ -673,8 +722,10 @@ export function ReadAloudView({
             }}
           >
             {speechSupported
-              ? model === 'failed'
-                ? 'Uses browser speech recognition · compare with Listen for exact accent'
+              ? needsSafari
+                ? 'Safari keeps its own bookmarks and settings'
+                : model === 'browser'
+                ? `Uses ${isIos() ? 'Apple' : 'browser'} speech recognition · compare with Listen for exact accent`
                 : 'Checked on this device · compare with Listen for exact accent'
               : 'Speech recognition unavailable in this browser — use Reveal & Listen to practice'}
           </div>

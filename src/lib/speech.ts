@@ -1,5 +1,5 @@
 import { normalizeArabic } from './arabic';
-import type { RawEntry } from './types';
+import type { RawEntry, SpeechCheckMode } from './types';
 
 export type ReadingVerdict = 'match' | 'close' | 'miss';
 
@@ -82,6 +82,40 @@ export function isIos(): boolean {
 /** Opened from the iPhone Home Screen, where speech recognition often doesn't work */
 export function isIosHomeScreenApp(): boolean {
   return isIos() && (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+export function resolveSpeechCheck(mode: SpeechCheckMode): 'browser' | 'device' {
+  if (mode !== 'auto') return mode;
+  return isIos() ? 'browser' : 'device';
+}
+
+const READ_ALOUD_LINK = /^#read-(\d+)$/;
+
+/** The word to open Read Aloud on, when the page was opened by openReadAloudInSafari */
+let linkedReadAloudId: number | null = null;
+if (typeof window !== 'undefined') {
+  const match = READ_ALOUD_LINK.exec(window.location.hash);
+  if (match) {
+    linkedReadAloudId = Number(match[1]);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+}
+
+export const getLinkedReadAloudId = () => linkedReadAloudId;
+export const clearLinkedReadAloudId = () => {
+  linkedReadAloudId = null;
+};
+
+/**
+ * Leave a Home Screen app for Safari. An ordinary link would stay inside the app. The
+ * scheme isn't documented by Apple, so `onStillHere` runs if nothing seems to happen.
+ */
+export function openReadAloudInSafari(entryId: number, onStillHere: () => void): void {
+  const page = window.location.href.split('#')[0];
+  window.location.href = `x-safari-${page}#read-${entryId}`;
+  window.setTimeout(() => {
+    if (document.visibilityState === 'visible') onStillHere();
+  }, 2500);
 }
 
 export function createArabicRecognizer(lang: string): SpeechRecognitionLike | null {

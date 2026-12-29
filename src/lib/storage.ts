@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   theme: 'system',
   autoPlayAudio: true,
   ignoreRinger: true,
+  speechCheck: 'auto',
   flashcardPrompt: 'arabic',
   showPronunciationOnCard: true,
 };

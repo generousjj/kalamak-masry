@@ -11,6 +11,7 @@ import type {
   UserList,
   UserSettings,
 } from '../lib/types';
+import { clearLinkedReadAloudId, getLinkedReadAloudId, resolveSpeechCheck } from '../lib/speech';
 import { ReadAloudView } from './ReadAloudView';
 
 export interface ActiveDeck {
@@ -33,6 +34,7 @@ interface StudyViewProps {
   onOpenEntry: (entry: RawEntry) => void;
   onToggleBookmark: (id: number) => void;
   onExportBackup: () => void;
+  onUpdateSettings: (patch: Partial<UserSettings>) => void;
 }
 
 const SESSION_LIMIT = 20;
@@ -52,13 +54,16 @@ export function StudyView({
   onOpenEntry,
   onToggleBookmark,
   onExportBackup,
+  onUpdateSettings,
 }: StudyViewProps) {
   const [queue, setQueue] = useState<number[]>([]);
   const [doneCount, setDoneCount] = useState(0);
   const [initialTotal, setInitialTotal] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [saveNote, setSaveNote] = useState<string | null>(null);
-  const [readAloudOpen, setReadAloudOpen] = useState(false);
+  const [linkedId] = useState(getLinkedReadAloudId);
+  const [readAloudOpen, setReadAloudOpen] = useState(linkedId !== null);
+  useEffect(clearLinkedReadAloudId, []);
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
 
   const byId = useMemo(() => {
@@ -384,6 +389,9 @@ export function StudyView({
         bookmarks={bookmarkSet}
         playingId={playingId}
         pronunciation={settings.pronunciation}
+        speechCheck={resolveSpeechCheck(settings.speechCheck)}
+        initialId={linkedId}
+        onUseInAppCheck={() => onUpdateSettings({ speechCheck: 'device' })}
         onToggleBookmark={onToggleBookmark}
         onOpenEntry={onOpenEntry}
         onBack={() => setReadAloudOpen(false)}
