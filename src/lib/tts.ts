@@ -1,3 +1,5 @@
+import { holdPlayback, releasePlayback } from './audioSession';
+
 /**
  * Optional browser Speech Synthesis (TTS) preview strictly for curated entries
  * that have no native MP3 recording (`au === 0`).
@@ -19,8 +21,18 @@ function pickArabicVoice(): SpeechSynthesisVoice | null {
   return ar || null;
 }
 
+/** The utterance being spoken, so a cancelled one can't end the next one's session */
+let current: SpeechSynthesisUtterance | null = null;
+
+function finish(utter: SpeechSynthesisUtterance | null) {
+  if (current !== utter) return;
+  current = null;
+  releasePlayback('tts');
+}
+
 export function stopTts(): void {
   if (!isTtsSupported()) return;
+  finish(current);
   try {
     window.speechSynthesis.cancel();
   } catch {
@@ -41,9 +53,13 @@ export function speakArabicPreview(text: string, rate = 0.92): boolean {
       utter.lang = 'ar-EG';
     }
     utter.rate = rate;
+    utter.onend = utter.onerror = () => finish(utter);
+    current = utter;
+    holdPlayback('tts');
     window.speechSynthesis.speak(utter);
     return true;
   } catch {
+    finish(current);
     return false;
   }
 }

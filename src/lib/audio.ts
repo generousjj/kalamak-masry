@@ -1,3 +1,4 @@
+import { createQuietAudioContext, holdPlayback, releasePlayback } from './audioSession';
 import { stopTts } from './tts';
 import type { RawEntry } from './types';
 
@@ -15,6 +16,7 @@ const IDLE_SUSPEND_MS = 15_000;
 /**
  * Plays clips through Web Audio rather than an <audio> element: iOS treats a media
  * element as "now playing" media (lock screen, Dynamic Island), and starts it slowly.
+ * `audioSession` keeps it audible with the ringer off without undoing that.
  * Clips are fetched and decoded ahead of time with `preload`.
  */
 class AudioManager {
@@ -123,6 +125,7 @@ class AudioManager {
   private suspend() {
     this.clearIdleTimer();
     if (this.ctx?.state === 'running') this.ctx.suspend().catch(() => undefined);
+    releasePlayback('clips');
   }
 
   private scheduleIdleSuspend() {
@@ -149,7 +152,8 @@ class AudioManager {
 
     try {
       // Must happen before any await: iOS only unlocks audio inside the tap itself
-      const ctx = (this.ctx ??= new AudioContext());
+      holdPlayback('clips');
+      const ctx = (this.ctx ??= createQuietAudioContext());
       const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
       resumed.catch(() => undefined);
       this.emit(entry.i);
