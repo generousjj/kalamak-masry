@@ -1,6 +1,8 @@
 const SHELL_CACHE = 'kalamak-shell-v13';
 const DATA_CACHE = 'kalamak-data-v1';
 const AUDIO_CACHE = 'kalamak-audio-v1';
+// The Read Aloud speech model, stored by the library that runs it
+const SPEECH_MODEL_CACHE = 'transformers-cache';
 
 const SHELL_ASSETS = [
   './',
@@ -24,7 +26,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => ![SHELL_CACHE, DATA_CACHE, AUDIO_CACHE].includes(k))
+            .filter((k) => ![SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, SPEECH_MODEL_CACHE].includes(k))
             .map((k) => caches.delete(k))
         )
       )

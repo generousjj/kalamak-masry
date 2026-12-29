@@ -1,10 +1,14 @@
 import { normalizeArabic } from './arabic';
+import type { RawEntry } from './types';
 
 export type ReadingVerdict = 'match' | 'close' | 'miss';
 
 export interface ReadingScore {
   bestTranscript: string;
-  scorePct: number;
+  /** A similar word that fits the recording better than the target did */
+  closerTo?: RawEntry;
+  /** Missing when the score comes from the speech model, which doesn't measure a percentage */
+  scorePct?: number;
   verdict: ReadingVerdict;
   normalizedTarget: string;
   normalizedHeard: string;
@@ -101,7 +105,7 @@ function normalizeForSpeech(text: string): string {
     .trim();
 }
 
-function levenshtein(a: string, b: string): number {
+export function levenshtein(a: string, b: string): number {
   const m = a.length;
   const n = b.length;
   if (m === 0) return n;
@@ -135,7 +139,7 @@ export function scoreArabicReading(targetAr: string, alternatives: string[]): Re
     };
   }
 
-  let best: ReadingScore | null = null;
+  let best: (ReadingScore & { scorePct: number }) | null = null;
 
   for (const alt of cleanAlts) {
     const hRaw = normalizeArabic(alt);

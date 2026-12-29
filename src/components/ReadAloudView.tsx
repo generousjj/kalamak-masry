@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
+  Download,
   Eye,
   Mic,
   MicOff,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
+import { isRecordingSupported, recordSpeech, type Recording } from '../lib/microphone';
 import {
   ARABIC_SPEECH_LANGS,
   createArabicRecognizer,
@@ -23,6 +25,13 @@ import {
   type ReadingScore,
   type SpeechRecognitionLike,
 } from '../lib/speech';
+import {
+  checkReading,
+  isSpeechModelDownloaded,
+  loadSpeechModel,
+  unloadSpeechModel,
+} from '../lib/speechCheck';
+import { SPEECH_MODEL_SIZE } from '../lib/speechModelInfo';
 import type { PronunciationStyle, RawEntry } from '../lib/types';
 
 /** Say so if the recognizer hasn't started by now */
@@ -48,6 +57,9 @@ function unavailableMessage(): string {
   }
   return 'Arabic speech checking isn’t available in this browser. You can still reveal & compare with audio.';
 }
+
+/** `failed` falls back to the browser's own speech recognition */
+type ModelState = 'unknown' | 'missing' | 'loading' | 'ready' | 'failed';
 
 type PoolMode = 'mixed' | 'words' | 'phrases';
 
@@ -81,7 +93,40 @@ export function ReadAloudView({
   const [stats, setStats] = useState({ attempted: 0, matched: 0 });
   const recRef = useRef<SpeechRecognitionLike | null>(null);
   const stopRef = useRef<(() => void) | null>(null);
-  const speechSupported = useMemo(() => isSpeechRecognitionSupported(), []);
+  const recordingRef = useRef<Recording | null>(null);
+  const canRecord = useMemo(() => isRecordingSupported(), []);
+  const speechSupported = useMemo(() => canRecord || isSpeechRecognitionSupported(), [canRecord]);
+  const [model, setModel] = useState<ModelState>('unknown');
+  const [modelPercent, setModelPercent] = useState(0);
+  const [scoring, setScoring] = useState(false);
+
+  const startModel = useCallback(() => {
+    setErrorMsg(null);
+    setModel('loading');
+    setModelPercent(0);
+    loadSpeechModel(setModelPercent).then(
+      () => setModel('ready'),
+      () => setModel((m) => (m === 'loading' ? 'failed' : m))
+    );
+  }, []);
+
+  // Start it straight away if it is already on this device; otherwise ask first
+  useEffect(() => {
+    if (!canRecord) {
+      setModel('failed');
+      return;
+    }
+    let left = false;
+    void isSpeechModelDownloaded().then((downloaded) => {
+      if (left) return;
+      if (downloaded) startModel();
+      else setModel('missing');
+    });
+    return () => {
+      left = true;
+      unloadSpeechModel();
+    };
+  }, [canRecord, startModel]);
 
   const pool = useMemo(() => {
     const base = entries.filter((e) => e.au !== 0 && Boolean(e.r));
@@ -91,6 +136,12 @@ export function ReadAloudView({
   }, [entries, poolMode]);
 
   const stopListening = useCallback(() => {
+    if (recordingRef.current) {
+      recordingRef.current.cancel();
+      recordingRef.current = null;
+      audioManager.setMicActive(false);
+    }
+    setScoring(false);
     if (recRef.current) {
       try {
         recRef.current.abort();
@@ -134,9 +185,62 @@ export function ReadAloudView({
   }, [current]);
 
   const startSpeaking = useCallback(() => {
-    if (!current) return;
+    if (!current || scoring || model === 'unknown' || model === 'loading') return;
     if (listening) {
       stopRef.current?.();
+      return;
+    }
+    if (model === 'missing') {
+      startModel();
+      return;
+    }
+
+    if (model === 'ready') {
+      setErrorMsg(null);
+      setResult(null);
+      setInterim('');
+      setListening(true);
+      audioManager.setMicActive(true);
+      const recording = recordSpeech(() => undefined);
+      recordingRef.current = recording;
+      stopRef.current = recording.stop;
+      const isCurrent = () => recordingRef.current === recording;
+      void (async () => {
+        try {
+          const audio = await recording.audio.finally(() => {
+            if (!isCurrent()) return;
+            audioManager.setMicActive(false);
+            setListening(false);
+          });
+          if (!isCurrent()) return;
+          if (!audio) {
+            setErrorMsg(NO_SPEECH_MESSAGE);
+            return;
+          }
+          setScoring(true);
+          const scored = await checkReading(current, audio, entries);
+          if (!isCurrent()) return;
+          setResult(scored);
+          setRevealed(true);
+          setStats((prev) => ({
+            attempted: prev.attempted + 1,
+            matched: prev.matched + (scored.verdict === 'match' ? 1 : 0),
+          }));
+        } catch (e) {
+          if (!isCurrent()) return;
+          const denied = e instanceof DOMException && e.name === 'NotAllowedError';
+          setErrorMsg(
+            denied
+              ? 'Microphone permission denied. Allow mic access for this site, then try again.'
+              : 'Could not check that recording. Try again, or reveal & compare with audio.'
+          );
+        } finally {
+          if (isCurrent()) {
+            recordingRef.current = null;
+            setScoring(false);
+          }
+        }
+      })();
       return;
     }
 
@@ -271,7 +375,7 @@ export function ReadAloudView({
     };
 
     listen(0);
-  }, [current, listening]);
+  }, [current, entries, listening, model, scoring, startModel]);
 
   // Keyboard shortcuts: Space to speak/stop, R for next card, A to listen
   useEffect(() => {
@@ -295,6 +399,8 @@ export function ReadAloudView({
 
   const isStarred = bookmarks.has(current.i);
   const isPlaying = playingId === current.i;
+  const pct = result?.scorePct === undefined ? '' : ` · ${result.scorePct}%`;
+  const busy = scoring || model === 'loading' || model === 'unknown';
   const shownAr = getDisplayArabic(current, showTashkeel);
   const pron = formatPronunciation(current, pronunciation);
 
@@ -392,9 +498,13 @@ export function ReadAloudView({
             {shownAr}
           </div>
 
-          {!revealed && !listening && !interim && (
-            <div style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>
-              Read aloud in Egyptian Arabic, then check your pronunciation.
+          {!revealed && !listening && !scoring && !interim && (
+            <div style={{ fontSize: 12.5, color: 'var(--ink-muted)', maxWidth: 290 }}>
+              {model === 'missing'
+                ? `Checking your pronunciation needs a one-time ${SPEECH_MODEL_SIZE} download. After that it’s free, works offline, and your voice stays on this device.`
+                : model === 'loading'
+                  ? 'Getting the pronunciation checker ready…'
+                  : 'Read aloud in Egyptian Arabic, then check your pronunciation.'}
             </div>
           )}
 
@@ -410,6 +520,10 @@ export function ReadAloudView({
             </div>
           )}
 
+          {scoring && (
+            <div style={{ fontSize: 13.5, color: 'var(--accent)', fontWeight: 500 }}>Checking…</div>
+          )}
+
           {result && (
             <div className={`read-verdict ${result.verdict}`} id="read-verdict">
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontWeight: 650 }}>
@@ -417,12 +531,18 @@ export function ReadAloudView({
                 {result.verdict !== 'match' && <AlertCircle size={16} />}
                 <span>
                   {result.verdict === 'match'
-                    ? `Match · ${result.scorePct}%`
+                    ? `Match${pct}`
                     : result.verdict === 'close'
-                    ? `Close · ${result.scorePct}%`
-                    : `Try again · ${result.scorePct}%`}
+                    ? `Close${pct}`
+                    : `Try again${pct}`}
                 </span>
               </div>
+              {result.closerTo && (
+                <div style={{ fontSize: 12.5, marginTop: 3, opacity: 0.9 }}>
+                  Sounded closer to:{' '}
+                  <span className="ar" style={{ fontSize: 16 }}>{result.closerTo.a}</span>
+                </div>
+              )}
               {result.bestTranscript && (
                 <div style={{ fontSize: 12.5, marginTop: 3, opacity: 0.9 }}>
                   Heard: <span className="ar" style={{ fontSize: 16 }}>{result.bestTranscript}</span>
@@ -490,21 +610,41 @@ export function ReadAloudView({
               id="read-speak-btn"
               className="random-action"
               onClick={startSpeaking}
-              disabled={!speechSupported}
-              aria-label={listening ? 'Stop listening' : 'Speak aloud'}
+              disabled={!speechSupported || busy}
+              aria-label={
+                listening
+                  ? 'Stop listening'
+                  : model === 'missing'
+                    ? 'Download the pronunciation checker'
+                    : 'Speak aloud'
+              }
             >
               <span
                 className={`random-circle primary${listening ? ' listening' : ''}`}
-                style={{ opacity: speechSupported ? 1 : 0.45 }}
+                style={{ opacity: speechSupported && !busy ? 1 : 0.45 }}
               >
                 {speechSupported ? (
-                  listening ? <RotateCcw size={21} /> : <Mic size={22} />
+                  listening ? (
+                    <RotateCcw size={21} />
+                  ) : model === 'missing' ? (
+                    <Download size={21} />
+                  ) : (
+                    <Mic size={22} />
+                  )
                 ) : (
                   <MicOff size={20} />
                 )}
               </span>
               <span className="random-action-label">
-                {listening ? 'Stop' : result ? 'Retry' : 'Speak'}
+                {listening
+                  ? 'Stop'
+                  : model === 'missing'
+                    ? 'Download'
+                    : model === 'loading'
+                      ? `${modelPercent}%`
+                      : result
+                        ? 'Retry'
+                        : 'Speak'}
               </span>
             </button>
 
@@ -531,7 +671,9 @@ export function ReadAloudView({
             }}
           >
             {speechSupported
-              ? 'Uses browser speech recognition (ar-EG) · compare with Listen for exact accent'
+              ? model === 'failed'
+                ? 'Uses browser speech recognition · compare with Listen for exact accent'
+                : 'Checked on this device · compare with Listen for exact accent'
               : 'Speech recognition unavailable in this browser — use Reveal & Listen to practice'}
           </div>
         </div>
