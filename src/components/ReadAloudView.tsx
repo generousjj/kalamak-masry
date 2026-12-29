@@ -99,6 +99,11 @@ export function ReadAloudView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poolMode, pool.length]);
 
+  useEffect(() => {
+    audioManager.preload(current);
+    return () => audioManager.stop();
+  }, [current]);
+
   const startSpeaking = useCallback(() => {
     if (!current) return;
     if (listening) {

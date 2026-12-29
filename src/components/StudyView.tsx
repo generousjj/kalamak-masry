@@ -107,6 +107,14 @@ export function StudyView({
 
   const currentEntry = queue.length > 0 ? byId.get(queue[0]) ?? null : null;
 
+  // Ready this card and the next two; go quiet when the card changes or the view closes
+  const upcomingIds = queue.slice(0, 3).join(',');
+  useEffect(() => {
+    queue.slice(0, 3).forEach((id) => audioManager.preload(byId.get(id)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upcomingIds, byId]);
+  useEffect(() => () => audioManager.stop(), [currentEntry?.i]);
+
   useEffect(() => {
     if (!currentEntry || !settings.autoPlayAudio || currentEntry.au === 0) return;
     if (settings.flashcardPrompt === 'arabic' && !revealed) {

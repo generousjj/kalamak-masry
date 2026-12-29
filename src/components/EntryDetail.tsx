@@ -117,6 +117,12 @@ export function EntryDetail({
     .map((id) => index.getById(id))
     .filter((e): e is RawEntry => Boolean(e));
 
+  // Have the clips ready before they are tapped
+  useEffect(() => {
+    audioManager.preload(entry);
+    (entry.ex || []).slice(0, 6).forEach((id) => audioManager.preload(index.getById(id)));
+  }, [entry, index]);
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(arDisplay);
@@ -354,6 +360,7 @@ export function EntryDetail({
                   style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 3, fontSize: 11 }}
                   title="Synthetic device speech preview (not a native recording)"
                   onClick={() => {
+                    audioManager.stop();
                     const ok = speakArabicPreview(entry.a, 0.9);
                     if (!ok) onToast('Speech preview unavailable on this device');
                   }}
