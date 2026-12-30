@@ -3,7 +3,7 @@
 A fast, offline-first **Egyptian Arabic (Masry)** dictionary and flashcard PWA inspired by Pleco — zero backend required, works offline on your phone's Home Screen.
 
 ## Highlights
-- **5,400+ entries** across **59 thematic topics** (`00 Everyday Essentials` through `58 Everyday Spoken & Slang`): the 4,517-entry base deck plus curated Masry additions cross-checked against Egyptian Arabic sources
+- **8,800+ entries** across **59 thematic topics** (`00 Everyday Essentials` through `58 Everyday Spoken & Slang`): the 4,517-entry base deck plus curated Masry additions cross-checked against Egyptian Arabic sources
 - **Native audio for all 4,517 base-deck entries** with normal and **0.72× slow replay**
 - **Instant multi-script search** across Arabic (with or without vowels/hamza variants), Franco-Arabic (`3ayesh`, `7ayah`), simple phonetics, and English
 - **Pronunciation style toggle** — switch live between **Franco / Arabizi**, **Simple**, and **ECAV linguistic** notation

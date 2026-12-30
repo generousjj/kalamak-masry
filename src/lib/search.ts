@@ -31,6 +31,8 @@ interface IndexedEntry {
   enWordSet: Set<string>;
   /** Space-padded words of the gloss, for whole-word/phrase matching */
   enPadded: string;
+  /** Each meaning without spaces, see compoundKeys */
+  enCompounds: Set<string>;
   /** Individual meanings, e.g. "to do, make" → {"do", "make"} */
   enSenses: Set<string>;
   /** Normalized further meanings (`entry.x`) → their display text */
@@ -68,6 +70,13 @@ function englishWords(text: string): string[] {
 /** Normalize one meaning, ignoring a leading "to" / article: "to do" → "do" */
 function normalizeSense(text: string): string {
   return englishWords(text).join(' ').replace(/^(?:to|an?|the) (?=.)/, '');
+}
+
+/** Compounds are written both ways and in the plural: "sugarcane" = "sugar cane", "seat belts" = "seatbelt" */
+function compoundKeys(sense: string): string[] {
+  const tight = sense.replace(/ /g, '');
+  if (tight.length < 6) return [];
+  return tight.endsWith('s') && !tight.endsWith('ss') ? [tight, tight.slice(0, -1)] : [tight];
 }
 
 /** Split a gloss into separate meanings, ignoring parenthetical notes. */
@@ -207,6 +216,11 @@ export class DictionaryIndex {
       for (const w of (entry.x ?? []).flatMap(englishWords)) {
         if (w.length >= 2) this.allEnglishWords.add(w);
       }
+      const enCompounds =
+        entry.k === 's'
+          ? []
+          : [...splitSenses(entry.e), ...(entry.x ?? []).map(normalizeSense)].flatMap(compoundKeys);
+      for (const c of enCompounds) this.allEnglishWords.add(c);
       const roNorm = entry.r ? normalizeLatin(entry.r) : '';
       const roLoose = entry.r ? normalizeLoose(entry.r) : '';
       const roSkel = entry.r ? consonantSkeleton(entry.r) : '';
@@ -240,6 +254,7 @@ export class DictionaryIndex {
         enWords,
         enWordSet,
         enPadded: ` ${enWords.join(' ')} `,
+        enCompounds: new Set(enCompounds),
         enSenses: new Set(
           entry.k === 's'
             ? [normalizeSense(entry.e), normalizeSense(entry.e.replace(/\([^)]*\)/g, ' '))]
@@ -577,17 +592,18 @@ export class DictionaryIndex {
         }
       }
     } else {
+      const matchEn = lang !== 'ar';
       const qLower = q.toLowerCase();
       const qNorm = normalizeLatin(q);
       const qLoose = normalizeLoose(q);
       const qSkel = consonantSkeleton(q);
       const qSense = normalizeSense(q);
+      const qCompounds = matchEn ? compoundKeys(qSense) : [];
       const qPhrase = phraseKey(q);
       const isMulti = /\s/.test(q);
       const qPhraseSkel = phraseSkeleton(qPhrase);
       const phraseEdits = Math.min(3, Math.floor(qPhrase.length / 4));
       const qPadded = ` ${englishWords(q).join(' ')} `;
-      const matchEn = lang !== 'ar';
       const matchAr = lang !== 'en';
       const qTokens = qLower.split(/\s+/).filter(Boolean);
       const singleToken = qTokens.length === 1 && !/[2356789]/.test(qLower);
@@ -627,6 +643,9 @@ export class DictionaryIndex {
           score = 985;
           matchType = 'exact';
           matchNote = `also: ${it.extraSenses.get(qSense)}`;
+        } else if (qCompounds.some((c) => it.enCompounds.has(c))) {
+          score = 975;
+          matchType = 'exact';
         } else if (matchAr && qNorm && (it.roNorm === qNorm || it.latinForms.has(qNorm))) {
           score = 980;
           matchType = 'exact';

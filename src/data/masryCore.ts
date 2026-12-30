@@ -17,7 +17,8 @@ import type { EntryKind, RawEntry } from '../lib/types';
  *      (www.lisaanmasry.org, copyright 2007-2020 Mike Green; consulted to verify words,
  *      only looked up where no other Egyptian source was found)
  *   c  used 3+ times in clearly dialectal Egyptian web text (FineWeb2 arz_Arab, ODC-By);
- *      matches read by hand, only checked where w, d and k found nothing
+ *      spelling variants counted, sample matches skimmed by hand; mostly checked
+ *      only where w, d and k found nothing
  * Matching is automatic, so it is supporting evidence, not proof. Only t and k speak
  * to the meaning. Pronunciations are editorial and not reviewed by a native speaker.
  *
@@ -2381,6 +2382,1774 @@ const ROWS: CoreRow[] = [
   [58, "s", "خِفَّة دَمّ", "xiffit damm", "sense of humor, wit", "c"],
   [14, "w", "طَريق", "ʈarīʔ", "road, way", "wfdtk", "طُرُق", "ʈúruʔ"],
   [50, "w", "صَباح", "ȿabāɧ", "morning", "wfdt"],
+  [8, "w", "قَصَب", "ʔáȿab", "sugarcane, sugar cane; reeds", "wfd"],
+  [8, "w", "عَصير قَصَب", "3aȿīr ʔáȿab", "sugarcane juice", "fc"],
+  [8, "w", "عُود قَصَب", "3ūd ʔáȿab", "a stalk of sugarcane", "fc"],
+  [8, "w", "كابُتْشينو", "kabutšīnu", "cappuccino", "fc"],
+  [8, "w", "لاتيه", "latē", "latte", "fc"],
+  [8, "w", "حِلْبَة", "ɧílba", "fenugreek", "wf"],
+  [8, "w", "سَحْلَب", "sáɧlab", "sahlab (hot creamy milk drink)", "c"],
+  [8, "w", "سوبْيا", "sóbya", "sobia (sweet coconut drink)", "c"],
+  [8, "w", "قَمَر الدّين", "ʔámar iddīn", "apricot leather, apricot drink", "fc"],
+  [8, "w", "بابونِج", "babūnig", "chamomile", "wf"],
+  [8, "w", "زَنْجَبيل", "zangabīl", "ginger", "fc"],
+  [8, "w", "حَبَّهان", "ɧabbahān", "cardamom", "wdte"],
+  [8, "w", "كُرْكُم", "kúrkum", "turmeric", "fc"],
+  [8, "w", "بابْريكا", "báprika", "paprika", "c"],
+  [8, "w", "زَعْفَران", "za3farān", "saffron", "wf"],
+  [8, "w", "كُزْبَرَة", "kuzbára", "coriander, cilantro", "c"],
+  [8, "w", "شَطَّة", "šáʈʈa", "chili powder, hot sauce, chili", "fdt"],
+  [8, "w", "وَرَق لَوْرَى", "wáraʔ láwra", "bay leaf", "fc"],
+  [8, "w", "سِمْسِم", "símsim", "sesame", "wf"],
+  [8, "w", "طِحينَة", "ʈiɧīna", "tahini, sesame paste", "c"],
+  [8, "w", "فُسْتُق", "fúzduʔ", "pistachio, pistachios", "fc"],
+  [8, "w", "كاجو", "káju", "cashew, cashews", "fc"],
+  [8, "w", "زِبيب", "zibīb", "raisins, raisin", "wf"],
+  [8, "w", "أَبو فَرْوَة", "ʔabu fárwa", "chestnut, chestnuts", "fc"],
+  [8, "w", "كَراميل", "karamíl", "caramel", "fc"],
+  [8, "w", "دُونَتْس", "dúnats", "donut, doughnut, donuts", "w"],
+  [8, "w", "وافِل", "wáfil", "waffle", "c"],
+  [8, "w", "بان كيك", "bān kēk", "pancake, pancakes", "fc"],
+  [8, "w", "كُرَواسون", "kruwasõ", "croissant", "fc"],
+  [8, "w", "كْريب", "krēb", "crepe", "fc"],
+  [8, "w", "تِشيز كيك", "tšīz kēk", "cheesecake", "fc"],
+  [8, "w", "كابْ كيك", "kab kēk", "cupcake", "fc"],
+  [8, "w", "بْراونيز", "brawníz", "brownie, brownies", "c"],
+  [8, "w", "مُوس", "mūs", "mousse", "wfd"],
+  [8, "w", "جيلي", "žēli", "jelly, jello, gelatin", "wfdt"],
+  [8, "w", "مَصّاصَة", "maȿȿāȿa", "lollipop; drinking straw", "wf", "مَصّاصات", "maȿȿaȿāt"],
+  [8, "w", "مارْشِمِلّو", "maršimíllu", "marshmallow, marshmallows", "c"],
+  [8, "w", "فِطير", "fiʈīr", "flaky pastry, pie", "wf"],
+  [8, "w", "مِشَلْتِت", "mišáltit", "feteer (layered flaky pastry)", "w"],
+  [8, "w", "زَلابْيا", "zalábya", "fried dough balls", "c"],
+  [8, "w", "بِتي فور", "biti fūr", "petit fours, butter cookies", "fc"],
+  [8, "w", "حَلاوَة طِحينِيَّة", "ɧalāwa ʈiɧiniyya", "halva", "c"],
+  [8, "w", "مَلْبَن", "málban", "Turkish delight", "w"],
+  [8, "w", "بَلَح الشّام", "bálaɧ iššām", "balah el sham (fried pastry like churros)", "fc"],
+  [8, "w", "مِهَلَّبِيَّة", "mihallabiyya", "milk pudding", "w"],
+  [8, "w", "كْرِيم شانْتيه", "krēm šantī", "whipped cream", "c"],
+  [8, "w", "رايِب", "rāyib", "curdled milk, buttermilk", "fk"],
+  [8, "w", "لَبَن بودْرَة", "lában búdra", "powdered milk, milk powder", "wfdt"],
+  [8, "w", "سَمْنَة", "sámna", "ghee", "wfd"],
+  [8, "w", "مارْجَرين", "margarīn", "margarine", "c"],
+  [8, "w", "جِبْنَة قَديمَة", "gíbna ʔadīma", "aged salty cheese", "fc"],
+  [8, "w", "مِش", "mišš", "mish (fermented salty cheese)", "wfde"],
+  [8, "w", "شيدَر", "šīdar", "cheddar", "fc"],
+  [8, "w", "موتْزاريلّا", "muzarílla", "mozzarella", "c"],
+  [8, "w", "بارْميزان", "barmizān", "parmesan", "c"],
+  [8, "w", "سَلامي", "salāmi", "salami", "fc"],
+  [8, "w", "لانْشون", "lanšōn", "luncheon meat, lunch meat", "c"],
+  [8, "w", "كُفْتَة", "kúfta", "kofta, meatballs, grilled minced meat", "wfdt"],
+  [8, "w", "كَباب", "kabāb", "kebab", "wf"],
+  [8, "w", "شيش طاووق", "šīš ʈawūʔ", "grilled chicken skewers", "c"],
+  [8, "w", "حَواوْشي", "ɧawáwši", "hawawshi (meat-stuffed bread)", "d"],
+  [8, "w", "كِبْدَة", "kíbda", "liver", "fdt"],
+  [8, "w", "كَوارِع", "kawāri3", "cow's trotters (dish)", "c"],
+  [8, "w", "مُمْبار", "mumbār", "stuffed sausage casings (dish)", "wde"],
+  [8, "w", "فَتَّة", "fátta", "fatta (rice, bread and meat dish)", "fd"],
+  [8, "w", "مَحْشي", "máɧši", "stuffed vegetables", "wfd"],
+  [8, "w", "وَرَق عِنَب", "wáraʔ 3ínab", "stuffed grape leaves, vine leaves", "fc"],
+  [8, "w", "بابا غَنّوج", "bāba ɣannūg", "baba ghanoush (eggplant dip)", "c"],
+  [8, "w", "بِصارَة", "biȿāra", "fava bean dip", "c"],
+  [8, "w", "مَسَقَّعَة", "misaʔʔá3a", "moussaka (eggplant dish)", "dt"],
+  [8, "w", "فِسيخ", "fisīx", "fermented salted fish", "wfe"],
+  [8, "w", "رِنْجَة", "rínga", "smoked herring, herring", "fc"],
+  [8, "w", "مَكَرونَة بَشاميل", "makarōna bašamél", "baked pasta with béchamel", "c"],
+  [8, "w", "سْباجيتي", "isbagítti", "spaghetti", "c"],
+  [8, "w", "لازانْيا", "lazánya", "lasagna", "c"],
+  [8, "w", "تْشيز بُرْجَر", "tšīz búrgar", "cheeseburger", "fdt"],
+  [8, "w", "بَطاطِس مُحَمَّرَة", "baʈāʈis miɧammára", "french fries, fries", "fc"],
+  [8, "w", "بَطاطِس مَهْروسَة", "baʈāʈis mahrūsa", "mashed potatoes", "fc"],
+  [8, "w", "ناجِتْس", "nágits", "chicken nuggets, nuggets", "c"],
+  [8, "w", "تاكو", "táku", "taco", "fc"],
+  [8, "w", "تونَة", "tūna", "tuna", "wfdt"],
+  [8, "w", "كاليماري", "kalamári", "calamari", "c"],
+  [8, "w", "بُلْطي", "búlʈi", "tilapia", "we"],
+  [8, "w", "قَرْموط", "ʔarmūʈ", "catfish", "c", "قَراميط", "ʔaramīʈ"],
+  [8, "w", "أَنْشوجَة", "anšūga", "anchovies, anchovy", "c"],
+  [8, "w", "كَفْيار", "kavyār", "caviar", "c"],
+  [8, "w", "شوفان", "šufān", "oats, oatmeal", "wf"],
+  [8, "w", "كورْن فْليكْس", "kurn fliks", "cornflakes, cereal", "fc"],
+  [8, "w", "بُرْغُل", "búrɣul", "bulgur", "wf"],
+  [8, "w", "فِريك", "firīk", "green cracked wheat", "wf"],
+  [8, "w", "سِميد", "simīd", "semolina", "fc"],
+  [8, "w", "نِشا", "níša", "starch, cornstarch", "wf"],
+  [8, "w", "بيكِنْج باودَر", "bēking báwdar", "baking powder", "c"],
+  [8, "w", "بيكَرْبونات", "bikarbunāt", "baking soda, bicarbonate", "fc"],
+  [8, "w", "عَسَل إِسْوِد", "3ásal ʔíswid", "molasses, black honey", "fc"],
+  [8, "w", "شَرْبات", "šarbāt", "syrup, sweet drink served at celebrations", "wfe"],
+  [8, "w", "دُقَّة", "dúʔʔa", "dukkah (nut and spice mix); garlic vinegar sauce", "wfd"],
+  [8, "w", "شُرْبِة عَدْس", "šúrbit 3ads", "lentil soup", "fc"],
+  [8, "w", "مَرَقَة", "máraʔa", "broth, stock", "fc"],
+  [8, "w", "بُقْسُماط", "buʔsumāʈ", "breadsticks, breadcrumbs", "c"],
+  [8, "w", "فُتات", "futāt", "crumbs, crumb", "fdt"],
+  [8, "w", "عَصير لَمون", "3aȿīr lamūn", "lemonade, lemon juice", "c"],
+  [8, "w", "مَيَّة غازِيَّة", "máyya ɣaziyya", "sparkling water, soda water", "fc"],
+  [8, "w", "بيبْسي", "bíbsi", "Pepsi, cola", "wf"],
+  [8, "w", "وِيسْكي", "wíski", "whiskey, whisky", "wf"],
+  [8, "w", "تِكيلا", "tikíla", "tequila", "c"],
+  [8, "w", "مارْتيني", "martíni", "martini", "fc"],
+  [8, "w", "مَزَّة", "mázza", "appetizers, snacks served with drinks", "fc"],
+  [8, "w", "تَسالي", "tasāli", "snacks, nibbles", "fd"],
+  [8, "w", "لُقْمَة", "lúʔma", "a bite, mouthful", "wfd", "لُقَم", "lúʔam"],
+  [45, "w", "جَوافَة", "gawāfa", "guava", "fc"],
+  [45, "w", "كاكا", "kāka", "persimmon", "fc"],
+  [45, "w", "بْلوبيري", "blubéri", "blueberry, blueberries", "c"],
+  [45, "w", "كيوي", "kīwi", "kiwi", "wfk"],
+  [45, "w", "أَفوكادو", "avukádu", "avocado", "fc"],
+  [45, "w", "يوسِفي", "yusáfi", "tangerine, mandarin", "wf"],
+  [45, "w", "شَمّام", "šammām", "sweet melon, melon", "fd"],
+  [45, "w", "كَنْتالوب", "kantalúb", "cantaloupe, melon", "c"],
+  [45, "w", "بابايا", "babāya", "papaya", "fd"],
+  [45, "w", "تين شوكي", "tīn šōki", "prickly pear", "fc"],
+  [45, "w", "نَبْق", "nabʔ", "jujube fruit", "wfd"],
+  [45, "w", "حَرَنْكَش", "ɧaránkaš", "physalis, golden berry", "c"],
+  [45, "w", "قَراصْيا", "ʔaráȿya", "prunes, prune", "c"],
+  [45, "w", "تِرْمِس", "tírmis", "lupini beans", "fc"],
+  [45, "w", "ذُرَة", "dúra", "corn, maize", "wfd"],
+  [45, "w", "كوز دُرَة", "kūz dúra", "ear of corn, corn on the cob", "fc", "كيزان دُرَة", "kizān dúra"],
+  [45, "w", "شِعير", "ši3īr", "barley", "wf"],
+  [45, "w", "صويا", "ȿúya", "soy, soybean", "fdt"],
+  [45, "w", "لوبْيا", "lúbya", "black-eyed peas", "c"],
+  [45, "w", "خَرْشوف", "xaršūf", "artichoke", "fc"],
+  [45, "w", "قَرْع", "ʔar3", "pumpkin", "wfd"],
+  [45, "w", "قَرْع عَسَلي", "ʔar3e 3ásali", "pumpkin, squash", "fc"],
+  [45, "w", "قُلْقاس", "ʔulʔās", "taro", "c"],
+  [45, "w", "جَرْجير", "gargīr", "arugula, rocket", "wf"],
+  [45, "w", "خَسّ", "xass", "lettuce", "wf"],
+  [45, "w", "كُرات", "kurrāt", "leek, leeks", "wf"],
+  [45, "w", "ياسْمين", "yasmīn", "jasmine", "wfdte"],
+  [45, "w", "لوتَس", "lōtas", "lotus", "wfdt"],
+  [45, "w", "زَنْبَق", "zánbaʔ", "lily, lilies", "wf"],
+  [45, "w", "أوركيد", "ʔurkīd", "orchid", "fc"],
+  [45, "w", "لافَنْدَر", "lavándar", "lavender", "fc"],
+  [45, "w", "حِنَّة", "ɧínna", "henna", "wf"],
+  [45, "w", "بَرْسيم", "barsīm", "clover, alfalfa", "wf"],
+  [45, "w", "قَشّ", "ʔašš", "straw, hay", "fdt"],
+  [45, "w", "شَتْلَة", "šátla", "seedling, sapling", "fc", "شَتْلات", "šatlāt"],
+  [45, "w", "قِشْر", "ʔišr", "peel, shell, rind; dandruff", "wfdtk"],
+  [45, "w", "كافور", "kafūr", "eucalyptus, camphor", "fc"],
+  [45, "w", "خيزَران", "xizarān", "bamboo, rattan", "fc"],
+  [45, "w", "جِريد", "girīd", "palm branches", "wf"],
+  [45, "w", "لُقاح", "luqāɧ", "pollen", "wf"],
+  [45, "w", "رَحيق", "raɧīq", "nectar", "wf"],
+  [45, "w", "خَشَب زان", "xášab zān", "beech wood", "fc"],
+  [45, "w", "لِيف", "līf", "fiber, loofah", "wf"],
+  [8, "w", "مافِن", "máfin", "muffin, muffins", "c"],
+  [8, "w", "بيجِل", "bēgil", "bagel", "w"],
+  [8, "w", "بولَة آيْس كْريم", "bōlit ʔays krēm", "scoop of ice cream", "fc"],
+  [8, "w", "بَسْكوت آيْس كْريم", "baskōt ʔays krēm", "ice cream cone", "fc"],
+  [8, "w", "رَغيف", "riɣīf", "loaf, loaf of bread", "wf", "أَرْغِفَة", "ʔarɣífa"],
+  [8, "w", "كيكِة شوكولاتَة", "kēkit šukulāta", "chocolate cake", "fc"],
+  [8, "w", "لَبَن بِالشوكولاتَة", "lában bi-ššukulāta", "chocolate milk", "fc"],
+  [8, "w", "ميلْك شيك", "milk šēk", "milkshake, milk shake", "fc"],
+  [8, "w", "سْموذي", "smūzi", "smoothie", "c"],
+  [8, "w", "هوت شوكليت", "hut šúklit", "hot chocolate", "c"],
+  [8, "w", "آيْس كوفي", "ʔays kúfi", "iced coffee", "fc"],
+  [8, "w", "شاي بِلَبَن", "šāy bi-lában", "tea with milk", "fc"],
+  [8, "w", "شاي أَخْضَر", "šāy ʔáxɖar", "green tea", "fc"],
+  [8, "w", "كيس شاي", "kīs šāy", "tea bag, teabag", "fc"],
+  [8, "w", "عَصير تُفّاح", "3aȿīr tuffāɧ", "apple juice", "fc"],
+  [8, "w", "عَصير مانْجَة", "3aȿīr mánga", "mango juice", "c"],
+  [8, "w", "عَصير عِنَب", "3aȿīr 3ínab", "grape juice", "fc"],
+  [8, "w", "سَلَطِة فَواكِه", "sálaʈit fawākih", "fruit salad", "fc"],
+  [8, "w", "زيت زَتون", "zēt zatūn", "olive oil", "c"],
+  [8, "w", "زيت دُرَة", "zēt dúra", "corn oil", "fc"],
+  [8, "w", "زيت عَبّاد الشَّمْس", "zēt 3abbād iššams", "sunflower oil", "fc"],
+  [8, "w", "فَراخ مَشْوِيَّة", "firāx mašwiyya", "grilled chicken", "fc"],
+  [8, "w", "فَراخ بانيه", "firāx banē", "breaded chicken cutlet, fried chicken breast", "c"],
+  [8, "w", "صُدور فَراخ", "ȿudūr firāx", "chicken breast, chicken breasts", "fc"],
+  [8, "w", "وَرْك فَرْخَة", "wirke fárxa", "chicken thigh, chicken leg", "fc"],
+  [8, "w", "لَحْمَة ضاني", "láɧma ɖāni", "lamb meat, mutton", "c"],
+  [8, "w", "لَحْمَة بَقَري", "láɧma báʔari", "beef", "fc"],
+  [8, "w", "رُوزْبيف", "ruzbīf", "roast beef", "c"],
+  [8, "w", "رِيَش", "ríyaš", "ribs, lamb chops", "wf"],
+  [8, "w", "بيض عُيون", "bēɖ 3uyūn", "fried eggs, sunny-side-up eggs", "fc"],
+  [8, "w", "جُمْبَري مَقْلي", "gambári máʔli", "fried shrimp", "fc"],
+  [8, "w", "عَجْوَة", "3ágwa", "date paste, pressed dates", "fc"],
+  [8, "w", "كيس شيبْسي", "kīs šíbsi", "bag of chips", "c"],
+  [8, "w", "كَبْسَة", "kábsa", "kabsa (spiced rice with meat)", "fc"],
+  [8, "w", "بَقايا أَكْل", "baʔāya ʔakl", "leftovers", "fc"],
+  [8, "w", "شَمْبانْيا", "šambánya", "champagne", "fc"],
+  [8, "w", "حَبّ العَزيز", "ɧabbe l3azīz", "tiger nuts", "fc"],
+  [7, "w", "طَبَق فِنْجان", "ʈábaʔ fingān", "saucer", "fc"],
+  [7, "w", "طَبَق طايِر", "ʈábaʔ ʈāyir", "flying saucer, UFO", "fc"],
+  [7, "w", "طَبَق غَويط", "ʈábaʔ ɣawīʈ", "deep plate, soup bowl", "c"],
+  [7, "w", "سَاطور", "saʈūr", "cleaver, butcher knife", "fc", "سَواطير", "sawaʈīr"],
+  [7, "w", "عَصّارَة", "3aȿȿāra", "juicer", "wfd", "عَصّارات", "3aȿȿarāt"],
+  [7, "w", "وَرَق زِبْدَة", "wáraʔ zíbda", "parchment paper, wax paper", "fc"],
+  [7, "w", "أَكْياس وَرَق", "ʔakyās wáraʔ", "paper bags, paper bag", "fc"],
+  [7, "w", "تَرابيزِة مَطْبَخ", "ʈarabēzit máʈbax", "kitchen table", "c"],
+  [7, "w", "تَرابيزِة صالون", "ʈarabēzit ȿalōn", "coffee table", "c"],
+  [7, "w", "حوض مَطْبَخ", "ɧōɖ máʈbax", "kitchen sink", "fc"],
+  [7, "w", "فوطِة وِشّ", "fūʈit wišš", "face towel, hand towel", "fc"],
+  [7, "w", "بَشْكير", "baškīr", "bath towel, large towel", "c", "بَشاكير", "bašakīr"],
+  [7, "w", "قُفَّة", "ʔúffa", "large palm basket", "c", "قُفَف", "ʔúfaf"],
+  [7, "w", "طَلَمْبَة", "ʈulúmba", "pump, plunger", "c", "طَلَمْبات", "ʈulumbāt"],
+  [7, "w", "قُمْع", "ʔum3", "funnel; cone", "wf", "أَقْماع", "ʔiʔmā3"],
+  [7, "w", "خِزانَة", "xizāna", "cabinet", "wf"],
+  [7, "w", "عَتَبَة شِبّاك", "3átabit šibbāk", "windowsill", "fc"],
+  [7, "w", "أَزاز الشِّبّاك", "ʔizāz iššibbāk", "window glass, window pane", "c"],
+  [7, "w", "مَقْبَض", "máʔbaɖ", "handle, knob", "fc", "مَقابِض", "maʔābiɖ"],
+  [7, "w", "بينْتْهاوس", "bint háws", "penthouse", "c"],
+  [7, "w", "سْتوديو", "studyu", "studio, studio apartment", "wf"],
+  [6, "w", "أَفَرول", "ʔafarōl", "overalls, coverall", "fc"],
+  [6, "w", "عِقال", "3uʔāl", "headband (for the Arab headdress)", "fc"],
+  [6, "w", "كيمونو", "kimōnu", "kimono", "fc"],
+  [6, "w", "كورْسيه", "kursē", "corset, girdle", "w"],
+  [6, "w", "ليجِن", "lēgin", "leggings", "c"],
+  [6, "w", "بَدْلِة رَقْص", "bádlit raʔȿ", "belly dance costume", "fc"],
+  [6, "w", "تْرينْج", "triníng", "tracksuit, sweatsuit, jogging suit", "c"],
+  [6, "w", "بالْطو فَرْو", "bálʈu farw", "fur coat", "c"],
+  [6, "w", "بونْشو", "búnšu", "poncho", "c"],
+  [6, "w", "جيب خَلْفي", "gēb xálfi", "back pocket", "fc"],
+  [6, "w", "بُقْجَة", "búʔga", "bundle of clothes", "c"],
+  [6, "w", "تَنْيَة", "tánya", "hem, crease, fold", "dk", "تَنْيات", "tanyāt"],
+  [6, "w", "كَرْمَشَة", "karmáša", "wrinkle, crease", "d"],
+  [6, "w", "سَبايْكِي", "spáyki", "spiky hair", "c"],
+  [6, "w", "شَعْر مُسْتَعار", "ša3re mustá3ār", "wig, hairpiece", "fc"],
+  [6, "w", "سْبْراي شَعْر", "sbrāy ša3r", "hairspray, hair spray", "c"],
+  [6, "w", "ليب جْلوس", "lib glus", "lip gloss", "fc"],
+  [6, "w", "مُرَطِّب شَفايِف", "muráʈʈib šafāyif", "lip balm, chapstick", "fc"],
+  [6, "w", "قَلَم حَواجِب", "ʔálam ɧawāgib", "eyebrow pencil", "fc"],
+  [6, "w", "فازْلين", "vazilīn", "Vaseline, petroleum jelly", "fc"],
+  [6, "w", "كولونْيا", "kulúnya", "cologne, aftershave", "wfdt"],
+  [5, "w", "شامَة", "šāma", "mole, beauty mark", "fd", "شامات", "šamāt"],
+  [5, "w", "مُؤَخِّرَة", "muʔaxxíra", "buttocks, bottom", "wf"],
+  [5, "w", "صابونِة الرُّكْبَة", "ȿabūnit irrúkba", "kneecap", "fc"],
+  [5, "w", "لوح الكِتْف", "lōɧ ikkítf", "shoulder blade", "fc"],
+  [5, "w", "تَرْقُوَة", "tarqúwa", "collarbone", "fc"],
+  [5, "w", "سِلْسِلِة الضَّهْر", "silsílit iɖɖáhr", "spine, backbone", "fc"],
+  [5, "w", "شَرَج", "šárag", "anus", "wf"],
+  [5, "w", "سَائِل مَنَوي", "sāʔil mánawi", "semen", "fc"],
+  [5, "w", "فَشَّة", "fášša", "lung (of an animal); a lot of anger", "c"],
+  [44, "w", "قُطَّة صُغَيَّرَة", "ʔúʈʈa ȿuɣayyára", "kitten", "fc"],
+  [44, "w", "كَلْب بوليسي", "kalbe bulīsi", "police dog, German shepherd", "fc"],
+  [44, "w", "كَلْب بَلَدي", "kalbe báladi", "street dog, mutt, stray dog", "wfd"],
+  [44, "w", "بُولْدوج", "buldug", "bulldog", "w"],
+  [44, "w", "كَنيش", "kanīš", "poodle", "c"],
+  [44, "w", "خِنْزير بَرّي", "xanzīr bárri", "wild boar, boar", "fc"],
+  [44, "w", "وَعْل", "wa3l", "ibex, elk", "wfd"],
+  [44, "w", "مِنْك", "mink", "mink", "wfd"],
+  [44, "w", "ثَديِيّات", "sadyiyyāt", "mammals, mammal", "wf"],
+  [44, "w", "قَوارِض", "qawāriɖ", "rodents, rodent", "fc"],
+  [44, "w", "أَبو جَلَمْبو", "ʔabu galámbu", "crab", "c"],
+  [44, "w", "أُمّ الخَلول", "ʔumm ilxulūl", "small clams, clams", "c"],
+  [44, "w", "جَنْدوفْلي", "gandúfli", "clams, clam", "c"],
+  [44, "w", "قاروص", "qarūȿ", "sea bass", "c"],
+  [44, "w", "لِبْدَة", "líbda", "mane", "fc"],
+  [44, "w", "بَطَّة صُغَيَّرَة", "báʈʈa ȿuɣayyára", "duckling", "fc"],
+  [44, "w", "أَبو فَصادَة", "ʔabu faȿāda", "wagtail (bird)", "c"],
+  [44, "w", "أَكْل كِلاب", "ʔakle kilāb", "dog food", "fc"],
+  [44, "w", "بيت الكَلْب", "bēt ikkálb", "doghouse", "fc"],
+  [45, "w", "لِبْلاب", "liblāb", "ivy", "wfdt"],
+  [45, "w", "عِشْب", "3išb", "grass, herb", "wfd", "أَعْشاب", "ʔa3šāb"],
+  [45, "w", "كَرْم", "karm", "vineyard", "wf"],
+  [45, "w", "شَجَرِة تُفّاح", "šágarit tuffāɧ", "apple tree", "fc"],
+  [45, "w", "نِشارِة خَشَب", "nišārit xášab", "sawdust", "fc"],
+  [42, "w", "جَبَل جَليد", "gábal galīd", "iceberg", "fc"],
+  [42, "w", "دَوّامَة", "dawwāma", "whirlpool", "wfd", "دَوّامات", "dawwamāt"],
+  [42, "w", "شَطّ البَحْر", "šaʈʈ ilbáɧr", "seashore, seaside", "fc"],
+  [42, "w", "سيلِيكون", "silikōn", "silicone, silicon", "wf"],
+  [42, "w", "تيتانيوم", "titanyūm", "titanium", "fc"],
+  [42, "w", "كْروم", "krōm", "chrome", "wf"],
+  [42, "w", "أَسْبِسْتوس", "ʔasbístus", "asbestos", "c"],
+  [42, "w", "ميثان", "misān", "methane", "fc"],
+  [42, "w", "مَيِّة أُكْسُجين", "máyyit ʔuksižīn", "hydrogen peroxide", "fc"],
+  [42, "w", "حُطام", "ɧuʈām", "wreckage, rubble, debris", "fc"],
+  [42, "w", "رَدْم", "radm", "rubble, debris", "wf"],
+  [42, "w", "كُتْلَة", "kútla", "lump, block", "wfd", "كُتَل", "kútal"],
+  [42, "w", "حَفْرِيَّة", "ɧafriyya", "fossil", "wf", "حَفْرِيّات", "ɧafriyyāt"],
+  [42, "w", "هِباب", "hibāb", "soot", "c"],
+  [42, "w", "مَرْصَد", "márȿad", "observatory", "wf"],
+  [42, "w", "ضيّ القَمَر", "ɖayy ilʔámar", "moonlight", "fc"],
+  [42, "w", "مَدّ وَجَزْر", "madde w gazr", "tide, tides", "fc"],
+  [43, "w", "عاصِفَة رَمْلِيَّة", "3áȿifa ramliyya", "sandstorm", "fc"],
+  [43, "w", "عاصِفَة تَلْجِيَّة", "3áȿifa talgiyya", "snowstorm, blizzard", "c"],
+  [43, "w", "رَجُل الثَّلْج", "rágul issálg", "snowman", "fc"],
+  [43, "w", "تِرْمُوسْتات", "tirmustāt", "thermostat", "c"],
+  [13, "w", "أوتوبيس مَدْرَسَة", "ʔutubīs madrása", "school bus", "c"],
+  [13, "w", "ميني باص", "míni bāȿ", "minibus, minivan", "fc"],
+  [13, "w", "عَرَبِيَّة نُصّ عُمْر", "3arabiyya nuȿȿe 3umr", "used car", "fc"],
+  [13, "w", "عَرَبِيِّة زِبالَة", "3arabiyyit zibāla", "garbage truck", "fc"],
+  [13, "w", "عَرَبِيِّة سِبَاق", "3arabiyyit sibāʔ", "race car, racing car", "fc"],
+  [13, "w", "عَرَبِيِّة شُرْطَة", "3arabiyyit šúrʈa", "police car, patrol car", "fc"],
+  [13, "w", "قَطْر بِضاعَة", "ʔaʈre biɖā3a", "freight train", "fc"],
+  [13, "w", "سِفينَة حَرْبِيَّة", "safīna ɧarbiyya", "warship, battleship", "fc"],
+  [13, "w", "حامِلِة طائِرات", "ɧāmilit ʈaʔirāt", "aircraft carrier", "fc"],
+  [13, "w", "سَفينِة شَحْن", "safīnit šaɧn", "cargo ship", "fc"],
+  [13, "w", "قارِب نَجاة", "qārib nagāh", "lifeboat", "fc"],
+  [13, "w", "دَفَّة", "dáffa", "rudder, helm", "fdt"],
+  [13, "w", "بُسْتَم", "bístim", "piston", "c"],
+  [13, "w", "سِلِنْدَر", "silíndar", "cylinder (engine)", "c", "سِيلِنْدَرات", "silindarāt"],
+  [13, "w", "دَواسِة بَنْزين", "dawwāsit banzīn", "accelerator, gas pedal", "fc"],
+  [13, "w", "تْلِفْرِيك", "tilifrīk", "cable car", "fc"],
+  [13, "w", "كار سيت", "kār sīt", "car seat", "fc"],
+  [13, "w", "رادياتير", "radyatēr", "radiator (car)", "c"],
+  [13, "w", "باب طَوارِئ", "bāb ʈawāriʔ", "emergency exit", "fc"],
+  [13, "w", "طَريق مُخْتَصَر", "ʈarīʔ muxtáȿar", "shortcut", "fc"],
+  [13, "w", "وَنْش عَرَبِيّات", "winše 3arabiyyāt", "tow truck", "fc"],
+  [14, "w", "جاليري", "gálari", "gallery, art gallery", "wfe"],
+  [14, "w", "مَحَلّ هُدوم", "maɧálle hudūm", "clothing store, clothes shop", "c"],
+  [14, "w", "مَحَلّ جِزَم", "maɧálle gízam", "shoe store", "fc"],
+  [14, "w", "مَحَلّ حَلَوِيّات", "maɧálle ɧalawiyyāt", "candy store, sweet shop", "fc"],
+  [14, "w", "مَحَلّ هَدايا", "maɧálle hadāya", "gift shop", "fc"],
+  [14, "w", "مَحَلّ حَيَوانات", "maɧálle ɧayawanāt", "pet shop", "fc"],
+  [14, "w", "مَكْتَب صِحَّة", "máktab ȿíɧɧa", "public health office", "fc"],
+  [14, "w", "دار أَيْتام", "dār ʔaytām", "orphanage", "fc"],
+  [14, "w", "مُسْتَشْفَى مَجانين", "mustášfa maganīn", "mental hospital, asylum", "fc"],
+  [14, "w", "مِفْتَرَق طُرُق", "muftáraq ʈúruq", "crossroads", "fc"],
+  [14, "w", "لوحِة إِعْلانات", "lōɧit ʔi3lanāt", "bulletin board, billboard", "fc"],
+  [14, "w", "مَحَطِّة كَهْرَبا", "maɧáʈʈit kahrába", "power plant, power station", "fc"],
+  [14, "w", "مَعْمَل تَكْرير", "má3mal takrīr", "refinery, oil refinery", "fc"],
+  [14, "w", "بير بِتْرول", "bīr bitrōl", "oil well", "fc"],
+  [14, "w", "قِطار المُوت", "qiʈār ilmōt", "roller coaster", "fc"],
+  [14, "w", "العَجَلَة الدَّوّارَة", "il3ágala iddawwāra", "Ferris wheel", "fc"],
+  [15, "w", "خُرْطوشَة", "xarʈūša", "cartridge, shell", "fc"],
+  [15, "w", "عَتَلَة", "3átala", "crowbar", "c"],
+  [15, "w", "كومْبِرِيسُور", "kumbirísar", "compressor", "c"],
+  [15, "w", "عَزْل", "3azl", "insulation, isolation", "wf"],
+  [15, "w", "سيخ حَديد", "sīx ɧadīd", "iron rod, rebar", "fc"],
+  [15, "w", "شُنْطِة عِدَّة", "šánʈit 3ídda", "toolbox", "fc"],
+  [15, "w", "جَرّافَة", "garrāfa", "bulldozer, digger, rake", "fc"],
+  [15, "w", "بُوّابِة حَديد", "bawwābit ɧadīd", "iron gate", "fc"],
+  [9, "w", "سَوّاق نَقْل", "sawwāʔ naʔl", "truck driver, trucker", "fc"],
+  [9, "w", "لَعّيب كورَة", "la33īb kōra", "football player, soccer player", "c"],
+  [9, "w", "راعي", "rā3i", "shepherd; sponsor", "wf", "رُعاة", "ru3āh"],
+  [9, "w", "كاوْبوي", "kawbōy", "cowboy", "fc"],
+  [9, "w", "حَرَس شَخْصي", "ɧáras šáxȿi", "bodyguards", "fc"],
+  [9, "w", "أَخِصّائي اِجْتِماعي", "ʔaxiȿȿāʔi igtimā3i", "social worker", "fc"],
+  [9, "w", "عامِل مَنْجَم", "3āmil mángam", "miner", "fc"],
+  [9, "w", "لَبّان", "labbān", "milkman, dairy shop", "wf"],
+  [9, "w", "مُصَمِّم أَزْياء", "muȿámmim ʔazyāʔ", "fashion designer", "fc"],
+  [9, "w", "كاتِب سيناريو", "kātib sinaryu", "screenwriter", "fc"],
+  [9, "w", "دوبْلير", "dublēr", "stuntman, stunt double", "w"],
+  [9, "w", "كومْبارْس", "kumbārs", "extras, extra (in a film)", "wf"],
+  [9, "w", "حانوتي", "ɧanūti", "undertaker, mortician", "we"],
+  [9, "w", "عارِض", "3āriɖ", "male model; symptom", "wf", "أَعْراض", "ʔa3rāɖ"],
+  [9, "w", "قَنّاص", "qannāȿ", "sniper", "wf"],
+  [9, "w", "مُرْتَزَقَة", "murtázaqa", "mercenaries, mercenary", "wf"],
+  [11, "w", "قَشْرَة", "ʔíšra", "scab, crust; dandruff", "wfd"],
+  [11, "w", "قَسْطَرَة", "ʔasʈára", "catheter", "fc"],
+  [11, "w", "مُنَظِّم ضَرَبات القَلْب", "munáʐʐim ɖarabāt ilʔálb", "pacemaker", "fc"],
+  [11, "w", "أَنْسولين", "ʔansulīn", "insulin", "wf"],
+  [11, "w", "مورْفين", "murfīn", "morphine", "wfe"],
+  [11, "w", "سيانيد", "siyanīd", "cyanide", "fc"],
+  [11, "w", "جُذام", "guzām", "leprosy", "fc"],
+  [11, "w", "جَمْرَة خَبيثَة", "gámra xabīsa", "anthrax", "fc"],
+  [11, "w", "ضَرْبِة شَمْس", "ɖárbit šams", "sunstroke, heatstroke", "wfdt"],
+  [11, "w", "عَمَلِيَّة قَلْب مَفْتوح", "3amaliyyit ʔalbe maftūɧ", "open-heart surgery", "fc"],
+  [11, "w", "أوضِة عَمَلِيّات", "ʔōɖit 3amaliyyāt", "operating room", "c"],
+  [11, "w", "جِهاز تَنَفُّس", "gihāz tanáffus", "respirator, ventilator", "fc"],
+  [11, "w", "زَرْع", "zar3", "implant, transplant; crops", "wfd"],
+  [11, "w", "لينْسِز", "línsiz", "contact lenses", "c"],
+  [11, "w", "تامْبونْز", "tambúnz", "tampons, tampon", "c"],
+  [11, "w", "عِلْبِة إِسْعافات", "3ílbit ʔis3afāt", "first-aid kit", "fc"],
+  [12, "w", "ماوْس باد", "maws bad", "mouse pad", "fc"],
+  [12, "w", "زِنّانَة", "zannāna", "buzzer; drone (slang)", "c"],
+  [12, "w", "درون", "dron", "drone", "fc"],
+  [12, "w", "مُسَجِّل", "musággil", "recorder, tape recorder", "wf"],
+  [12, "w", "ووكْمان", "wúkman", "Walkman", "c"],
+  [12, "w", "تِلِغْراف", "tiliɣrāf", "telegraph, telegram", "wfdt"],
+  [12, "w", "إنْتَرْكَم", "ʔíntarkam", "intercom", "c"],
+  [12, "w", "جِهاز كَشْف مَعادِن", "gihāz kašfe ma3ādin", "metal detector", "fc"],
+  [12, "w", "كاميرا فيديو", "kámira vídyu", "video camera, camcorder", "fc"],
+  [12, "w", "لوحِة مَفاتيح", "lōɧit mafatīɧ", "keyboard, keypad", "fc"],
+  [12, "w", "صِمام", "ȿimām", "valve", "wf"],
+  [12, "w", "بَلْف", "balf", "valve", "wfde", "بُلوف", "bulūf"],
+  [23, "w", "مُسَدَّس مَيَّة", "musáddas máyya", "water pistol, water gun, squirt gun", "fc"],
+  [23, "w", "كورَة شَرَاب", "kōra šarāb", "homemade sock ball", "fc"],
+  [23, "w", "سْكيتِنْج", "iskēting", "skating", "c"],
+  [23, "w", "رِيشَة", "rīša", "feather; badminton", "wfdt"],
+  [23, "w", "كُرَة بينْج بُونْج", "kōrit bing bung", "ping-pong ball", "fc"],
+  [23, "w", "كيس مُلاكْمَة", "kīs mulákma", "punching bag", "fc"],
+  [23, "w", "صالِة أَلْعاب", "ȿālit ʔal3āb", "arcade, gym", "fc"],
+  [22, "w", "تْشيلو", "tšillu", "cello", "fc"],
+  [22, "w", "كلارِينِيت", "klarinētt", "clarinet", "c"],
+  [22, "w", "كونْترباص", "kuntrabāȿ", "double bass", "d"],
+  [22, "w", "بانْجو (آلَة)", "bánžu", "banjo", "fc"],
+  [22, "w", "رِبابَة", "rabāba", "rababa (folk fiddle)", "wf"],
+  [22, "w", "عازِف بيانو", "3āzif biyānu", "pianist, piano player", "fc"],
+  [22, "w", "عازِف جيتار", "3āzif gitār", "guitarist", "fc"],
+  [22, "w", "مُوسيقَى تَصْويرِيَّة", "musīqa taȿwiriyya", "soundtrack, film score", "fc"],
+  [30, "w", "بازوكا", "bazūka", "bazooka", "c"],
+  [30, "w", "حِزام ناسِف", "ɧizām nāsif", "suicide belt", "fc"],
+  [30, "w", "عَرَبِيَّة مُفَخَّخَة", "3arabiyya mufaxxáxa", "car bomb", "fc"],
+  [30, "w", "حَقْل أَلْغام", "ɧáql ʔalɣām", "minefield", "fc"],
+  [30, "w", "فِرْقِة إِعْدام", "fírʔit ʔi3dām", "firing squad", "fc"],
+  [30, "w", "كُرْسي كَهْرَبائي", "kúrsi kahrabāʔi", "electric chair", "fc"],
+  [30, "w", "ميدان مَعْرَكَة", "midān ma3ráka", "battlefield", "fc"],
+  [30, "w", "قِناع غاز", "qinā3 ɣāz", "gas mask", "fc"],
+  [30, "w", "سِنْجَة", "sínga", "bayonet, machete-like blade", "dt", "سِنَج", "sínag"],
+  [30, "w", "سَاتِر", "sātir", "barricade, screen, cover", "fd"],
+  [30, "w", "كَمين", "kamīn", "checkpoint, ambush, roadblock", "wf", "كَمايِن", "kamāyin"],
+  [30, "w", "مُناوَرَة", "munáwra", "maneuver, military exercise", "wfdt"],
+  [30, "w", "بَدْلِة مَيْري", "bádla mīri", "military uniform", "fc"],
+  [26, "w", "مُشْتَبَه فيه", "muštábah fīh", "suspect", "fc"],
+  [26, "w", "إِطْلاق نار", "ʔiʈlāq nār", "gunfire, shooting", "fc"],
+  [26, "w", "قَوّاد", "qawwād", "pimp", "wfdte", "قَوّادين", "qawwadīn"],
+  [26, "w", "مومِس", "mūmis", "prostitute", "fc"],
+  [26, "w", "غَنيمَة", "ɣanīma", "loot, spoils", "wf", "غَنايِم", "ɣanāyim"],
+  [27, "w", "صَنْدوق تَبَرُّعات", "ȿandūʔ tabarru3āt", "donation box, collection box", "fc"],
+  [27, "w", "كارْت شَخْصي", "karte šáxȿi", "business card", "fc"],
+  [27, "w", "شيك عَلَى بَياض", "šīk 3ala bayāɖ", "blank check", "fc"],
+  [2, "w", "كارْت مُعَايْدَة", "karte mu3áyda", "greeting card, birthday card", "fc"],
+  [2, "w", "حَماة", "ɧama", "mother-in-law", "wfdt", "حَمَوات", "ɧamawāt"],
+  [2, "w", "بيت عيلَة", "bēt 3ēla", "family home", "fc"],
+  [2, "w", "هَدِيِّة عيد ميلاد", "hidiyyit 3īd milād", "birthday gift, birthday present", "fc"],
+  [24, "w", "شَنْطَة هاند باج", "šánʈa hand bāg", "carry-on", "fc"],
+  [24, "w", "حَمّام شَمْس", "ɧammām šams", "sunbathing, tan", "fc"],
+  [18, "w", "بوكيه", "bukē", "bouquet", "fc"],
+  [18, "w", "كِتاب تَلْوين", "kitāb talwīn", "coloring book", "fc"],
+  [18, "w", "مُفَكِّرَة", "mufakkíra", "notebook, memo pad, planner", "wfd"],
+  [18, "w", "أَسْتيك", "ʔastik", "rubber band, elastic, elastic band", "c"],
+  [18, "w", "سِلوفان", "silufān", "cellophane", "c"],
+  [46, "w", "أوف وايْت", "ʔuff wāyt", "off-white", "fc"],
+  [46, "w", "سيمون", "simōn", "salmon pink", "wf"],
+  [46, "w", "سَماوي", "samāwi", "sky blue", "wf"],
+  [32, "w", "مَجْروح", "magrūɧ", "wounded, hurt", "wf", "مَجْروحين", "magruɧīn"],
+  [33, "w", "مُطيع", "muʈī3", "obedient", "fc"],
+  [33, "w", "مُنافِق", "munāfiq", "hypocrite", "wf", "مُنافْقين", "munafqīn"],
+  [33, "w", "مَشْكوك فيه", "maškūk fīh", "doubtful, suspicious", "fc"],
+  [33, "w", "سافِل", "sāfil", "scum, vile person", "fc", "سَفَلَة", "sáfala"],
+  [33, "w", "حَقير", "ɧaqīr", "despicable, lowlife", "fc"],
+  [57, "w", "اِحْتِياطي", "iɧtiyāʈi", "spare, reserve, backup", "wfdt"],
+  [57, "w", "جِنْسي", "gínsi", "sexual", "wf"],
+  [57, "w", "طِبّي", "ʈíbbi", "medical", "wfdt"],
+  [57, "w", "تَحْت المَيَّة", "taɧt ilmáyya", "underwater", "wfd"],
+  [57, "w", "مِلْتِوي", "miltíwi", "twisted, bent", "fc"],
+  [57, "w", "مِخَرَّم", "mixárram", "full of holes, perforated", "c"],
+  [57, "w", "مِبَطَّن", "mibáʈʈan", "padded, lined", "fc"],
+  [57, "w", "مُحَنَّط", "muɧánnaʈ", "stuffed (animal), embalmed", "c"],
+  [57, "w", "مِعَضَّم", "mi3áɖɖam", "bony, skinny", "fd"],
+  [53, "w", "بِالعَكْس", "bi-l3áks", "on the contrary, the opposite", "wfdte"],
+  [56, "v", "تَفّ في", "taffe fi", "to spit on", "wfd"],
+  [56, "v", "خَلَّل", "xállil", "to pickle", "wf"],
+  [56, "v", "نَوَّم", "náwwim", "to put to sleep, hypnotize", "wfdtk"],
+  [56, "v", "كَمِّم", "kámmim", "to gag, muzzle", "c"],
+  [56, "v", "غَمَّى", "ɣámma", "to blindfold", "fd"],
+  [56, "v", "نَكَش", "nákaš", "to poke, tease, ruffle", "c"],
+  [56, "v", "نَغَز", "náɣaz", "to poke, prick", "c"],
+  [56, "v", "كَرْكِر", "kárkar", "to giggle, laugh hard", "fc"],
+  [56, "v", "قَهْقَه", "ʔáhʔah", "to laugh loudly", "c"],
+  [56, "v", "زَرْجِن", "zárgin", "to act stubborn, stall", "d"],
+  [56, "v", "وَطَّى", "wáʈʈa", "to bend down, lower", "wfdt"],
+  [56, "v", "قَرْفَص", "ʔárfaȿ", "to squat, crouch", "dt"],
+  [56, "v", "شَطَّب", "šáʈʈab", "to finish, close up; to do finishing work", "wf"],
+  [56, "v", "اِتْعَفْرَت", "it3áfrat", "to go wild, be furious", "c"],
+  [56, "v", "اِتْبَوِّل", "itbáwwil", "to urinate", "fdt"],
+  [56, "v", "عَمَل بيبي", "3ámal bībi", "to pee", "fc"],
+  [56, "v", "أَبْهَر", "ʔábhar", "to amaze, dazzle", "wfd"],
+  [56, "v", "سَلَّى", "sálla", "to entertain, amuse", "fd"],
+  [56, "v", "اِتْوَرَّط", "itwárraʈ", "to get involved, get in trouble", "wfe"],
+  [56, "v", "تَخَلَّص مِن", "itxállaȿ min", "to get rid of", "fc"],
+  [56, "v", "خَدَم", "xádam", "to serve", "wfd"],
+  [56, "v", "أَشْرَف عَلَى", "ʔášraf 3ála", "to supervise", "fc"],
+  [56, "v", "سَابِق", "sābiʔ", "to race", "wfd"],
+  [56, "v", "فَتِّش", "fáttiš", "to search, inspect", "wfd"],
+  [58, "w", "خُدْعَة", "xúd3a", "trick", "wf", "خُدَع", "xúda3"],
+  [58, "w", "مِسْكَة", "máska", "grip, handle", "wfd"],
+  [58, "w", "تُمْن", "tumn", "eighth", "wfde"],
+  [58, "w", "ذَرَّة", "zárra", "atom", "wfd", "ذَرّات", "zarrāt"],
+  [58, "w", "ميكْس", "miks", "mix", "wf"],
+  [58, "w", "خَلْطَة", "xálʈa", "mixture, blend", "wf", "خَلْطات", "xalʈāt"],
+  [58, "w", "سِلْسِلِة مَفاتيح", "silsílit mafatīɧ", "keychain, key ring", "fc"],
+  [58, "w", "لُعْبِة أَطْفال", "lí3bit ʔaʈfāl", "children's toy", "fc"],
+  [58, "w", "صورَة شَخْصِيَّة", "ȿūra šaxȿiyya", "portrait, headshot, ID photo", "fc"],
+  [58, "w", "لوك", "lūk", "look, style", "wfd"],
+  [58, "w", "لَمَّة", "lámma", "gathering, get-together", "wfdt"],
+  [58, "w", "تَفاهَة", "tafāha", "triviality, nonsense", "fc"],
+  [44, "w", "هُدْهُد", "húdhud", "hoopoe", "fc"],
+  [44, "w", "حِدّايَة", "ɧiddāya", "kite (bird)", "c"],
+  [44, "w", "أَبو قِرْدان", "ʔabu ʔirdān", "egret", "k"],
+  [44, "w", "فْلامِنْجو", "flamíngu", "flamingo", "c"],
+  [44, "w", "سِمّان", "simmān", "quail", "wf"],
+  [44, "w", "خُفّاش", "xuffāš", "bat (animal)", "fk", "خَفافيش", "xafafīš"],
+  [44, "w", "عِرْسَة", "3írsa", "weasel", "dt", "عِرَس", "3íras"],
+  [44, "w", "هامِسْتَر", "hámstar", "hamster", "fc"],
+  [44, "w", "راكون", "rakūn", "raccoon", "fc"],
+  [44, "w", "باندا", "bánda", "panda", "fc"],
+  [44, "w", "غوريلّا", "ɣurílla", "gorilla", "fc"],
+  [44, "w", "شِمْبانْزي", "šimbánzi", "chimpanzee, chimp", "wf"],
+  [44, "w", "نِسْناس", "nisnās", "monkey, small monkey", "c", "نَسانيس", "nasanīs"],
+  [44, "w", "حِمار وَحْشي", "ɧumār wáɧši", "zebra", "fc"],
+  [44, "w", "فَرَس النَّهر", "fáras innáhr", "hippopotamus", "fc"],
+  [44, "w", "شِبْل", "šibl", "cub, lion cub", "fc", "أَشْبال", "ʔašbāl"],
+  [44, "w", "جَرْو", "garw", "puppy", "wfe", "جِراء", "girāʔ"],
+  [44, "w", "جَحْش", "gaɧš", "donkey foal; jackass (insult)", "wfe", "جُحوش", "guɧūš"],
+  [44, "w", "مُهْر", "muhr", "foal, pony", "wf"],
+  [44, "w", "فَرَسَة", "fárasa", "mare", "fc"],
+  [44, "w", "جَدْي", "gady", "young goat; Capricorn", "wfd"],
+  [44, "w", "كَبْش", "kabš", "ram", "wfdt", "كِباش", "kibāš"],
+  [44, "w", "قَطيع", "qaʈī3", "herd, flock", "wfdt"],
+  [44, "w", "مَواشي", "mawāši", "livestock, cattle", "wf"],
+  [44, "w", "أَبو دِقيق", "ʔabu diʔīʔ", "butterfly, moth", "fk"],
+  [44, "w", "دودِة القَزّ", "dūdit ilʔázz", "silkworm", "fc"],
+  [44, "w", "بَقّ", "baʔʔ", "bedbugs, bedbug", "wfde"],
+  [44, "w", "قُراد", "ʔurād", "ticks, tick", "fc"],
+  [44, "w", "نَمْل أَبْيَض", "namle ʔábyaɖ", "termites, termite", "fc"],
+  [44, "w", "سوسَة", "sūsa", "weevil; troublemaker", "fc", "سوس", "sūs"],
+  [44, "w", "يَرَقَة", "yáraqa", "larva", "fc", "يَرَقات", "yaraqāt"],
+  [44, "w", "قَوْقَعَة", "qawqá3a", "seashell, snail, shell", "fk", "قَواقِع", "qawāqi3"],
+  [44, "w", "عَلْقَة", "3álʔa", "beating, thrashing; leech", "fc"],
+  [44, "w", "دودَة شَريطِيَّة", "dūda šariʈiyya", "tapeworm", "fc"],
+  [44, "w", "حِرْبايَة", "ɧirbāya", "chameleon; two-faced person", "c"],
+  [44, "w", "زُحْلِفَة", "zuɧlífa", "turtle, tortoise", "we", "زَحالِف", "zaɧālif"],
+  [44, "w", "ضُفْدَع", "ɖúfda3", "frog, toad", "fc", "ضَفادِع", "ɖafādi3"],
+  [44, "w", "نَجْمِة البَحْر", "nígmit ilbáɧr", "starfish", "fc"],
+  [44, "w", "حُصان البَحْر", "ɧuȿān ilbáɧr", "seahorse", "fc"],
+  [44, "w", "سَمَك زينَة", "sámak zīna", "ornamental fish, goldfish", "fc"],
+  [44, "w", "تُعْبان البَحْر", "ti3bān ilbáɧr", "eel", "fc"],
+  [44, "w", "شِعاب مَرْجانِيَّة", "ši3āb murganiyya", "coral reefs, coral reef, coral", "fc"],
+  [44, "w", "مُرْجان", "murgān", "coral", "wf"],
+  [44, "w", "أَسْفِنْج", "safíng", "sponge", "fc"],
+  [44, "w", "حافِر", "ɧāfir", "hoof", "fc", "حَوافِر", "ɧawāfir"],
+  [44, "w", "عِشَّة", "3íšša", "shack, hut, coop", "wfd", "عِشَش", "3íšaš"],
+  [44, "w", "جُحْر", "guɧr", "burrow, den, hole", "fdt", "جُحور", "guɧūr"],
+  [44, "w", "لِجام", "ligām", "bridle, reins", "fc"],
+  [44, "w", "سَرْج", "sarg", "saddle", "wf", "سُروج", "surūg"],
+  [44, "w", "حَدْوِة حُصان", "ɧídwit ɧuȿān", "horseshoe", "fc"],
+  [44, "w", "فَصيلَة", "faȿīla", "species; blood type", "wfd", "فَصائِل", "faȿāʔil"],
+  [44, "v", "هَوْهَو", "háwhaw", "to bark", "c"],
+  [44, "v", "نَوْنَو", "náwnaw", "to meow", "wfd"],
+  [44, "v", "باض", "bāɖ", "to lay eggs", "c"],
+  [5, "w", "رَحِم", "ráɧim", "uterus, womb", "wfd"],
+  [5, "w", "مَهْبِل", "máhbil", "vagina", "wf"],
+  [5, "w", "قَضيب", "qaɖīb", "penis; rail, rod", "wf"],
+  [5, "w", "خِصْيَة", "xíȿya", "testicle", "wf", "خِصْي", "xiȿy"],
+  [5, "w", "حيوان مَنَوي", "ɧayawān mánawi", "sperm", "fc", "حيوانات مَنَوِيَّة", "ɧayawanāt manawiyya"],
+  [5, "w", "بُوَيْضَة", "buwēɖa", "egg cell, ovum", "wf", "بُوَيْضات", "buweɖāt"],
+  [5, "w", "مِبيض", "mibīɖ", "ovary", "wf"],
+  [5, "w", "جَنين", "ganīn", "fetus, embryo", "wfde", "أَجِنَّة", "ʔagínna"],
+  [5, "w", "حَبْل سُرّي", "ɧable súrri", "umbilical cord", "fc"],
+  [5, "w", "طُحال", "ʈuɧāl", "spleen", "fc"],
+  [5, "w", "بَنْكِرْياس", "bankiryās", "pancreas", "wf"],
+  [5, "w", "أَوْرِدَة", "ʔawrída", "veins", "wf"],
+  [5, "w", "نُخاع", "nuxā3", "marrow, spinal cord", "wfd"],
+  [5, "w", "قَفَص صَدْري", "ʔáfaȿ ȿádri", "rib cage", "fc"],
+  [5, "w", "غُضْروف", "ɣuɖrūf", "cartilage, slipped disc", "fdt", "غَضاريف", "ɣaɖarīf"],
+  [5, "w", "رُباط صَليبي", "rubāʈ ȿalībi", "cruciate ligament, ACL", "fc"],
+  [5, "w", "وَتَر", "wátar", "tendon, string", "wf", "أَوْتار", "ʔawtār"],
+  [5, "w", "مَفْصِل", "máfȿil", "joint, hinge", "wfdt", "مَفاصِل", "mafāȿil"],
+  [5, "w", "كِرْشَة", "kírša", "tripe", "d"],
+  [5, "w", "بِزّ", "bizz", "breast (vulgar)", "wfe", "بِزاز", "bizāz"],
+  [5, "w", "سِنّ", "sinn", "tooth; age", "wfdte", "سِنان", "sinān"],
+  [5, "w", "ضِرْس العَقْل", "ɖirs il3áʔl", "wisdom tooth", "fc"],
+  [5, "w", "ناب", "nāb", "fang, canine tooth", "wf", "أَنْياب", "ʔanyāb"],
+  [5, "w", "بَلْعوم", "bal3ūm", "pharynx", "wf"],
+  [5, "w", "قَصَبَة هَوائِيَّة", "qáȿaba hawaʔiyya", "windpipe, trachea", "fc"],
+  [5, "w", "مَريء", "marīʔ", "esophagus", "fc"],
+  [5, "w", "زايْدَة دودِيَّة", "záyda dudiyya", "appendix, appendicitis", "fc"],
+  [5, "w", "قولون", "qulōn", "colon, irritable bowel", "wf"],
+  [5, "w", "بُول", "bōl", "urine", "wf"],
+  [5, "w", "بِراز", "burāz", "feces, stool", "wf"],
+  [5, "w", "بَلْغَم", "bálɣam", "phlegm, mucus", "wf"],
+  [5, "w", "مُخاط", "muxāʈ", "mucus, snot", "fdk"],
+  [5, "w", "رِيالَة", "riyāla", "drool", "fc"],
+  [5, "w", "شَبَكِيَّة", "šabakiyya", "retina", "wf"],
+  [5, "w", "قَرَنِيَّة", "qaraniyya", "cornea", "fc"],
+  [5, "w", "نِنّي العين", "ninni l3ēn", "pupil (of the eye)", "c"],
+  [5, "w", "حَسَنَة", "ɧásana", "mole, beauty mark; good deed; charity", "wf", "حَسَنات", "ɧasanāt"],
+  [5, "w", "غَمّازَة", "ɣammāza", "dimple", "c", "غَمّازات", "ɣammazāt"],
+  [5, "w", "ديل حُصان", "dēl ɧuȿān", "ponytail", "fc"],
+  [5, "w", "كيرْلي", "kérli", "curly", "fc"],
+  [5, "w", "شَعْر مِجَعَّد", "ša3re migá33ad", "curly hair", "fc"],
+  [5, "w", "شَقْرا", "šáʔra", "blonde (woman)", "fc"],
+  [5, "w", "أَسْمَر", "ʔásmar", "dark-skinned, tan", "wfdt"],
+  [5, "w", "أَقْرَع", "ʔáʔra3", "bald", "fc"],
+  [5, "w", "جِينات", "žināt", "genes, gene", "wfdt"],
+  [5, "v", "زَغَّط", "záɣɣaʈ", "to have hiccups, hiccup", "c"],
+  [5, "v", "نَهَج", "náhag", "to pant, be out of breath", "wfdt"],
+  [5, "v", "اِرْتَعَش", "irtá3aš", "to shiver, tremble", "fdt"],
+  [7, "w", "مَكْنَسَة", "muknísa", "broom", "fc", "مَكانِس", "makānis"],
+  [7, "w", "مَكْنَسَة كَهْرَبا", "muknísa kahrába", "vacuum cleaner, vacuum", "fc"],
+  [7, "w", "شَرْشوبَة", "šaršūba", "mop", "c"],
+  [7, "w", "لَمَّامَة", "lammāma", "dustpan", "d"],
+  [7, "w", "باسْكِت", "báskit", "trash can, wastebasket, garbage can", "d"],
+  [7, "w", "كيس زِبالَة", "kīs zibāla", "garbage bag", "fc"],
+  [7, "w", "مَنَاديل وَرَق", "manadīl wáraʔ", "tissues, paper towels, tissue", "fc"],
+  [7, "w", "وَرَق تْواليت", "wáraʔ tiwalítt", "toilet paper", "fc"],
+  [7, "w", "مَجّ", "magg", "mug", "fdt", "مَجّات", "maggāt"],
+  [7, "w", "شَفْشَق", "šáfšaʔ", "pitcher, jug", "k", "شَفاشِق", "šafāšiʔ"],
+  [7, "w", "دَوْرَق", "dáwraʔ", "pitcher, carafe", "c", "دَوارِق", "dawāriʔ"],
+  [7, "w", "قُلَّة", "ʔúlla", "clay water jug", "wfd", "قُلَل", "ʔúlal"],
+  [7, "w", "زير", "zīr", "large clay water jar", "wfdk", "أَزْيار", "ʔazyār"],
+  [7, "w", "تُرْمُس", "túrmus", "thermos, flask", "fc", "تَرامِس", "tarāmis"],
+  [7, "w", "زَمْزَمِيَّة", "zamzamiyya", "water bottle, canteen", "c"],
+  [7, "w", "شَفّاط", "šaffāʈ", "extractor fan, range hood", "c", "شَفّاطات", "šaffaʈāt"],
+  [7, "w", "حَلَّة ضَغْط", "ɧállit ɖaɣʈ", "pressure cooker", "fc"],
+  [7, "w", "كَنَكَة", "kánaka", "small coffee pot (for Turkish coffee)", "c", "كَنَك", "kának"],
+  [7, "w", "كَبْشَة", "kábša", "ladle", "c", "كَبْشات", "kabšāt"],
+  [7, "w", "مَغْرَفَة", "maɣráfa", "ladle", "k", "مَغارِف", "maɣārif"],
+  [7, "w", "مَعْلَقَة خَشَب", "ma3láʔa xášab", "wooden spoon", "fc"],
+  [7, "w", "مَصْفاة", "maȿfa", "strainer, colander, sieve", "fc", "مَصافي", "maȿāfi"],
+  [7, "w", "مُنْخُل", "múnxul", "sieve, sifter", "c", "مَناخِل", "manāxil"],
+  [7, "w", "مَبْشَرَة", "mabšára", "grater", "wf", "مَباشِر", "mabāšir"],
+  [7, "w", "قَشّارَة", "ʔaššāra", "peeler", "c"],
+  [7, "w", "فَتّاحَة", "fattāɧa", "bottle opener, can opener, opener", "c", "فَتّاحات", "fattaɧāt"],
+  [7, "w", "لَوْح تَقْطيع", "lōɧ taʔʈī3", "cutting board", "fc"],
+  [7, "w", "نَشّابَة", "naššāba", "rolling pin", "c", "نَشّابات", "naššabāt"],
+  [7, "w", "هون", "hōn", "mortar and pestle, mortar", "wf"],
+  [7, "w", "كِبَّة", "kíbba", "food processor; kibbeh", "wf"],
+  [7, "w", "مَفْرَمَة", "mafráma", "meat grinder; paper shredder", "c", "مَفارِم", "mafārim"],
+  [7, "w", "مِضْرَب بيض", "máɖrab bēɖ", "whisk", "fc"],
+  [7, "w", "سْباتيولا", "sbatyúla", "spatula", "c"],
+  [7, "w", "وَرَق فويل", "wáraʔ fōyil", "aluminum foil, tin foil, foil", "fc"],
+  [7, "w", "سِدّادَة", "siddāda", "cork, stopper, plug", "fc"],
+  [7, "w", "أُنْبوبَة", "ʔambūba", "gas cylinder; tube", "fc", "أَنابيب", "ʔanabīb"],
+  [7, "w", "غَسّالِة أَطْباق", "ɣassālit ʔaʈbāʔ", "dishwasher", "fc"],
+  [7, "w", "ديب فْريزَر", "dīb frízar", "freezer", "fc"],
+  [7, "w", "مَشْبَك", "mášbak", "clothespin, clip, clasp", "fc", "مَشابِك", "mašābik"],
+  [7, "w", "مَنْشَر", "mánšar", "clothes rack, drying rack", "c", "مَناشِر", "manāšir"],
+  [7, "w", "مَسْحوق غَسيل", "masɧūʔ ɣasīl", "laundry detergent, washing powder, detergent", "fc"],
+  [7, "w", "كُلور", "klūr", "bleach, chlorine", "fc"],
+  [7, "w", "مُنَظِّف", "munáʐʐif", "cleaner, detergent", "fc", "مُنَظِّفات", "munaʐʐifāt"],
+  [7, "w", "سِلْك مَواعين", "silke mawa3īn", "steel wool", "c"],
+  [7, "w", "تَسْريحَة", "tasrīɧa", "dressing table, vanity; hairstyle", "fdt", "تَسْريحات", "tasriɧāt"],
+  [7, "w", "نيش", "nīš", "china cabinet", "c"],
+  [7, "w", "بوفيه", "bufē", "buffet, sideboard", "wfdte"],
+  [7, "w", "جَزّامَة", "gazzāma", "shoe rack", "c"],
+  [7, "w", "كَنَبَة سْرير", "kánaba sirīr", "sofa bed", "fc"],
+  [7, "w", "كُرْسي هَزّاز", "kúrsi hazzāz", "rocking chair", "fc"],
+  [7, "w", "بوف", "būf", "pouf, ottoman", "fc"],
+  [7, "w", "شَلْتَة", "šálta", "floor cushion", "k", "شِلَت", "šílat"],
+  [7, "w", "خَدّادِيَّة", "xudadiyya", "throw pillow, cushion", "c", "خَدّادِيّات", "xudadiyyāt"],
+  [7, "w", "كوفِرْتَة", "kuvírta", "light blanket, bedspread", "c", "كوفِرْتات", "kuvirtāt"],
+  [7, "w", "ناموسِيَّة", "namusiyya", "mosquito net", "c"],
+  [7, "w", "سِرير دورين", "sirīr dorēn", "bunk bed, bunk", "fc"],
+  [7, "w", "سِرير أَطْفال", "sirīr ʔaʈfāl", "crib, cot", "fc"],
+  [7, "w", "حَصيرَة", "ɧaȿīra", "straw mat", "wfdt", "حُصْر", "ɧuȿr"],
+  [7, "w", "مُوكيت", "mukít", "wall-to-wall carpet", "fc"],
+  [7, "w", "وَرَق حيطَة", "wáraʔ ɧēʈa", "wallpaper", "fc"],
+  [7, "w", "شَمْعَدان", "šam3adān", "candlestick, candelabra", "fc"],
+  [7, "w", "نَجَفَة", "nágafa", "chandelier", "w", "نَجَف", "nágaf"],
+  [7, "w", "فانوس", "fanūs", "lantern", "wfd", "فَوانيس", "fawanīs"],
+  [7, "w", "لَمْبِة جاز", "lámbit gāz", "oil lamp", "fc"],
+  [7, "w", "كوبْس", "kubs", "light switch", "fc"],
+  [7, "w", "سِلْك شِبّاك", "silke šibbāk", "window screen", "fc"],
+  [7, "w", "سيفون", "sifōn", "toilet flush, flush", "fc"],
+  [7, "w", "قاعْدِة حَمّام", "ʔá3dit ɧammām", "toilet seat, toilet bowl", "fc"],
+  [7, "w", "شَطّاف", "šaʈʈāf", "bidet, bidet spray", "c"],
+  [7, "w", "بالوعَة", "ballā3a", "drain, sewer hole", "fc", "بَلاعات", "balla3āt"],
+  [7, "w", "خِلِّة سِنان", "xíllit sinān", "toothpick", "c"],
+  [7, "w", "مِدْفأَة", "midfáʔa", "fireplace", "fc"],
+  [7, "w", "جَرَس الباب", "gáras ilbāb", "doorbell", "fc"],
+  [7, "w", "أُكْرِة الباب", "ʔúkrit ilbāb", "doorknob", "fc"],
+  [7, "w", "قِفْل", "ʔifl", "padlock, lock", "wfde", "أَقْفال", "ʔaʔfāl"],
+  [7, "w", "كالون", "kalōn", "door lock", "c", "كَوالين", "kawalīn"],
+  [7, "w", "تِرْباس", "tirbās", "bolt, latch", "c", "تَرابيس", "tarabīs"],
+  [7, "w", "مَدْخَل", "mádxal", "entrance, entry", "wfdt", "مَداخِل", "madāxil"],
+  [7, "w", "مَنْوَر", "mánwar", "light shaft (in a building)", "wfdt", "مَناوِر", "manāwir"],
+  [7, "w", "سَنْدَرَة", "sandára", "attic, loft, storage space", "c"],
+  [7, "w", "تَرّاس", "tirás", "terrace, patio", "wfdt"],
+  [7, "w", "دَرابْزين", "darabzīn", "railing, banister, handrail", "d"],
+  [7, "w", "مَدْخَنَة", "madxána", "chimney", "fc", "مَداخِن", "madāxin"],
+  [7, "w", "أُوكازْيون", "ʔukazyōn", "sale, clearance sale", "c"],
+  [7, "w", "تيل", "tīl", "linen", "fc"],
+  [7, "w", "مِصْيَدَة", "maȿyáda", "trap, mousetrap", "wfe", "مَصايِد", "maȿāyid"],
+  [7, "w", "مُبيد حَشَرات", "mubīd ɧašarāt", "insecticide, bug spray, insect repellent", "fc"],
+  [7, "w", "مُعَطِّر جَوّ", "mu3áʈʈir gaww", "air freshener", "fc"],
+  [7, "w", "طَفّايَة", "ʈaffāya", "ashtray", "fc", "طَفّايات", "ʈaffayāt"],
+  [7, "w", "طَفّايِة حَريق", "ʈaffāyit ɧarīʔ", "fire extinguisher, extinguisher", "fc"],
+  [7, "w", "سِلِّم", "síllim", "stairs, staircase, ladder", "wfdtk", "سَلالِم", "salālim"],
+  [7, "v", "فَرَم", "fáram", "to chop finely, mince, shred", "fc"],
+  [7, "v", "بَشَر", "bášar", "to grate", "wfd"],
+  [7, "v", "عَجَن", "3ágan", "to knead", "c"],
+  [7, "v", "نَقَع", "náʔa3", "to soak", "fdt"],
+  [6, "w", "هودي", "hūdi", "hoodie", "fd"],
+  [6, "w", "كارْديجان", "kardigān", "cardigan", "c"],
+  [6, "w", "جاكِت", "žákit", "jacket", "dt", "جَواكِت", "žawākit"],
+  [6, "w", "جاكِت جِلْد", "žákit gild", "leather jacket", "c"],
+  [6, "w", "صِديري", "ȿidēri", "vest, waistcoat", "c"],
+  [6, "w", "عَبايَة", "3abāya", "abaya, cloak", "wf", "عَبايات", "3abayāt"],
+  [6, "w", "طَرْحَة", "ʈárɧa", "headscarf, veil", "wf", "طُرَح", "ʈúraɧ"],
+  [6, "w", "كوفِيَّة", "kufiyya", "scarf, winter scarf", "fdt", "كوفِيّات", "kufiyyāt"],
+  [6, "w", "طَرْبوش", "ʈarbūš", "fez", "w", "طَرابيش", "ʈarabīš"],
+  [6, "w", "حَمّالات", "ɧammalāt", "suspenders, straps", "fc"],
+  [6, "w", "بوكْسَر", "búksar", "boxers, boxer shorts; boxer", "wf"],
+  [6, "w", "لانْجيري", "lanžirī", "lingerie", "c"],
+  [6, "w", "روب", "rōb", "robe, bathrobe", "wfd", "أَرْواب", "ʔarwāb"],
+  [6, "w", "كَعْب عالي", "ka3be 3āli", "high heels, heels", "fc"],
+  [6, "w", "نَعْل", "na3l", "sole (of a shoe)", "fd", "نِعال", "ni3āl"],
+  [6, "w", "فُسْتان فَرَح", "fustān fáraɧ", "wedding dress, wedding gown", "fc"],
+  [6, "w", "فُسْتان سَوارِيه", "fustān swarēh", "evening dress, evening gown", "c"],
+  [6, "w", "سالوبيت", "salubítt", "overalls, jumpsuit", "c"],
+  [6, "w", "قَطيفَة", "ʔaʈīfa", "velvet", "fc"],
+  [6, "w", "دانْتيل", "dantél", "lace", "fc"],
+  [6, "w", "ساتان", "satān", "satin", "c"],
+  [6, "w", "كَشْمير", "kašmīr", "cashmere", "wf"],
+  [6, "w", "شَمْواه", "šamwā", "suede", "c"],
+  [6, "w", "كاروهات", "karuhāt", "checkered, plaid", "d"],
+  [6, "w", "مِخَطَّط", "mixáʈʈaʈ", "striped", "wf"],
+  [6, "w", "مِنَقَّط", "mináʔʔaʈ", "polka-dotted, spotted", "wf"],
+  [6, "w", "تَطْريز", "taʈrīz", "embroidery", "wf"],
+  [6, "w", "مازورَة", "mazūra", "tape measure, measuring tape", "c"],
+  [6, "w", "خِياطَة", "xiyāʈa", "sewing, stitches", "wf"],
+  [6, "w", "تْريكو", "trīku", "knitting", "dt"],
+  [6, "w", "كْروشيه", "krušē", "crochet", "c"],
+  [6, "w", "عَدَسَة", "3ádasa", "lens; contact lens", "wf", "عَدَسات", "3adasāt"],
+  [6, "w", "شَنْطِة ضَهْر", "šánʈit ɖahr", "backpack, knapsack", "fc"],
+  [6, "w", "إِنْسْيال", "ʔinsiyāl", "bracelet", "d"],
+  [6, "w", "خُلْخال", "xulxāl", "anklet, ankle bracelet", "wfdt", "خَلاخيل", "xalaxīl"],
+  [6, "w", "دَلَّايَة", "dallāya", "pendant", "c"],
+  [6, "w", "خَرَز", "xáraz", "beads, bead", "fc"],
+  [6, "w", "عاج", "3āg", "ivory", "wf"],
+  [6, "w", "بِلاتين", "bilatīn", "platinum", "fc"],
+  [6, "w", "مِشْط", "mišʈ", "comb", "fd", "أَمْشاط", "ʔamšāʈ"],
+  [6, "w", "فُرْشِة شَعْر", "fúršit ša3r", "hairbrush", "fc"],
+  [6, "w", "مَكْوِة شَعْر", "mákwit ša3r", "hair straightener, curling iron", "c"],
+  [6, "w", "صَبْغِة شَعْر", "ȿábɣit ša3r", "hair dye", "fc"],
+  [6, "w", "جِلّ", "žill", "gel, hair gel", "wfdt"],
+  [6, "w", "بَلْسَم", "bálsam", "conditioner, balm", "fc"],
+  [6, "w", "شاوَر جِلّ", "šāwar žill", "shower gel", "fc"],
+  [6, "w", "لوشَن", "lōšan", "lotion, body lotion", "fc"],
+  [6, "w", "كْريم", "krēm", "cream (cosmetic)", "wfdt"],
+  [6, "w", "صَنّ بْلوك", "san blōk", "sunscreen, sunblock", "wfdt"],
+  [6, "w", "مُزيل عَرَق", "muzīl 3áraʔ", "deodorant", "fc"],
+  [6, "w", "بَرْفان", "barfān", "perfume, cologne", "dt", "بَرْفانات", "barfanāt"],
+  [6, "w", "آيْلايْنَر", "ʔaylāynar", "eyeliner", "c"],
+  [6, "w", "ماسْكارا", "maskára", "mascara", "c"],
+  [6, "w", "آيْشادو", "ʔay šádu", "eyeshadow", "c"],
+  [6, "w", "فاونْديشَن", "fawndēšan", "foundation (makeup)", "c"],
+  [6, "w", "بودْرَة", "búdra", "powder, talcum powder", "wfdt"],
+  [6, "w", "بْلاشَر", "blāšar", "blush", "c"],
+  [6, "w", "مانيكير", "manikīr", "nail polish, manicure", "c"],
+  [6, "w", "بادِيكير", "badikīr", "pedicure", "c"],
+  [6, "w", "أَسيتون", "ʔasitōn", "nail polish remover, acetone", "fc"],
+  [6, "w", "مَبْرَد", "mábrad", "nail file, file", "fc", "مَبارِد", "mabārid"],
+  [6, "w", "قَصّافَة", "ʔaȿȿāfa", "nail clippers, clippers", "dt"],
+  [6, "w", "مُلْقاط", "mulʔāʈ", "tweezers", "c", "مَلاقيط", "malaʔīʈ"],
+  [6, "w", "رُموش صِناعي", "rumūš ȿinā3i", "false eyelashes", "fc"],
+  [6, "v", "سَرَّح", "sárraɧ", "to comb, style (hair); to dismiss", "wfd"],
+  [15, "w", "بِرْيمَة", "barrīma", "corkscrew, drill bit", "w"],
+  [15, "w", "شَنْيور", "šanyūr", "drill, power drill", "c", "شَنايير", "šanayīr"],
+  [15, "w", "كَمّاشَة", "kammāša", "pliers, pincers", "fc", "كَمّاشات", "kammašāt"],
+  [15, "w", "زَرّادِيَّة", "zarradiyya", "pliers", "c"],
+  [15, "w", "صامولَة", "ȿamūla", "nut (for a bolt)", "c", "صَواميل", "ȿawamīl"],
+  [15, "w", "بَلْطَة", "bálʈa", "axe, hatchet", "dt", "بُلَط", "búlaʈ"],
+  [15, "w", "مِعْوَل", "mí3wal", "pickaxe", "fc"],
+  [15, "w", "كوريك", "kurēk", "car jack; shovel, spade", "c", "كَوريكات", "kurekāt"],
+  [15, "w", "إِزْميل", "ʔizmīl", "chisel", "c", "أَزاميل", "ʔazamīl"],
+  [15, "w", "صَنْفَرَة", "ȿanfára", "sandpaper", "dt"],
+  [15, "w", "غِرا", "ɣíra", "glue", "fc"],
+  [15, "w", "شَريط لَزْق", "širīʈ lazʔ", "tape, scotch tape, adhesive tape", "c"],
+  [15, "w", "سولُوتيب", "sulutēb", "scotch tape", "c"],
+  [15, "w", "شَكَرْتون", "šikartōn", "electrical tape, duct tape", "c"],
+  [15, "w", "أَسْلاك شَائِكَة", "ʔaslāk šáʔika", "barbed wire", "fc"],
+  [15, "w", "دِهان", "dihān", "paint, coating", "fc"],
+  [15, "w", "رولَة", "rūla", "paint roller, roller", "c"],
+  [15, "w", "مونَة", "mūna", "mortar", "wfd"],
+  [15, "w", "سيراميك", "siramīk", "ceramic tiles, ceramics", "wf"],
+  [15, "w", "جْرانيت", "granīt", "granite", "wfdt"],
+  [15, "w", "جِبْس", "gibs", "plaster, plaster cast", "wfdt"],
+  [15, "w", "أَسْفَلْت", "ʔasfált", "asphalt", "wfdt"],
+  [15, "w", "باركيه", "barkē", "parquet, wooden floor", "c"],
+  [15, "w", "أَبْلَكاش", "ʔablakāš", "plywood", "k"],
+  [15, "w", "لوح", "lōɧ", "board, plank, panel", "wfdtk", "أَلْواح", "ʔalwāɧ"],
+  [15, "w", "عَمود نور", "3amūd nūr", "lamppost, street light, streetlight", "fc", "عِمْدان نور", "3imdān nūr"],
+  [15, "w", "لودَر", "lōdar", "bulldozer, loader", "fc"],
+  [15, "w", "بُلْدوزَر", "buldúzar", "bulldozer", "c"],
+  [15, "w", "خَزّان", "xazzān", "tank, water tank, reservoir", "wf", "خَزّانات", "xazzanāt"],
+  [15, "w", "قُبَّة", "ʔúbba", "dome", "wfdt", "قُبَب", "ʔúbab"],
+  [15, "w", "كَرَفان", "karavān", "caravan, trailer, camper", "c"],
+  [15, "w", "سَدّ", "sadd", "dam", "wf", "سُدود", "sudūd"],
+  [15, "w", "طاحونَة", "ʈaɧūna", "mill, windmill", "wf", "طَواحين", "ʈawaɧīn"],
+  [15, "w", "مَنْجَم", "mángam", "mine (for coal, gold)", "wf", "مَناجِم", "manāgim"],
+  [15, "w", "مَحْجَر", "máɧgar", "quarry", "fc", "مَحاجِر", "maɧāgir"],
+  [15, "w", "صوبَة", "ȿōba", "greenhouse", "fc", "صُوَب", "ȿúwab"],
+  [15, "w", "شونَة", "šūna", "grain silo, storehouse", "fc"],
+  [14, "w", "فَكَهاني", "fakahāni", "fruit seller", "c", "فَكَهانِيَّة", "fakahaniyya"],
+  [14, "w", "خُضَري", "xúɖari", "greengrocer", "fc", "خُضَرِيَّة", "xuɖariyya"],
+  [14, "w", "سَمّاك", "sammāk", "fishmonger", "wf"],
+  [14, "w", "حَلَواني", "ɧalawāni", "pastry shop, confectioner", "wf", "حَلَوانِيَّة", "ɧalawaniyya"],
+  [14, "w", "عَطّار", "3aʈʈār", "spice seller", "wf", "عَطّارين", "3aʈʈarīn"],
+  [14, "w", "مَكْوَجي", "makwági", "ironing man, laundry shop", "c", "مَكْوَجِيَّة", "makwagiyya"],
+  [14, "w", "دْراي كْلين", "dray klīn", "dry cleaner's, dry cleaning", "fc"],
+  [14, "w", "جَواهِرْجي", "gawahírgi", "jeweler", "c", "جَواهِرْجِيَّة", "gawahirgiyya"],
+  [14, "w", "صايغ", "ȿāyiɣ", "goldsmith, jeweler", "wf", "صُيّاغ", "ȿuyyāɣ"],
+  [14, "w", "ساعاتي", "sa3āti", "watchmaker", "fc", "ساعاتِيَّة", "sa3atiyya"],
+  [14, "w", "مَحَلّ وَرْد", "maɧálle ward", "flower shop, florist", "fc"],
+  [14, "w", "مَحَلّ لِعَب", "maɧálle lí3ab", "toy store", "fc"],
+  [14, "w", "حَديقِة حَيَوان", "ɧadīqit ɧayawān", "zoo", "fc"],
+  [14, "w", "حَديقَة", "ɧadīqa", "park, garden", "wf", "حَدايِق", "ɧadāyiq"],
+  [14, "w", "زُحْليقَة", "zuɧlēʔa", "slide", "c", "زَحاليق", "zaɧalīʔ"],
+  [14, "w", "أُوبَرا", "ʔúbira", "opera, opera house", "wfdt"],
+  [14, "w", "كَباريه", "kabarē", "nightclub, cabaret", "wke", "كَبارِيهات", "kabarehāt"],
+  [14, "w", "دِيسْكو", "dísku", "disco, nightclub", "fc"],
+  [14, "w", "بار", "bār", "bar, pub", "wf", "بارات", "barāt"],
+  [14, "w", "خَمّارَة", "xammāra", "tavern, bar", "w"],
+  [14, "w", "كافيه", "kafē", "cafe", "wfd", "كافيهات", "kafehāt"],
+  [14, "w", "لوكانْدَة", "lukánda", "inn, cheap hotel", "we"],
+  [14, "w", "مَطافي", "maʈāfi", "fire department, firefighters, fire station", "wf"],
+  [14, "w", "مَعْبَد يَهودي", "má3bad yahūdi", "synagogue", "fc"],
+  [14, "w", "مَدْنَة", "mádna", "minaret", "w", "مَدَن", "mádan"],
+  [14, "w", "مَزْلَقان", "mazlaʔān", "railroad crossing", "w", "مَزْلَقانات", "mazlaʔanāt"],
+  [14, "w", "مَطَبّ", "maʈább", "speed bump; tricky situation", "wf", "مَطَبّات", "maʈabbāt"],
+  [14, "w", "يافْطَة", "yáfʈa", "sign, billboard", "c", "يُفَط", "yúfaʈ"],
+  [14, "w", "عَشْوائِيّات", "3ašwaʔiyyāt", "slums, informal housing", "wf"],
+  [14, "w", "كومْباوْنْد", "kumbáwnd", "gated community, compound", "c"],
+  [14, "w", "شَحّات", "šaɧɧāt", "beggar", "wfd", "شَحّاتين", "šaɧɧatīn"],
+  [13, "w", "سْكوتَر", "skūtar", "scooter", "fc"],
+  [13, "w", "فِيسْبا", "vísba", "Vespa, scooter", "c"],
+  [13, "w", "عَرَبِيَّة كارّو", "3arabiyya kárru", "donkey cart, cart", "fc"],
+  [13, "w", "كارِيتَّة", "karítta", "cart, wagon", "c"],
+  [13, "w", "تْرولي", "trúlli", "shopping cart, trolley, luggage cart", "c"],
+  [13, "w", "نُصّ نَقْل", "nuȿȿe naʔl", "pickup truck", "fc"],
+  [13, "w", "تْرِيلّا", "trílla", "semi-truck, trailer truck", "c"],
+  [13, "w", "جيب", "žīb", "jeep, SUV", "wfd"],
+  [13, "w", "ليموزين", "limuzīn", "limousine, limo", "wf"],
+  [13, "w", "عَرَبِيِّة إِسْعاف", "3arabiyyit ʔis3āf", "ambulance", "fc"],
+  [13, "w", "عَرَبِيِّة مَطافي", "3arabiyyit maʈāfi", "fire truck, fire engine", "fc"],
+  [13, "w", "مَكّوك فَضاء", "makkūk faɖāʔ", "space shuttle, spaceship", "fc"],
+  [13, "w", "سَفينِة فَضاء", "safīnit faɖāʔ", "spaceship, spacecraft", "fc"],
+  [13, "w", "لَنْش", "lanš", "motorboat, speedboat", "wf", "لَنْشات", "lanšāt"],
+  [13, "w", "قارِب", "qārib", "boat, rowboat", "wf", "قَوارِب", "qawārib"],
+  [13, "w", "كاياك", "kayāk", "kayak, canoe", "c"],
+  [13, "w", "مِعَدِّيَّة", "mi3addiyya", "ferry", "wfd", "مِعَدِّيّات", "mi3addiyyāt"],
+  [13, "w", "باخْرَة", "báxra", "steamship, cruise ship", "wfde", "بَواخِر", "bawāxir"],
+  [13, "w", "مَرْسَى", "mársa", "dock, marina, anchorage", "wfd", "مَراسي", "marāsi"],
+  [13, "w", "هِلْب", "hilb", "anchor", "d"],
+  [13, "w", "سُتْرِة نَجاة", "sútrit nagāh", "life jacket, life vest", "fc"],
+  [13, "w", "عَوّامَة", "3awwāma", "swim ring, float; houseboat", "fdt", "عَوّامات", "3awwamāt"],
+  [13, "w", "باراشوت", "barašūt", "parachute", "c"],
+  [13, "w", "مُنْطاد", "munʈād", "hot-air balloon, balloon, airship", "wf"],
+  [13, "w", "تْرام", "trām", "tram, streetcar", "wfdt"],
+  [13, "w", "مونُورِيل", "munurēl", "monorail", "c"],
+  [13, "w", "قَضيب", "ʔaɖīb", "railroad track", "wf", "قُضْبان", "ʔuɖbān"],
+  [13, "w", "رَكْنَة", "rákna", "parking space, parking spot", "d"],
+  [13, "w", "سايِس", "sāyis", "parking attendant, groom", "wf", "سُيّاس", "suyyās"],
+  [13, "w", "دِبْرِياج", "dibriyāž", "clutch", "c"],
+  [13, "w", "فِتيس", "vitēs", "gearshift, gear, transmission", "c"],
+  [13, "w", "إِسْتِبْن", "ʔistíbn", "spare tire; second choice (slang)", "c"],
+  [13, "w", "جَنْط", "ganʈ", "rim, wheel rim", "c", "جُنوط", "gunūʈ"],
+  [13, "w", "مَسّاحَة", "massāɧa", "windshield wiper, wiper", "wfd", "مَسّاحات", "massaɧāt"],
+  [13, "w", "مِرايِة عَرَبِيَّة", "mirāyit 3arabiyya", "rearview mirror", "c"],
+  [13, "w", "فانوس عَرَبِيَّة", "fanūs 3arabiyya", "headlight, taillight", "fc"],
+  [13, "w", "عَدّاد", "3addād", "meter, speedometer, counter", "wf", "عَدّادات", "3addadāt"],
+  [13, "w", "حِزام أَمان", "ɧizām ʔamān", "seat belt, seatbelt", "fc"],
+  [13, "w", "إيرْباج", "ʔer bāg", "airbag, air bag", "c"],
+  [13, "w", "بَطَّارِيِّة عَرَبِيَّة", "baʈʈariyyit 3arabiyya", "car battery", "fc"],
+  [13, "w", "تانْك بَنْزين", "tank banzīn", "gas tank", "fc"],
+  [13, "w", "جاز", "gāz", "diesel, kerosene", "wfdt"],
+  [13, "w", "زيت مَوْتور", "zēt mutūr", "engine oil, motor oil", "fc"],
+  [13, "w", "جادون", "gadōn", "handlebars", "fc"],
+  [13, "w", "عَرَبِيِّة أَطْفال", "3arabiyyit ʔaʈfāl", "stroller, baby carriage", "fc"],
+  [13, "w", "عُكّاز", "3ukkāz", "crutch, cane, walking stick", "wf", "عَكاكيز", "3akakīz"],
+  [13, "v", "زَمَّر", "zámmar", "to honk", "wf"],
+  [13, "v", "رَسَى", "rása", "to dock", "wfd"],
+  [9, "w", "فَرّاش", "farrāš", "janitor, office cleaner", "wf", "فَرّاشين", "farrašīn"],
+  [9, "w", "مُرَبِّيَّة", "murabbiyya", "nanny, governess", "wf", "مُرَبِّيّات", "murabbiyyāt"],
+  [9, "w", "بيبي سيتَر", "bēbi sītar", "babysitter", "fc"],
+  [9, "w", "غَفير", "ɣafīr", "watchman, guard", "wf", "غُفَرا", "ɣúfara"],
+  [9, "w", "بارْمان", "bārman", "bartender", "c"],
+  [9, "w", "سِكِرْتيرَة", "sikirtēra", "secretary", "wf", "سِكِرْتيرات", "sikirterāt"],
+  [9, "w", "رِيسِبْشَن", "risíbšan", "reception desk, reception, front desk", "c"],
+  [9, "w", "مُوَظَّف اِسْتِقْبال", "muwáʐʐaf istiqbāl", "receptionist, desk clerk", "fc"],
+  [9, "w", "حَدّاد", "ɧaddād", "blacksmith", "wfd", "حَدّادين", "ɧaddadīn"],
+  [9, "w", "لَحّام", "laɧɧām", "welder", "fc", "لَحّامين", "laɧɧamīn"],
+  [9, "w", "نَقّاش", "naʔʔāš", "house painter, painter", "wfdt", "نَقّاشين", "naʔʔašīn"],
+  [9, "w", "مِبَيَّض مَحارَة", "mibáyyaɖ maɧāra", "plasterer", "fc"],
+  [9, "w", "بَنّا", "bánna", "builder, bricklayer", "wfe", "بَنّايين", "bannayīn"],
+  [9, "w", "مُقاوِل", "muqāwil", "contractor", "wf", "مُقاوِلين", "muqawilīn"],
+  [9, "w", "سَمَكْري", "samkári", "auto body repairman", "c", "سَمَكْرِيَّة", "samkariyya"],
+  [9, "w", "خَيّاطَة", "xayyāʈa", "seamstress, dressmaker", "wf", "خَيّاطات", "xayyaʈāt"],
+  [9, "w", "جَزْمَجي", "gazmági", "shoemaker, cobbler", "c", "جَزْمَجِيَّة", "gazmagiyya"],
+  [9, "w", "مِنَجِّد", "minággid", "upholsterer", "fc", "مِنَجِّدين", "minaggidīn"],
+  [9, "w", "مَراكْبي", "marákbi", "boatman", "wd", "مَراكْبِيَّة", "marakbiyya"],
+  [9, "w", "قُبْطان", "qubʈān", "ship captain, skipper", "wf", "قَباطْنَة", "qabáʈna"],
+  [9, "w", "مُضيفِة طَيَران", "muɖīfit ʈayarān", "flight attendant, stewardess", "fc", "مُضيفات طَيَران", "muɖifāt ʈayarān"],
+  [9, "w", "رائِد فَضاء", "rāʔid faɖāʔ", "astronaut, spaceman", "fc", "رُوّاد فَضاء", "ruwwād faɖāʔ"],
+  [9, "w", "كُمْساري", "kumsāri", "ticket collector, conductor", "c", "كُمْسارِيَّة", "kumsariyya"],
+  [9, "w", "ضابِط", "ɖābiʈ", "officer, police officer", "wfdt", "ضُبّاط", "ɖubbāʈ"],
+  [9, "w", "مُخْبِر", "múxbir", "plainclothes detective, informant", "wf", "مُخْبِرين", "muxbirīn"],
+  [9, "w", "عالِم آثار", "3ālim ʔasār", "archaeologist", "fc"],
+  [9, "w", "عالِم رِياضِيّات", "3ālim riyaɖiyyāt", "mathematician", "fc"],
+  [9, "w", "جُيولوجي", "giyulūži", "geologist", "wf"],
+  [9, "w", "أَمين مَكْتَبَة", "ʔamīn maktába", "librarian", "fc"],
+  [9, "w", "مُدير مَدْرَسَة", "mudīr madrása", "school principal, headmaster", "fc"],
+  [9, "w", "عارْضِة أَزْياء", "3árɖit ʔazyāʔ", "fashion model, supermodel, model", "fc"],
+  [9, "w", "رَقّاصَة", "raʔʔāȿa", "dancer, belly dancer", "we", "رَقّاصات", "raʔʔaȿāt"],
+  [9, "w", "عازِف", "3āzif", "musician, player (of an instrument)", "wf", "عازْفين", "3azfīn"],
+  [9, "w", "طَبّال", "ʈabbāl", "drummer", "fc", "طَبّالين", "ʈabbalīn"],
+  [9, "w", "مُتَدَرِّب", "mutadárrib", "trainee, intern", "wf", "مُتَدَرِّبين", "mutadarribīn"],
+  [9, "w", "أُوفَرتايْم", "ʔuvartáym", "overtime", "c"],
+  [9, "w", "قَبْض", "ʔabɖ", "paycheck, payday", "wfd"],
+  [9, "w", "سي في", "sī vī", "resume, CV", "fc"],
+  [11, "w", "زُكام", "zukām", "cold, runny nose", "fdt"],
+  [11, "w", "إِنْفِلْوَنْزا", "ʔinfilwánza", "flu, influenza", "wfd"],
+  [11, "w", "حُمَّى", "ɧúmma", "fever", "wfdt"],
+  [11, "w", "إِسْهال", "ʔishāl", "diarrhea", "wfd"],
+  [11, "w", "إِمْساك", "ʔimsāk", "constipation; start of the fast", "wf"],
+  [11, "w", "تَرْجيع", "targī3", "vomiting, vomit", "wde"],
+  [11, "w", "مَغَص", "máɣaȿ", "stomach cramps, colic", "fc"],
+  [11, "w", "حُموضَة", "ɧumūɖa", "heartburn, acidity", "fdt"],
+  [11, "w", "حَساسِيَّة", "ɧasasiyya", "allergy, sensitivity", "wfdt"],
+  [11, "w", "عَنْدُه حَساسِيَّة", "3ándu ɧasasiyya", "to be allergic, allergic", "fc"],
+  [11, "w", "جَرَب", "gárab", "scabies", "wfd"],
+  [11, "w", "طَفْح جِلْدي", "ʈafɧe gíldi", "rash, skin rash", "fc"],
+  [11, "w", "إِكْزيما", "ʔikzíma", "eczema", "fdt"],
+  [11, "w", "دِمِّل", "dímmil", "boil, abscess", "c", "دَمامِل", "damāmil"],
+  [11, "w", "خُرّاج", "xurrāg", "abscess", "wf", "خَراريج", "xararīg"],
+  [11, "w", "قُرْحَة", "qúrɧa", "ulcer, sore", "wfd", "قُرَح", "qúraɧ"],
+  [11, "w", "هِرْبِس", "hírbis", "herpes, cold sore", "fc"],
+  [11, "w", "جُدَري", "gúdari", "smallpox", "wf"],
+  [11, "w", "جُدَري مائي", "gúdari māʔi", "chicken pox, chickenpox", "fc"],
+  [11, "w", "حَصْبَة", "ɧáȿba", "measles", "fc"],
+  [11, "w", "سُلّ", "sull", "tuberculosis", "wfd"],
+  [11, "w", "تيتانوس", "titanūs", "tetanus", "c"],
+  [11, "w", "مَلارْيا", "malárya", "malaria", "wf"],
+  [11, "w", "كوليرا", "kulíra", "cholera", "wf"],
+  [11, "w", "أَنيميا", "ʔanímya", "anemia", "wf"],
+  [11, "w", "رَبْو", "rabw", "asthma", "wfdt"],
+  [11, "w", "ذَبْحَة", "zábɧa", "heart attack, angina", "wf"],
+  [11, "w", "أَزْمِة قَلْبِيَّة", "ʔázma ʔalbiyya", "heart attack", "wfdt"],
+  [11, "w", "سَرَطان الثَّدْي", "saraʈān issády", "breast cancer", "fc"],
+  [11, "w", "كيماوي", "kimāwi", "chemotherapy, chemical", "wfdte"],
+  [11, "w", "زَهايْمَر", "zaháymar", "Alzheimer's", "wf"],
+  [11, "w", "مَشْلول", "mašlūl", "paralyzed", "fc"],
+  [11, "w", "صَرَع", "ȿára3", "epilepsy", "wf"],
+  [11, "w", "إِغْماء", "ʔiɣmāʔ", "fainting", "fc"],
+  [11, "w", "دَوّار بَحْر", "duwār baɧr", "seasickness", "fc"],
+  [11, "w", "فَقَدان ذاكْرَة", "fuqdān zákra", "amnesia, memory loss", "fc"],
+  [11, "w", "كَدْمَة", "kádma", "bruise", "fdt", "كَدَمات", "kadamāt"],
+  [11, "w", "خَدْش", "xadš", "scratch", "wfd", "خُدوش", "xudūš"],
+  [11, "w", "كَسْر", "kasr", "fracture, broken bone; fraction", "wfd", "كُسور", "kusūr"],
+  [11, "w", "اِلْتِواء", "iltiwāʔ", "sprain", "wf"],
+  [11, "w", "شَدّ عَضَلي", "šadde 3áɖali", "muscle cramp, muscle strain", "fc"],
+  [11, "w", "نَزيف", "nazīf", "bleeding, hemorrhage", "wfdt"],
+  [11, "w", "كالّو", "kállu", "callus, corn (on the foot)", "wf"],
+  [11, "w", "تَسَمُّم", "tasámmum", "poisoning, food poisoning", "wfdt"],
+  [11, "w", "فِطْرِيّات", "fiʈriyyāt", "fungus, fungal infection", "wf"],
+  [11, "w", "طُفَيْلِيّات", "ʈufayliyyāt", "parasites, parasite", "wf"],
+  [11, "w", "ديدان", "didān", "worms", "wf"],
+  [11, "w", "مُضادّ حَيَوي", "muɖādde ɧáyawi", "antibiotic", "fc", "مُضادّات حَيَوِيَّة", "muɖaddāt ɧayawiyya"],
+  [11, "w", "بِنْسِلين", "binsilīn", "penicillin", "wf"],
+  [11, "w", "مُنَوِّم", "munáwwim", "sleeping pill", "fdt"],
+  [11, "w", "مُهَدِّئ", "muháddiʔ", "sedative, tranquilizer", "wfdt", "مُهَدِّئات", "muhaddiʔāt"],
+  [11, "w", "مُطَهِّر", "muʈáhhir", "antiseptic, disinfectant", "fc", "مُطَهِّرات", "muʈahhirāt"],
+  [11, "w", "بيتادين", "bitadīn", "iodine, Betadine", "c"],
+  [11, "w", "كَبْسولَة", "kabsūla", "capsule", "fc", "كَبْسولات", "kabsulāt"],
+  [11, "w", "دَوا كُحَّة", "dáwa kúɧɧa", "cough syrup, cough medicine", "fc"],
+  [11, "w", "قَطْرَة", "ʔáʈra", "eye drops, drop", "wf", "قَطَرات", "ʔaʈarāt"],
+  [11, "w", "بَخّاخَة", "baxxāxa", "inhaler, spray, nasal spray", "fc", "بَخّاخات", "baxxaxāt"],
+  [11, "w", "حُقْنَة شَرَجِيَّة", "ɧúʔna šaragiyya", "enema", "fc"],
+  [11, "w", "لَبوس", "labūs", "suppository", "c"],
+  [11, "w", "سِرِنْجَة", "siringa", "syringe", "we", "سِرِنْجات", "siringāt"],
+  [11, "w", "مَحْلول", "maɧlūl", "IV drip, solution, saline", "wf", "مَحاليل", "maɧalīl"],
+  [11, "w", "رُباط ضاغِط", "rubāʈ ɖāɣiʈ", "elastic bandage", "fc"],
+  [11, "w", "تِرْمومِتْر", "tirmumítr", "thermometer", "c"],
+  [11, "w", "نَقّالَة", "naʔʔāla", "stretcher", "wf", "نَقّالات", "naʔʔalāt"],
+  [11, "w", "أَشِعَّة", "ʔaší33a", "X-ray, scan; rays", "wfd"],
+  [11, "w", "سونار", "sunār", "ultrasound, sonar", "fc"],
+  [11, "w", "تَحْليل دَمّ", "taɧlīl damm", "blood test", "fc"],
+  [11, "w", "فَصيلِة دَمّ", "faȿīlit damm", "blood type", "fc"],
+  [11, "w", "تَبَرُّع بِالدَّم", "tabárru3 bi-ddámm", "blood donation", "fc"],
+  [11, "w", "مَشْرَط", "mášraʈ", "scalpel", "fdt", "مَشارِط", "mašāriʈ"],
+  [11, "w", "مُسْتَوْصَف", "mustáwȿaf", "clinic, infirmary", "fc"],
+  [11, "w", "عِناية مُرَكَّزَة", "3ināya murakkáza", "intensive care", "fc"],
+  [11, "w", "تَمْريض", "tamrīɖ", "nursing", "wf"],
+  [11, "w", "مُسْعِف", "mús3if", "paramedic, medic", "fc", "مُسْعِفين", "mus3ifīn"],
+  [11, "w", "دُكْتور أَطْفال", "duktōr ʔaʈfāl", "pediatrician", "fc"],
+  [11, "w", "دايَة", "dāya", "midwife", "wfd", "دايات", "dayāt"],
+  [11, "w", "تَقْويم أَسْنان", "taʔwīm ʔasnān", "braces (on teeth), braces", "fc"],
+  [11, "w", "طَقْم أَسْنان", "ʈaʔme ʔasnān", "dentures, false teeth", "fc"],
+  [11, "w", "حَشْو", "ɧašw", "filling, stuffing", "fc"],
+  [11, "w", "تَسَوُّس", "tasáwwus", "tooth decay, cavity", "wf"],
+  [11, "w", "عَمَلِيِّة تَجْميل", "3amaliyyit tagmīl", "plastic surgery, cosmetic surgery", "fc"],
+  [11, "w", "وِلادَة قَيْصَرِيَّة", "wilāda qayȿariyya", "C-section", "fc"],
+  [11, "w", "إِجْهاض", "ʔighāɖ", "abortion, miscarriage", "wf"],
+  [11, "w", "طُهور", "ʈuhūr", "circumcision", "wf"],
+  [11, "w", "دورَة", "dōra", "period (menstruation); course; cycle", "wfd", "دورات", "dorāt"],
+  [11, "w", "أولْوِيز", "ʔulwēz", "sanitary pads, pad", "c"],
+  [11, "w", "مَنْع حَمْل", "man3e ɧaml", "birth control", "fc"],
+  [11, "w", "تيسْت حَمْل", "tíst ɧaml", "pregnancy test", "c"],
+  [11, "w", "بامْبِرْز", "bámbirz", "diaper, diapers", "c"],
+  [11, "w", "تيتينَة", "titīna", "pacifier", "c", "تيتينات", "titināt"],
+  [11, "w", "عُزْلَة", "3úzla", "isolation", "wf"],
+  [11, "w", "حَجْر صِحّي", "ɧagre ȿíɧɧi", "quarantine", "fc"],
+  [11, "w", "مُعَدّات طِبِّيَّة", "mu3iddāt ʈibbiyya", "medical equipment", "fc"],
+  [11, "v", "دَاخ", "dāx", "to feel dizzy", "c"],
+  [11, "v", "اِتْعَدَى", "it3áda", "to catch an infection", "wf"],
+  [11, "v", "وِرِم", "wírim", "to swell", "wfd"],
+  [23, "w", "كورِة سَلَّة", "kōrit sálla", "basketball", "fc"],
+  [23, "w", "كورَة طايْرَة", "kōra ʈáyra", "volleyball", "fc"],
+  [23, "w", "كورِة يَد", "kōrit yadd", "handball", "fc"],
+  [23, "w", "بينْج بُونْج", "bing bung", "ping-pong, table tennis", "fc"],
+  [23, "w", "سْكواش", "skwāš", "squash (sport)", "c"],
+  [23, "w", "مُلاكِم", "mulākim", "boxer", "wfdt", "مُلاكْمين", "mulakmīn"],
+  [23, "w", "مُصارِع", "muȿāri3", "wrestler", "wfd", "مُصارْعين", "muȿar3īn"],
+  [23, "w", "كاراتيه", "karatē", "karate", "fc"],
+  [23, "w", "جودو", "žūdu", "judo", "wf"],
+  [23, "w", "يوجا", "yōga", "yoga", "wf"],
+  [23, "w", "رَفْع أَثْقال", "raf3 ʔasqāl", "weightlifting", "fc"],
+  [23, "w", "ماراثون", "marasōn", "marathon", "fc"],
+  [23, "w", "خِيَّال", "xayyāl", "horse rider, horseman, jockey", "wfd", "خَيّالَة", "xayyāla"],
+  [23, "w", "رُكوب خيل", "rukūb xēl", "horseback riding, horse riding", "fc"],
+  [23, "w", "باتيناج", "batināž", "roller skates, skating, ice skating", "c"],
+  [23, "w", "سْكيت بورْد", "iskēt bórd", "skateboard", "fc"],
+  [23, "w", "رُكوب الأَمْواج", "rukūb ilʔamwāg", "surfing", "fc"],
+  [23, "w", "غَطْس", "ɣaʈs", "diving, scuba diving", "wfd"],
+  [23, "w", "غَطّاس", "ɣaʈʈās", "diver", "wfdt", "غَطّاسين", "ɣaʈʈasīn"],
+  [23, "w", "سْنورْكِل", "snúrkil", "snorkeling", "c"],
+  [23, "w", "زَعانِف", "za3ānif", "flippers, fins, fin", "wfdt"],
+  [23, "w", "سَبّاح", "sabbāɧ", "swimmer", "wf", "سَبّاحين", "sabbaɧīn"],
+  [23, "w", "مُنْقِذ", "múnqiz", "lifeguard", "wf", "مُنْقِذين", "munqizīn"],
+  [23, "w", "تَسَلُّق جِبال", "tasálluq gibāl", "mountain climbing, climbing", "fc"],
+  [23, "w", "صَنّارَة", "ȿinnāra", "fishing rod, fishing hook", "fdt", "صَنانير", "ȿananīr"],
+  [23, "w", "مَضْرَب", "máɖrab", "racket, bat", "wfdt", "مَضارِب", "maɖārib"],
+  [23, "w", "صُفّارَة", "ȿuffāra", "whistle, siren", "fc", "صَفافير", "ȿafafīr"],
+  [23, "w", "حارِس مَرْمَى", "ɧāris márma", "goalkeeper, goalie", "fc"],
+  [23, "w", "كارْت أَصْفَر", "kart ʔáȿfar", "yellow card", "fc"],
+  [23, "w", "مُدَرَّجات", "mudarragāt", "stands, bleachers", "wf"],
+  [23, "w", "دومينو", "dūminu", "dominoes", "wf"],
+  [23, "w", "شايِب", "šāyib", "king (in cards); gray-haired", "wf"],
+  [23, "w", "جوكَر", "žūkar", "joker", "fc"],
+  [23, "w", "سيجَة", "sīga", "sega (traditional board game)", "c"],
+  [23, "w", "كَلِمات مُتَقاطْعَة", "kalimāt mutaqáʈ3a", "crossword puzzle, crossword", "fc"],
+  [23, "w", "بولينج", "búling", "bowling", "wf"],
+  [23, "w", "بْلاي سْتيشَن", "blāy istēšan", "PlayStation", "wfdt"],
+  [23, "w", "فيديو جيمْز", "vidyu gēmz", "video games, video game", "fc"],
+  [23, "w", "مُكَعَّبات", "muka33abāt", "blocks, cubes, Lego", "fc"],
+  [23, "w", "بِلي", "bíli", "marbles", "wf"],
+  [23, "w", "اِسْتِغُمّايَة", "istiɣummāya", "hide and seek", "dt"],
+  [23, "w", "كَراسي مُوسيقِيَّة", "karāsi musiqiyya", "musical chairs", "fc"],
+  [23, "w", "تْرامبولين", "trambulīn", "trampoline", "c"],
+  [23, "w", "فَزّورَة", "fazzūra", "riddle", "c", "فَوازير", "fawazīr"],
+  [23, "w", "لوتَري", "lútari", "lottery", "c"],
+  [22, "w", "دَرامْز", "dramz", "drums", "we"],
+  [22, "w", "رِقّ", "riʔʔ", "tambourine", "wfd"],
+  [22, "w", "دُفّ", "duff", "frame drum, tambourine", "wfd"],
+  [22, "w", "مِزْمار", "mizmār", "mizmar (folk oboe)", "fc"],
+  [22, "w", "ساكْسِفون", "saksifōn", "saxophone", "fc"],
+  [22, "w", "تْرُومْبيت", "trumbēt", "trumpet", "w"],
+  [22, "w", "أورْج", "ʔurg", "keyboard (music), organ", "c"],
+  [22, "w", "أَكُورْدِيون", "ʔakurdiyōn", "accordion", "c"],
+  [22, "w", "هارْمونيكا", "harmunīka", "harmonica", "w"],
+  [22, "w", "هارْب", "harb", "harp", "wf"],
+  [22, "w", "سِمْسِمِيَّة", "simsimiyya", "simsimiyya (Suez lyre)", "c"],
+  [22, "w", "صاجات", "ȿagāt", "finger cymbals", "dt"],
+  [22, "w", "أوتار", "ʔawtār", "strings", "wf"],
+  [22, "w", "نوتَة", "nōta", "notebook, notepad; sheet music", "wfdt", "نُوَت", "núwat"],
+  [22, "w", "دي جي", "dī žēy", "DJ", "fc"],
+  [22, "w", "راب", "rāb", "rap", "wfd"],
+  [22, "w", "رابَر", "rābar", "rapper", "fc"],
+  [22, "w", "مُوّال", "mawwāl", "folk vocal song; long story", "wf", "مَواويل", "mawawīl"],
+  [22, "w", "شَريط", "širīʈ", "tape, ribbon, strip", "wfd", "شَرايِط", "šarāyiʈ"],
+  [22, "w", "تَسْجيل", "tasgīl", "recording, tape recorder, registration", "wf", "تَسْجيلات", "tasgilāt"],
+  [22, "w", "باليه", "balē", "ballet", "wfdt"],
+  [22, "w", "تَحْطيب", "taɧʈīb", "stick dance, stick fighting", "w"],
+  [22, "w", "زَغْروطَة", "zaɣrūʈa", "ululation (joyful trill)", "c", "زَغاريط", "zaɣarīʈ"],
+  [22, "v", "زَغْرَط", "záɣraʈ", "to ululate", "c"],
+  [22, "v", "دَنْدِن", "dándin", "to hum", "fdt"],
+  [12, "w", "بْرينْتَر", "brintar", "printer", "c"],
+  [12, "w", "طابْعَة", "ʈāb3a", "printer", "wf"],
+  [12, "w", "تابْلِت", "táblit", "tablet", "fc"],
+  [12, "w", "هارْد", "hārd", "hard disk, hard drive", "wfde"],
+  [12, "w", "فْلاشَة", "flāša", "flash drive, USB stick, memory stick", "c"],
+  [12, "w", "مايك", "māyk", "microphone, mic", "wfd"],
+  [12, "w", "إيرْبُودْز", "ʔer búdz", "wireless earbuds, AirPods", "c"],
+  [12, "w", "واي فاي", "wāy fāy", "Wi-Fi", "fc"],
+  [12, "w", "إيمُوجي", "ʔimúži", "emoji", "c"],
+  [12, "w", "بْلوك", "blok", "block (on social media)", "wfdt"],
+  [12, "w", "مَسِدْج", "másidž", "text message, message", "c", "مَسِدْجات", "masidžāt"],
+  [12, "w", "هاشْتاج", "haštāg", "hashtag", "fc"],
+  [12, "w", "فِلاش", "flāš", "flash", "wf"],
+  [12, "w", "ترايبود", "trāybod", "tripod", "c"],
+  [12, "w", "بْروجِكْتور", "bružiktōr", "projector", "c"],
+  [12, "w", "داتا شو", "dāta šo", "projector, slide projector", "fc"],
+  [12, "w", "داتا", "dāta", "data", "wfe"],
+  [12, "w", "كارْت شَحْن", "karte šaɧn", "top-up card", "fc"],
+  [12, "w", "سيم كارْد", "sīm kard", "SIM card", "fc"],
+  [12, "w", "أَنْسِر ماشين", "ʔánsar mašīn", "answering machine", "c"],
+  [12, "w", "دَليل تِليفونات", "dalīl tilifunāt", "phone book, telephone book", "fc"],
+  [12, "w", "سَنْتِرال", "sintrāl", "telephone exchange, switchboard", "wf"],
+  [12, "w", "لاسِلْكي", "lāsílki", "walkie-talkie, wireless", "wf"],
+  [12, "w", "جي بي إس", "žī bī ʔís", "GPS", "fc"],
+  [12, "w", "طُرُمْبَة", "ʈurúmba", "pump", "c", "طُرُمْبات", "ʈurumbāt"],
+  [12, "w", "مَغْناطيس", "maɣnaʈīs", "magnet", "wf"],
+  [12, "w", "مُنْظار", "munʐār", "binoculars, telescope; medical scope", "fc"],
+  [12, "w", "عَدَسَة مُكَبِّرَة", "3ádasa mukabbíra", "magnifying glass", "fc"],
+  [12, "w", "إِنْذار", "ʔinzār", "alarm, warning", "wfd", "إِنْذارات", "ʔinzarāt"],
+  [12, "w", "كَاميرات مُراقْبَة", "kamirāt muráʔba", "security cameras, surveillance", "fc"],
+  [12, "w", "بارْكود", "barkōd", "barcode, bar code", "fc"],
+  [12, "w", "زِرّ", "zirr", "button (on a device)", "wf", "أَزْرار", "ʔazrār"],
+  [12, "v", "هَنِّج", "hánnig", "to freeze (of a device)", "c"],
+  [12, "v", "بَرْمِج", "bármig", "to program", "wf"],
+  [18, "w", "بَرّايَة", "barrāya", "pencil sharpener, sharpener", "fc", "بَرّايات", "barrayāt"],
+  [18, "w", "مَقْلَمَة", "maʔláma", "pencil case", "d", "مَقالِم", "maʔālim"],
+  [18, "w", "خَرّامَة", "xarrāma", "hole punch", "c"],
+  [18, "w", "مِشْبَك وَرَق", "mášbak wáraʔ", "paper clip", "fc"],
+  [18, "w", "كِلِبْس", "kilíbs", "paper clip, clip, binder clip", "c"],
+  [18, "w", "صَمْغ", "ȿamɣ", "glue", "wf"],
+  [18, "w", "أَلْوان", "ʔalwān", "colors, colored pencils, crayons", "wfdt"],
+  [18, "w", "هايْلايتَر", "haylāytar", "highlighter, marker", "c"],
+  [18, "w", "قَلَم حِبْر", "ʔálam ɧibr", "fountain pen", "wfdt"],
+  [18, "w", "أَجِنْدَة", "ʔažínda", "planner, diary, agenda", "wf", "أَجِنْدات", "ʔažindāt"],
+  [18, "w", "دوسيه", "dusē", "folder, binder, file", "c", "دوسيهات", "dusehāt"],
+  [18, "w", "مَوْسوعَة", "mawsū3a", "encyclopedia", "wf", "مَوْسوعات", "mawsu3āt"],
+  [18, "w", "بْروشور", "brušūr", "brochure, pamphlet", "c", "بْروشورات", "brušurāt"],
+  [18, "w", "كَتَالوج", "katalōg", "catalog, manual", "fc", "كَتالوجات", "katalogāt"],
+  [18, "w", "مَخْطوطَة", "maxʈūʈa", "manuscript", "wf", "مَخْطوطات", "maxʈuʈāt"],
+  [18, "w", "بَرْدي", "bárdi", "papyrus", "wfdt"],
+  [18, "w", "أَطْلَس", "ʔáʈlas", "atlas", "wf"],
+  [18, "w", "اِسْتِمارَة", "istimāra", "form, application form", "fc", "اِسْتِمارات", "istimarāt"],
+  [18, "w", "خِتْم", "xitm", "stamp, seal", "wfd", "أَخْتام", "ʔaxtām"],
+  [18, "w", "وَرَق هَدايا", "wáraʔ hadāya", "wrapping paper, gift wrap", "fc"],
+  [18, "w", "كارْت", "kart", "card, business card", "wfdt", "كُروت", "kurūt"],
+  [18, "w", "كَتَر", "kátar", "box cutter, utility knife", "wfde"],
+  [18, "w", "أُورِيجامي", "ʔurigámi", "origami", "c"],
+  [10, "w", "مَدْرَسَة داخْلي", "madrása dáxli", "boarding school", "fc"],
+  [10, "w", "مَدْرَسَة حُكومي", "madrása ɧukūmi", "public school", "fc"],
+  [10, "w", "مَدْرَسَة خاصَّة", "madrása xáȿȿa", "private school", "fc"],
+  [10, "w", "سَكَن جامْعي", "sákan gám3i", "dormitory, dorm", "fc"],
+  [10, "w", "كانْتين", "kantīn", "cafeteria, school snack shop", "c"],
+  [10, "w", "تَخْتَة", "táxta", "school desk", "c", "تُخَت", "túxat"],
+  [10, "w", "ناظِر", "nāʐir", "headmaster, principal", "wf", "نُظّار", "nuʐʐār"],
+  [10, "w", "دَرْس خُصوصي", "darse xuȿūȿi", "private lesson, tutoring", "fc"],
+  [10, "w", "بِرِيزِنْتيشَن", "brizintēšan", "presentation", "c"],
+  [10, "w", "شَهادِة تَخَرُّج", "šahādit taxárrug", "diploma, degree", "fc"],
+  [10, "w", "حَفْلِة تَخَرُّج", "ɧáflit taxárrug", "graduation party, graduation ceremony", "fc"],
+  [10, "w", "غِشّ", "ɣišš", "cheating, fraud", "wf"],
+  [10, "w", "ضَرْب", "ɖarb", "multiplication; hitting, beating", "wfdt"],
+  [10, "w", "طَرْح", "ʈarɧ", "subtraction", "wf"],
+  [10, "w", "قِسْمَة", "ʔísma", "division; fate", "wf"],
+  [10, "w", "جَدْوَل الضَّرْب", "gádwal iɖɖárb", "multiplication table", "fc"],
+  [10, "w", "رَسْم بَياني", "rasme bayāni", "graph, chart", "fc"],
+  [10, "w", "هَرَم", "háram", "pyramid", "wfdt", "أَهْرامات", "ʔahramāt"],
+  [10, "w", "بُرْجَل", "bárgal", "compass (for drawing circles)", "wfd", "بَراجِل", "barāgil"],
+  [10, "w", "مَنْقَلَة", "manʔála", "protractor", "c", "مَناقِل", "manāʔil"],
+  [10, "v", "شَطَب", "šáʈab", "to cross out", "wf"],
+  [30, "w", "مَدْفَع", "mádfa3", "cannon, artillery", "wf", "مَدافِع", "madāfi3"],
+  [30, "w", "رَشّاش", "raššāš", "machine gun; sprinkler", "wfd", "رَشّاشات", "raššašāt"],
+  [30, "w", "طَبَنْجَة", "ʈabánga", "pistol, handgun, revolver", "k", "طَبَنْجات", "ʈabangāt"],
+  [30, "w", "ذَخيرَة", "zaxīra", "ammunition", "wf"],
+  [30, "w", "بارود", "barūd", "gunpowder", "wf"],
+  [30, "w", "دينامِيت", "dinamīt", "dynamite", "wfdt"],
+  [30, "w", "غاز مُسيل لِلدُّموع", "ɣāz musīl li-ddumū3", "tear gas", "fc"],
+  [30, "w", "مَطْوَة", "máʈwa", "pocket knife, switchblade", "dt", "مَطاوي", "maʈāwi"],
+  [30, "w", "رُمْح", "rumɧ", "spear, lance", "wfdt", "رِماح", "rimāɧ"],
+  [30, "w", "نِبْلَة", "níbla", "slingshot", "c", "نِبَل", "níbal"],
+  [30, "w", "كُرْباج", "kurbāg", "whip", "wdte", "كَرابيج", "karabīg"],
+  [30, "w", "شومَة", "šūma", "club, heavy stick", "dt", "شُوَم", "šúwam"],
+  [30, "w", "عَصايَة", "3aȿāya", "stick, cane", "wdte", "عِصْيان", "3iȿyān"],
+  [30, "w", "كَلَبْشات", "kalabšāt", "handcuffs", "dt"],
+  [30, "w", "سَتْرَة واقْيَة", "sútra wáqya", "bulletproof vest, body armor", "fc"],
+  [30, "w", "مُجَنَّد", "mugánnad", "conscript, recruit", "wf", "مُجَنَّدين", "mugannadīn"],
+  [30, "w", "تَجْنيد", "tagnīd", "conscription, draft, military service", "wf"],
+  [30, "w", "مُعَسْكَر", "mu3áskar", "camp, military camp", "wf", "مُعَسْكَرات", "mu3askarāt"],
+  [30, "w", "خَنْدَق", "xándaq", "trench, moat", "wf", "خَنادِق", "xanādiq"],
+  [30, "w", "تَفْجير", "tafgīr", "bombing, explosion", "wf", "تَفْجيرات", "tafgirāt"],
+  [30, "w", "غارَة", "ɣāra", "raid, air raid", "wfdt", "غارات", "ɣarāt"],
+  [30, "w", "سارِي", "sāri", "flagpole, mast", "wf"],
+  [26, "w", "مُهَرِّب", "muhárrib", "smuggler", "fd", "مُهَرِّبين", "muharribīn"],
+  [26, "w", "تاجِر مُخَدَّرات", "tāgir muxaddarāt", "drug dealer", "fc", "تُجّار مُخَدَّرات", "tuggār muxaddarāt"],
+  [26, "w", "سَفّاح", "saffāɧ", "serial killer, butcher", "wf"],
+  [26, "w", "مُغْتَصِب", "muɣtáȿib", "rapist", "wf", "مُغْتَصِبين", "muɣtaȿibīn"],
+  [26, "w", "قُرْصان", "qurȿān", "pirate", "fc", "قَراصْنَة", "qaráȿna"],
+  [26, "w", "سَجّان", "saggān", "jailer, prison guard", "fc"],
+  [26, "w", "مُتَّهَم", "muttáham", "defendant, accused, suspect", "wfdt", "مُتَّهَمين", "muttahamīn"],
+  [26, "w", "مَشْرَحَة", "mašráɧa", "morgue", "fd"],
+  [26, "w", "فِدْيَة", "fídya", "ransom", "wf"],
+  [26, "w", "اِبْتِزاز", "ibtizāz", "blackmail, extortion", "wfdt"],
+  [26, "w", "مَشْنَقَة", "mašnáʔa", "gallows, noose", "fdt", "مَشانِق", "mašāniʔ"],
+  [26, "w", "بَراءَة", "barāʔa", "innocence, acquittal", "wfd"],
+  [26, "w", "إِذْن تَفْتيش", "ʔizne taftīš", "search warrant", "fc"],
+  [26, "w", "أَمْر ضَبْط", "ʔamre ɖabʈ", "arrest warrant", "fc"],
+  [26, "w", "بَلاغ", "balāɣ", "police report, complaint", "wf", "بَلاغات", "balaɣāt"],
+  [26, "w", "إِصْلاحِيَّة", "ʔiȿlaɧiyya", "juvenile detention, reform school", "wf"],
+  [26, "w", "بانْجو", "bángu", "marijuana, weed", "fk"],
+  [26, "v", "رَشَى", "ráša", "to bribe", "wfd"],
+  [26, "v", "زَوَّر", "záwwar", "to forge", "wfd"],
+  [26, "v", "شَنَق", "šánaʔ", "to hang (execute)", "wfdt"],
+  [26, "v", "طَعَن", "ʈá3an", "to stab", "wf"],
+  [26, "v", "غَزّ", "ɣazz", "to stab, prick", "wfd"],
+  [42, "w", "عين مَيَّة", "3ēn máyya", "spring (water)", "fc"],
+  [42, "w", "بير", "bīr", "well", "wfdtk", "آبار", "ʔabār"],
+  [42, "w", "تَيّار", "tayyār", "current, trend", "wfdt", "تَيّارات", "tayyarāt"],
+  [42, "w", "مَغارَة", "maɣāra", "cave, grotto", "wf", "مَغارات", "maɣarāt"],
+  [42, "w", "تِسونامي", "tsunāmi", "tsunami", "wf"],
+  [42, "w", "سيل", "sēl", "flash flood, torrent", "wf", "سُيول", "suyūl"],
+  [42, "w", "غاز", "ɣāz", "gas", "wfd", "غازات", "ɣazāt"],
+  [42, "w", "أَلومِنْيوم", "ʔaluminyūm", "aluminum", "wf"],
+  [42, "w", "صَفيح", "ȿafīɧ", "tin", "fd"],
+  [42, "w", "صَدا", "ȿáda", "rust", "wfd"],
+  [42, "w", "زِنْك", "zink", "zinc", "wf"],
+  [42, "w", "زِئْبَق", "zíʔbaʔ", "mercury", "wf"],
+  [42, "w", "كَرْبون", "karbōn", "carbon", "wf"],
+  [42, "w", "أَمونْيا", "ʔammúnya", "ammonia", "fc"],
+  [42, "w", "بْلاسْتيك", "bilástik", "plastic", "wfk"],
+  [42, "w", "شَمْع", "šam3", "wax, candles", "wf"],
+  [42, "w", "فُخّار", "fuxxār", "pottery", "wf"],
+  [42, "w", "أُوزون", "ʔuzōn", "ozone", "fc"],
+  [42, "w", "كويكِب", "kuwēkib", "asteroid", "fdt"],
+  [42, "w", "المِرّيخ", "ilmarrīx", "Mars", "wfdt"],
+  [42, "w", "الزُّهْرَة", "izzúhara", "Venus", "wfdt"],
+  [42, "w", "المُشْتَرَى", "ilmuštára", "Jupiter", "wfdt"],
+  [42, "w", "زُحَل", "zúɧal", "Saturn", "wf"],
+  [42, "w", "عُطارِد", "3uʈārid", "Mercury (planet)", "wf"],
+  [42, "w", "كُسوف", "kusūf", "solar eclipse, eclipse", "wfd"],
+  [42, "w", "خُسوف", "xusūf", "lunar eclipse", "wf"],
+  [42, "w", "هِلال", "hilāl", "crescent moon, crescent", "wf"],
+  [42, "w", "بَدْر", "badr", "full moon", "wfd"],
+  [42, "w", "كُرَة أَرْضِيَّة", "kúra ʔarɖiyya", "globe", "fc"],
+  [43, "w", "خَماسين", "xamasīn", "khamasin (hot sandstorm winds)", "c"],
+  [43, "w", "مُكَعَّب تَلْج", "muká33ab talg", "ice cube", "fc", "مُكَعَّبات تَلْج", "muka33abāt talg"],
+  [43, "w", "جَليد", "galīd", "ice, frost", "wfd"],
+  [43, "w", "سَقْعَة", "sáʔ3a", "cold weather, chill", "c"],
+  [29, "w", "مِحْرات", "miɧrāt", "plow", "c", "مَحاريت", "maɧarīt"],
+  [29, "w", "ساقْيَة", "sáʔya", "waterwheel", "wf", "سَواقي", "sawāʔi"],
+  [29, "w", "شادوف", "šadūf", "shadoof (water lifting pole)", "wk"],
+  [29, "w", "سِباخ", "sibāx", "manure", "c"],
+  [29, "w", "رَوْث", "raws", "dung, manure", "wf"],
+  [29, "w", "مِنْجَل", "mángal", "sickle", "wfd", "مَناجِل", "manāgil"],
+  [29, "w", "رَيّ", "rayy", "irrigation", "wf"],
+  [29, "w", "فَدّان", "faddān", "feddan (about an acre), acre", "wf", "فَدادين", "fadadīn"],
+  [29, "w", "أَصيص", "ʔaȿīȿ", "flowerpot, planter", "c"],
+  [29, "w", "فَزّاعَة", "fazzā3a", "scarecrow", "fc"],
+  [29, "w", "حَطَب", "ɧáʈab", "firewood", "wfd"],
+  [37, "w", "جَهَنَّم", "gahánnam", "hell", "wfdt"],
+  [37, "w", "أَبونا", "ʔabūna", "Father (priest)", "wfdt"],
+  [37, "w", "حاخام", "ɧaxām", "rabbi", "wf", "حاخامات", "ɧaxamāt"],
+  [37, "w", "شيخ", "šēx", "sheikh", "wfdt", "شُيوخ", "šuyūx"],
+  [37, "w", "مُؤَذِّن", "muʔázzin", "muezzin", "wf"],
+  [37, "w", "سِبْحَة", "síbɧa", "prayer beads, rosary", "fc", "سِبَح", "síbaɧ"],
+  [37, "w", "سَجّادِة صَلا", "siggādit ȿála", "prayer rug", "fc"],
+  [37, "w", "زَكاة", "zakāh", "zakat (alms)", "wf"],
+  [37, "w", "صَنَم", "ȿánam", "idol", "wf", "أَصْنام", "ʔaȿnām"],
+  [37, "w", "مَوْلِد", "mūlid", "moulid (saint's festival)", "wf", "مَوالِد", "mawālid"],
+  [37, "w", "شَجَرِة كْريسْماس", "šágarit kirismās", "Christmas tree", "fc"],
+  [37, "w", "بابا نويل", "bāba nuwēl", "Santa Claus", "fc"],
+  [37, "w", "كَفَن", "káfan", "shroud", "wfd", "أَكْفان", "ʔakfān"],
+  [37, "w", "نَعْش", "na3š", "coffin", "wfdt", "نُعوش", "nu3ūš"],
+  [37, "w", "عَزا", "3áza", "condolences, wake, funeral gathering", "wfdte"],
+  [37, "w", "بُخور", "buxūr", "incense", "wfdt"],
+  [37, "w", "خَرَزَة زَرْقا", "xáraza zárʔa", "blue bead (against the evil eye)", "fc"],
+  [37, "w", "عَرّافَة", "3arrāfa", "fortune teller", "fc"],
+  [37, "w", "تارُوت", "tarōt", "tarot", "fdt"],
+  [37, "w", "أَبْراج", "ʔabrāg", "zodiac signs, horoscope, towers", "wfdt"],
+  [37, "w", "حَظَّك اليوم", "ɧáʐʐak ilyōm", "horoscope", "wfdte"],
+  [40, "w", "مَسَلَّة", "misálla", "obelisk", "wf", "مَسَلّات", "misallāt"],
+  [40, "w", "هيروغْليفي", "hiruɣlīfi", "hieroglyphic, hieroglyphs", "wdte"],
+  [40, "w", "جُعْران", "gu3rān", "scarab", "dt", "جَعارين", "ga3arīn"],
+  [40, "w", "آثار", "ʔasār", "antiquities, monuments, ruins, artifacts", "wfd"],
+  [40, "w", "مُرْشِد سِياحي", "múršid siyāɧi", "tour guide", "fc"],
+  [40, "w", "مَعَسِّل", "mi3ássil", "flavored hookah tobacco", "c"],
+  [40, "w", "صَعيدي", "ȿi3īdi", "Upper Egyptian, from Upper Egypt", "wfe", "صَعايْدَة", "ȿa3áyda"],
+  [40, "w", "نوبي", "nūbi", "Nubian", "wf"],
+  [40, "w", "بَدَوي", "bádawi", "Bedouin", "wf", "بَدو", "badw"],
+  [40, "w", "خَواجَة", "xawāga", "foreigner, Westerner", "wfe", "خَواجات", "xawagāt"],
+  [2, "w", "سِتّ بيت", "sitte bēt", "housewife", "fc", "سِتّات بيوت", "sittāt biyūt"],
+  [2, "w", "رَبّ أُسْرَة", "rabb ʔúsra", "head of the family", "fc"],
+  [2, "w", "وَصِيفَة", "waȿīfa", "bridesmaid", "wf"],
+  [2, "w", "وَصي", "wáȿi", "guardian", "wfd"],
+  [2, "w", "عَزّابي", "3azzābi", "bachelor, single man", "c", "عُزّاب", "3uzzāb"],
+  [2, "w", "بوكيه وَرْد", "bukē ward", "bouquet", "fc", "بوكيهات وَرْد", "bukehāt ward"],
+  [2, "w", "تورْتَة", "túrta", "cake, birthday cake, wedding cake", "dt", "تُوَرْت", "túrat"],
+  [2, "w", "دَعْوَة", "dá3wa", "invitation; lawsuit; prayer", "wfd", "دَعَوات", "da3awāt"],
+  [2, "w", "زينَة", "zīna", "decorations, ornament", "wfd"],
+  [2, "w", "كونْفيتّي", "kunfítti", "confetti", "c"],
+  [2, "w", "ألعاب نارِيَّة", "ʔal3āb nariyya", "fireworks", "fc"],
+  [2, "w", "بُمْب", "bumb", "firecrackers", "wde"],
+  [3, "w", "بويْ فْرينْد", "bōy frend", "boyfriend", "fc"],
+  [3, "w", "جيرْل فْرينْد", "gírl frend", "girlfriend", "fc"],
+  [3, "w", "رومانْسي", "rumánsi", "romantic", "wf"],
+  [24, "w", "شَنْطِة سَفَر", "šánʈit sáfar", "suitcase, travel bag, luggage", "fc", "شُنَط سَفَر", "šúnaʈ sáfar"],
+  [24, "w", "تَأْشيرَة", "taʔšīra", "visa", "wf", "تَأْشيرات", "taʔširāt"],
+  [24, "w", "صالِة وُصول", "ȿālit wuȿūl", "arrivals hall", "fc"],
+  [24, "w", "صالِة سَفَر", "ȿālit sáfar", "departures hall, airport terminal", "fc"],
+  [24, "w", "شِبّاك تَذاكِر", "šibbāk tazākir", "ticket office, box office", "fc"],
+  [24, "w", "كُروز", "krūz", "cruise", "wf"],
+  [24, "w", "شاليه", "šalē", "chalet, beach house", "fc", "شاليهات", "šalehāt"],
+  [24, "w", "هوسْتيل", "hústil", "hostel, guesthouse", "c"],
+  [24, "w", "مُوتيل", "mutēl", "motel", "fc"],
+  [24, "w", "رِيزورْت", "rizórt", "resort", "c"],
+  [24, "w", "قَرْيَة سِياحِيَّة", "qárya siyaɧiyya", "resort, tourist village", "fc"],
+  [24, "w", "تَخْييم", "taxyīm", "camping", "fc"],
+  [24, "w", "كيس نوم", "kīs nōm", "sleeping bag", "c"],
+  [24, "w", "هاند باج", "hand bāg", "carry-on bag, hand luggage", "fc"],
+  [24, "w", "سوفِنير", "suvinīr", "souvenir", "c"],
+  [24, "w", "تَذْكار", "tizkār", "souvenir, memento", "wf", "تَذْكارات", "tizkarāt"],
+  [24, "w", "دَليل سِياحي", "dalīl siyāɧi", "guidebook", "fc"],
+  [24, "w", "سَفاري", "safāri", "safari", "fdt"],
+  [24, "w", "قُمْرَة", "qúmra", "ship cabin, cabin", "wf"],
+  [24, "w", "شيزْلونْج", "šizlúng", "beach chair, sun lounger, lounge chair", "c"],
+  [24, "w", "شَمْسِيِّة بَحْر", "šamsiyyit baɧr", "beach umbrella", "fc"],
+  [27, "w", "بَنْكْنوت", "banknōt", "banknotes, paper money", "c"],
+  [27, "w", "دَفْتَر شيكات", "dáftar šikāt", "checkbook", "fk"],
+  [27, "w", "كِرِيدِت كارْد", "krídit kard", "credit card", "c"],
+  [27, "w", "ماكينِة سَحْب", "makánit saɧb", "ATM, cash machine", "fc"],
+  [27, "w", "إي تي إم", "ʔēy tī ʔém", "ATM, cash machine", "fk"],
+  [27, "w", "حَصّالَة", "ɧaȿȿāla", "piggy bank, coin bank", "c", "حَصّالات", "ɧaȿȿalāt"],
+  [27, "w", "وَصْل", "waȿl", "receipt", "wfd", "وُصولات", "wuȿulāt"],
+  [27, "w", "إِيصال", "ʔiȿāl", "receipt", "fd", "إيصالات", "ʔiȿalāt"],
+  [27, "w", "سُلْفَة", "súlfa", "loan, advance", "wfe", "سُلَف", "súlaf"],
+  [27, "w", "سَنْت", "sint", "cent", "wfdt"],
+  [27, "w", "سَبيكَة", "sabīka", "gold bar, ingot", "wf", "سَبايِك", "sabāyik"],
+  [19, "w", "أُوفَر", "ʔuffar", "special offer, deal", "wfd"],
+  [19, "w", "بْروفَة", "brōva", "fitting room; rehearsal", "fdt", "بْروفات", "brovāt"],
+  [19, "w", "أوضِة قِياس", "ʔōɖit ʔiyās", "fitting room, dressing room", "c"],
+  [19, "w", "قايْمِة أَسْعار", "ʔáymit ʔas3ār", "price list", "fc"],
+  [19, "w", "مانيكان", "manikān", "mannequin", "c"],
+  [19, "w", "سُوق السَّمَك", "sūʔ issámak", "fish market", "fc"],
+  [19, "w", "خان", "xān", "bazaar, inn", "wf"],
+  [19, "w", "بازار", "bazār", "bazaar, souvenir shop", "fdt", "بازارات", "bazarāt"],
+  [19, "w", "أونْلايْن", "ʔonláyn", "online", "wfe"],
+  [20, "w", "تيك أَوَاي", "tēk ʔawāy", "takeaway, takeout, to go", "fc"],
+  [20, "w", "فاتِح شَهِيَّة", "fātiɧ šahiyya", "appetizer, appetizers", "fc"],
+  [20, "w", "طَبَق رَئيسي", "ʈábaʔ raʔīsi", "main course", "fc"],
+  [20, "w", "كُنْتاكي", "kintāki", "fried chicken, KFC", "wf"],
+  [20, "w", "مَشاوي", "mašāwi", "grilled meat, grill", "c"],
+  [20, "w", "مَشْوِيَّات", "mašwiyyāt", "grilled meats", "fc"],
+  [20, "w", "شَوّايَة", "šawwāya", "grill, barbecue", "fc", "شَوّايات", "šawwayāt"],
+  [20, "w", "باربِكيو", "bārbikyu", "barbecue", "c"],
+  [21, "w", "فيب", "vēb", "vape", "fc"],
+  [21, "w", "سيجارَة إِلِكْتِرونِيَّة", "sigāra iliktruniyya", "e-cigarette", "fc"],
+  [21, "w", "سْبا", "sba", "spa", "wfd"],
+  [21, "w", "ساونا", "sáwna", "sauna", "fc"],
+  [21, "w", "كوميدْيا", "kumídya", "comedy", "wf"],
+  [21, "w", "وَثائِقي", "wasāʔiqi", "documentary", "wf"],
+  [21, "w", "تْريلَر", "trēlar", "trailer (movie)", "c"],
+  [21, "w", "نِجْم سِينِما", "nigme sínima", "movie star, film star", "fc", "نُجوم سينِما", "nugūm sínima"],
+  [21, "w", "كَواليس", "kawalīs", "backstage, behind the scenes", "wfd"],
+  [21, "w", "مَسْرَح عَرايِس", "másraɧ 3arāyis", "puppet show, puppet theater", "fc"],
+  [21, "w", "تَلْوين", "talwīn", "coloring", "fc"],
+  [25, "w", "دوق", "dūq", "duke", "wfk"],
+  [25, "w", "قُنْصُل", "qúnȿul", "consul", "wf", "قَناصِل", "qanāȿil"],
+  [25, "w", "قُنْصُلِيَّة", "qunȿuliyya", "consulate", "wf", "قُنْصُلِيّات", "qunȿuliyyāt"],
+  [25, "w", "مَجْلِس الشُّيوخ", "máglis iššuyūx", "senate", "fc"],
+  [25, "w", "صَنْدوق اِنْتِخابات", "ȿandūʔ intixabāt", "ballot box", "fc"],
+  [25, "w", "شَغَب", "šáɣab", "riot", "wf"],
+  [25, "w", "بِطاقَة شَخْصِيَّة", "biʈāʔa šaxȿiyya", "ID card, identity card, ID", "fc"],
+  [25, "w", "شِهادِة ميلاد", "šihādit milād", "birth certificate", "fc"],
+  [25, "w", "شِهادِة وَفاة", "šihādit wafāh", "death certificate", "fc"],
+  [32, "w", "كَسوف", "kusūf", "shyness, embarrassment", "wfd"],
+  [32, "w", "مَرْعوب", "mar3ūb", "terrified", "wfdte", "مَرْعوبين", "mar3ubīn"],
+  [32, "w", "مَخْضوض", "maxɖūɖ", "startled, frightened", "d", "مَخْضوضين", "maxɖuɖīn"],
+  [32, "w", "مَقْهور", "maʔhūr", "heartbroken, oppressed", "wfe"],
+  [33, "w", "غَريب الأَطْوار", "ɣarīb ilʔaʈwār", "weirdo, eccentric", "fc"],
+  [33, "w", "لِئيم", "laʔīm", "sly, mean, cunning", "fc", "لُؤَما", "lúʔama"],
+  [33, "w", "خَبيث", "xabīs", "malicious, wicked", "wf"],
+  [33, "w", "أَهْبَل", "ʔáhbal", "silly, fool, foolish", "fc", "هُبْل", "hubl"],
+  [33, "w", "أَحْمَق", "ʔáɧmaq", "fool, idiot", "wf"],
+  [33, "w", "خِرِع", "xíri3", "wimp, weakling", "c"],
+  [33, "w", "ناضِج", "nāɖig", "mature, ripe", "wf"],
+  [33, "w", "حِشَري", "ɧášari", "nosy, meddlesome", "fc", "حِشَرِيّين", "ɧašariyyīn"],
+  [33, "w", "شَهْم", "šahm", "gallant, chivalrous", "wfd"],
+  [33, "w", "أَليف", "ʔalīf", "tame, friendly (of animals)", "wf"],
+  [33, "w", "مُتَوَحِّش", "mutawáɧɧiš", "savage, brutal, wild", "wf"],
+  [57, "w", "لَزِق", "lázzaʔ", "sticky", "d"],
+  [57, "w", "مَليان طين", "malyān ʈīn", "muddy", "fc"],
+  [57, "w", "حافي", "ɧāfi", "barefoot", "wfdt", "حافْيين", "ɧafyīn"],
+  [57, "w", "حامِض", "ɧāmiɖ", "sour, acidic", "wf"],
+  [57, "w", "لاسِع", "lāsi3", "burning hot, scorching; crazy (slang)", "c"],
+  [57, "w", "عَفَن", "3áfan", "mold, rot", "fdt"],
+  [57, "w", "مِصَدِّي", "miȿáddi", "rusty", "dt"],
+  [57, "w", "مَشْروخ", "mašrūx", "cracked", "c"],
+  [57, "w", "مَقْطوع", "maʔʈū3", "cut off, torn, out of stock", "wfd"],
+  [57, "w", "مُصَغَّر", "muȿáɣɣar", "miniature", "wfd"],
+  [57, "w", "مِقَلِّم", "miʔállim", "striped", "d"],
+  [57, "w", "خارِق", "xāriq", "supernatural, extraordinary", "wfd"],
+  [57, "w", "بِلاسْتيكي", "bilastīki", "plastic (adjective)", "fc"],
+  [57, "w", "خَشَبي", "xášabi", "wooden", "wf"],
+  [57, "w", "مَلَكي", "málaki", "royal, regal", "wf"],
+  [57, "w", "تَحْت الأَرْض", "taɧt ilʔárɖ", "underground", "wfdt"],
+  [57, "w", "غَرْقان", "ɣarʔān", "drowning, soaked", "wde", "غَرْقانين", "ɣarʔanīn"],
+  [57, "w", "فاقِد الوَعْي", "fāqid ilwá3y", "unconscious", "fc"],
+  [56, "v", "شَحَت", "šáɧat", "to beg", "c"],
+  [56, "v", "رَكَع", "ráka3", "to kneel, bow", "wfdt"],
+  [56, "v", "حَبَى", "ɧába", "to crawl (of a baby)", "wfde"],
+  [56, "v", "اِتْسَلِّل", "itsállil", "to sneak", "wfe"],
+  [56, "v", "اِتْسَحَّب", "itsáɧɧab", "to sneak, tiptoe", "wde"],
+  [56, "v", "اِتْكَعْبِل", "itká3bil", "to trip, stumble", "d"],
+  [56, "v", "دَحْرَج", "dáɧrag", "to roll", "fk"],
+  [56, "v", "رَجّ", "ragg", "to shake (a bottle)", "wfdt"],
+  [56, "v", "حَدَف", "ɧádaf", "to throw, toss", "c"],
+  [56, "v", "قَرَص", "ʔáraȿ", "to pinch, sting, bite (of an insect)", "wfdk"],
+  [56, "v", "زَغْزَغ", "záɣzaɣ", "to tickle", "c"],
+  [56, "v", "دَعَك", "dá3ak", "to rub, scrub", "fdt"],
+  [56, "v", "كَبَس", "kábas", "to press, push down", "fc"],
+  [56, "v", "سَحَق", "sáɧaʔ", "to crush", "wf"],
+  [56, "v", "هَرَس", "háras", "to mash, crush", "c"],
+  [56, "v", "دَاس", "dās", "to step on, press; run over", "wfdt"],
+  [56, "v", "حَطَّم", "ɧáʈʈam", "to smash, destroy", "wfd"],
+  [56, "v", "شَرَخ", "šárax", "to crack", "fd"],
+  [56, "v", "شَقّ", "šaʔʔ", "to split, tear", "wfd"],
+  [56, "v", "لَطَم", "láʈam", "to slap one's face (in grief)", "fc"],
+  [56, "v", "ضَرَب بِالقَلَم", "ɖárab bi-lʔálam", "to slap", "fc"],
+  [56, "v", "زَرّ", "zarr", "to squint", "wf"],
+  [56, "v", "نَفَخ", "náfax", "to blow, inflate", "fdt"],
+  [56, "v", "مَصّ", "maȿȿ", "to suck", "wfdte"],
+  [56, "v", "نَهَش", "náhaš", "to maul", "fd"],
+  [56, "v", "تَلِّج", "tállig", "to freeze, chill", "wfde"],
+  [56, "v", "غَلَى", "ɣála", "to boil", "wfd"],
+  [56, "v", "بَرَّق", "bárraʔ", "to stare wide-eyed", "wfd"],
+  [56, "v", "مَلا", "mála", "to fill", "wfdt"],
+  [56, "v", "دَهَن", "dáhan", "to paint, apply (cream)", "wfd"],
+  [56, "v", "شَطَف", "šáʈaf", "to rinse", "d"],
+  [56, "v", "بَلّ", "ball", "to wet", "wfdt"],
+  [56, "v", "وَسَّخ", "wássax", "to make dirty", "wfdte"],
+  [56, "v", "اِتْنَهِّد", "itnáhhid", "to sigh", "dt"],
+  [56, "v", "زَمْجَر", "zámgar", "to growl, roar", "c"],
+  [56, "v", "شَخَط", "šáxaʈ", "to snap at, yell at", "c"],
+  [56, "v", "نَمّ", "namm", "to gossip", "wfdt"],
+  [56, "v", "غاظ", "ɣāʐ", "to tease, annoy", "c"],
+  [56, "v", "خَضّ", "xaɖɖ", "to startle, frighten", "fd"],
+  [56, "v", "طَبْطَب", "ʈábʈab", "to pat", "d"],
+  [56, "v", "قاطِع", "ʔāʈi3", "to interrupt, boycott", "wfdt"],
+  [56, "v", "اِدَّخَّل", "iddáxxal", "to interfere", "wfd"],
+  [56, "v", "حَرَس", "ɧáras", "to guard", "wfd"],
+  [56, "v", "بَلَّغ", "bállaɣ", "to report, inform", "wfdtk"],
+  [56, "v", "اِتْفَشْخَر", "itfášxar", "to show off", "c"],
+  [56, "v", "اِتْباهَى", "itbāha", "to boast, show off", "fc"],
+  [56, "v", "اِتْنَكَّر", "itnákkar", "to disguise oneself", "wf"],
+  [56, "v", "نَدَه", "nádah", "to call (someone over)", "wdte"],
+  [56, "v", "نِعِس", "ní3is", "to feel sleepy", "c"],
+  [56, "v", "هَزّ راسُه", "hazze rāsu", "to nod", "wfd"],
+  [56, "v", "نَجَّد", "nággid", "to upholster", "wf"],
+  [56, "v", "قَطَف", "ʔáʈaf", "to pick (fruit, flowers)", "fdt"],
+  [56, "v", "كَوِّم", "káwwim", "to pile up", "wfdte"],
+  [56, "v", "رَصّ", "raȿȿ", "to stack, line up", "fd"],
+  [56, "v", "حَشَر", "ɧášar", "to cram, squeeze in", "wf"],
+  [56, "v", "دَلَّك", "dállik", "to massage", "wfd"],
+  [56, "v", "تَوِّه", "táwwih", "to mislead, distract", "fd"],
+  [58, "w", "رُبْطَة", "rábʈa", "bundle, bunch", "wfd", "رُبَط", "rúbaʈ"],
+  [58, "w", "بُقْعَة", "búʔ3a", "stain, spot", "fd", "بُقَع", "búʔa3"],
+  [58, "w", "شَرْخ", "šarx", "crack", "fdt", "شُروخ", "šurūx"],
+  [58, "w", "بَلَل", "bálal", "wetness", "fc"],
+  [58, "w", "رَغْوَة", "ráɣwa", "foam, lather", "fd"],
+  [58, "w", "شَرارَة", "šarāra", "spark", "wf", "شَرارات", "šararāt"],
+  [58, "w", "لَهَب", "láhab", "flame", "wf"],
+  [58, "w", "مَفْروشات", "mafrušāt", "furnishings, bedding", "fc"],
+  [58, "w", "حَريقَة", "ɧarīʔa", "fire, blaze", "wfe", "حَرايِق", "ɧarāyiʔ"],
+  [58, "w", "غول", "ɣūl", "ogre, ghoul", "wfdt"],
+  [58, "w", "بَهْدَلَة", "bahdála", "humiliation, mess", "we"],
+  [58, "w", "شَبَه", "šábah", "resemblance", "wfdt"],
+  [58, "w", "فَرْدَة", "fárda", "one of a pair (shoe, sock)", "fc", "فِرَد", "fírad"],
+  [58, "w", "مِلّي", "mílli", "millimeter", "wf"],
+  [9, "w", "زِميل شُغْل", "zimīl šuɣl", "coworker, colleague", "fc"],
+  [57, "w", "كَسْر زيرو", "kasre zīru", "like new, nearly new", "fc"],
+  [7, "w", "وابور جاز", "wabūr gāz", "kerosene stove", "c"],
+  [58, "w", "شَخْبَطَة", "šaxbáʈa", "scribble, scribbles", "c"],
+  [56, "v", "شَخْبَط", "šáxbaʈ", "to scribble, doodle", "c"],
+  [56, "v", "غَفِّل", "ɣáffil", "to doze off, nod off", "wfdt"],
+  [24, "w", "رَكْوِة نار", "rákyit nār", "campfire", "c"],
+  [32, "w", "مِتْنَرْفِز", "mitnárfiz", "irritated, annoyed", "c", "مِتْنَرْفِزين", "mitnarfizīn"],
+  [7, "w", "ماس كَهْرَبائي", "mās kahrabāʔi", "short circuit", "fc"],
+  [13, "w", "سْتِيرِنْج", "stíring", "steering wheel", "k"],
+  [46, "w", "نِبيتي", "nibīti", "burgundy, maroon", "c"],
+  [46, "w", "زِيتي", "zēti", "olive green", "wf"],
+  [46, "w", "جَمَلي", "gámali", "camel, tan (color)", "c"],
+  [46, "w", "كاكي", "kāki", "khaki", "fc"],
+  [46, "w", "فوسْفوري", "fusfūri", "neon, fluorescent", "d"],
+  [0, "w", "ال", "il-", "the", "c"],
+  [0, "w", "مِيَّة (رقم)", "miyya", "hundred, one hundred", "c"],
+  [0, "w", "عَبْر", "3abr", "across, via, through", "c"],
+  [1, "w", "مُفَضَّل", "mufáɖɖal", "favorite, preferred", "c"],
+  [58, "w", "تَأْمين", "taʔmīn", "insurance, security", "c"],
+  [57, "w", "قَوْمي", "qáwmi", "national", "c"],
+  [57, "w", "وَطَني", "wáʈani", "national, patriotic", "c"],
+  [0, "w", "عَمَلِيّاً", "3amaliyyan", "practically, technically", "c"],
+  [58, "w", "اِعْتِراض", "i3tirāɖ", "objection", "c"],
+  [58, "w", "زِناد", "zinād", "trigger", "c"],
+  [58, "w", "مَدى", "máda", "range, extent", "c"],
+  [58, "w", "إِعْلام", "ʔi3lām", "media", "c"],
+  [58, "w", "خَلْفِيَّة", "xalfiyya", "background", "c"],
+  [58, "w", "مُشَغِّل", "mušáɣɣil", "operator, player", "c"],
+  [10, "w", "رِياضَة (مادة)", "riyāɖa", "math, mathematics", "c"],
+  [57, "w", "أَعْظَم", "ʔá3ʐam", "greater, greatest", "c"],
+  [58, "w", "كْريسْتال", "kristāl", "crystal", "c"],
+  [25, "w", "شارَة", "šāra", "badge, insignia", "c"],
+  [57, "w", "نَبيل", "nabīl", "noble", "c"],
+  [58, "w", "نَمَط", "námaʈ", "pattern, style", "c"],
+  [26, "v", "شِهِد", "šíhid", "to testify, witness", "c"],
+  [58, "w", "مُنْشَأَة", "munšáʔa", "facility, establishment", "c", "مُنْشَآت", "munšaʔāt"],
+  [30, "w", "قِتال", "qitāl", "combat, fighting", "c"],
+  [9, "w", "تِيسْت", "tist", "test, audition", "c"],
+  [58, "w", "حُطام سَفينَة", "ɧuʈām safīna", "shipwreck, wreck", "c"],
+  [57, "w", "مُحاصَر", "muɧāȿar", "surrounded, besieged", "c"],
+  [26, "w", "اِسْتِئْناف", "istiʔnāf", "appeal (in court)", "c"],
+  [58, "w", "شَفْرَة", "šáfra", "blade, code", "c"],
+  [58, "w", "مِزايْدَة", "mizáyda", "auction, bid", "c"],
+  [9, "w", "مُفَوَّض", "mufáwwaɖ", "commissioner", "c"],
+  [10, "w", "خِرّيج", "xirrīg", "graduate", "c", "خِرّيجين", "xirrigīn"],
+  [56, "v", "اِتْخَرَّج", "itxárrag", "to graduate", "c"],
+  [9, "w", "عَمالَة", "3amāla", "labor, workforce", "c"],
+  [57, "w", "عُلْوي", "3úlwi", "upper", "c"],
+  [57, "w", "تَحْتاني", "taɧtāni", "lower, bottom", "c"],
+  [57, "w", "فوقاني", "fuʔāni", "upper, top", "c"],
+  [58, "w", "نِيابَة عَن", "niyāba 3an", "on behalf of", "c"],
+  [58, "w", "عَشيقَة", "3ašīqa", "mistress, lover", "c"],
+  [9, "w", "نَقْل", "naʔl", "transport, moving", "c"],
+  [57, "w", "أَعْرَج", "ʔá3rag", "lame, limping", "c"],
+  [33, "w", "شَكّاك", "šakkāk", "paranoid, suspicious (person)", "c"],
+  [9, "w", "تَنْفيذي", "tanfīzi", "executive", "c"],
+  [58, "w", "وَرَق رَسْمي", "wáraʔ rásmi", "paperwork, official papers", "c"],
+  [9, "w", "راوي", "rāwi", "narrator, storyteller", "c"],
+  [0, "w", "بِالتَّحْديد", "bi-ttaɧdīd", "specifically, exactly", "c"],
+  [58, "w", "مُجامْلَة", "mugámla", "compliment, courtesy", "c"],
+  [56, "v", "جامِل", "gāmil", "to compliment, flatter, be courteous", "c"],
+  [58, "w", "إِساءَة", "ʔisāʔa", "abuse, insult, offense", "c"],
+  [9, "w", "شِرِكات", "šarikāt", "companies, corporate", "c"],
+  [58, "w", "مُسْتَنَد", "mustánad", "document", "c", "مُسْتَنَدات", "mustanadāt"],
+  [37, "w", "قَسَم", "qásam", "oath", "c"],
+  [0, "w", "ضَوْء النَّهار", "ɖawʔ innahār", "daylight", "c"],
+  [57, "w", "رَقيق", "raʔīʔ", "delicate, gentle, thin", "c"],
+  [57, "w", "مُثْلِيَّة", "muslíyya", "lesbian (respectful)", "c"],
+  [43, "w", "كَهْرَمان", "kahramān", "amber", "c"],
+  [0, "w", "جَسَدِيّاً", "gasadiyyan", "physically", "c"],
+  [0, "w", "جِنْسِيّاً", "ginsiyyan", "sexually", "c"],
+  [0, "w", "عاطِفِيّاً", "3aʈifiyyan", "emotionally", "c"],
+  [0, "w", "قانونِيّاً", "qanuniyyan", "legally", "c"],
+  [33, "w", "اِنْضِباط", "inɖibāʈ", "discipline", "c"],
+  [37, "w", "طُقوس", "ʈuqūs", "ritual, rituals", "c"],
+  [56, "v", "أَطاع", "ʔaʈā3", "to obey", "c"],
+  [58, "w", "عَكْس", "3aks", "opposite, contrary", "c"],
+  [58, "w", "لَمِّة عيلَة", "lámmit 3ēla", "family reunion", "c"],
+  [58, "w", "صِراع", "ȿirā3", "conflict, struggle", "c"],
+  [57, "w", "مِش مُؤْذي", "miš múʔzi", "harmless", "c"],
+  [57, "w", "شِرِس", "šíris", "vicious, fierce", "c"],
+  [0, "w", "رَفيق", "rafīq", "comrade, companion", "c", "رِفاق", "rifāq"],
+  [9, "w", "صَيّاد سَمَك", "ȿayyād sámak", "fisherman, fisher", "c"],
+  [56, "v", "خَيَّب", "xáyyib", "to disappoint, let down", "c"],
+  [4, "w", "حِلاقَة", "ɧilāʔa", "haircut, shave", "c"],
+  [5, "w", "هَيَجان", "hayagān", "horniness, agitation", "c"],
+  [26, "w", "لَقَطات", "laʔaʈāt", "footage, shots", "c"],
+  [11, "w", "مُصاب", "muȿāb", "infected, injured, casualty", "c"],
+  [32, "w", "اِنْسِجام", "insigām", "harmony", "c"],
+  [58, "w", "وِجْهِة نَظَر", "wíghit náʐar", "perspective, point of view", "c"],
+  [58, "w", "أُوتوجْراف", "ʔutugrāf", "autograph", "c"],
+  [57, "w", "شاحِب", "šāɧib", "pale", "c"],
+  [56, "v", "غَمِّس", "ɣámmis", "to dip (bread)", "c"],
+  [37, "w", "مَغْفِرَة", "maɣfíra", "forgiveness", "c"],
+  [58, "w", "تَسامُح", "tasāmuɧ", "tolerance, forgiveness", "c"],
+  [2, "w", "خالْتو", "xáltu", "auntie (mother's sister)", "c"],
+  [2, "w", "عَمِّتو", "3ammítu", "auntie (father's sister)", "c"],
+  [26, "w", "نِيابَة", "niyāba", "prosecution, public prosecutor", "c"],
+  [57, "w", "مُراعي", "murā3i", "thoughtful, considerate", "c"],
+  [58, "w", "تَنَكُّر", "tanákkur", "disguise, costume", "c"],
+  [56, "v", "اِتْفادَى", "itfāda", "to avoid, dodge", "c"],
+  [58, "w", "غَريزَة", "ɣarīza", "instinct", "c"],
+  [58, "w", "مَعْروضات", "ma3ruɖāt", "exhibits, exhibit", "c"],
+  [12, "w", "بْروتوكول", "brutukōl", "protocol", "c"],
+  [33, "w", "غُرور", "ɣurūr", "ego, vanity, arrogance", "c"],
+  [26, "w", "قِسْم الشُّرْطَة", "qism iššúrʈa", "police station, precinct", "c"],
+  [6, "w", "كاجْوال", "kážwal", "casual", "c"],
+  [58, "w", "مُخَطَّط", "muxáʈʈaʈ", "scheme, plan", "c"],
+  [30, "v", "أَدَّى التَّحِيَّة", "ʔádda -ttaɧiyya", "to salute", "c"],
+  [56, "v", "بَلَّغ عَن", "bállaɣ 3an", "to report, notify about", "c"],
+  [58, "w", "نُصْب تِذْكاري", "nuȿbe tizkāri", "memorial, monument", "c"],
+  [58, "w", "قِطاع", "qiʈā3", "sector", "c"],
+  [57, "w", "أَكْبَر سِنّاً", "ʔákbar sínnan", "elder, older", "c"],
+  [58, "w", "مُطارْدَة", "muʈárda", "chase, pursuit", "c"],
+  [58, "w", "حَلّ وَسَط", "ɧalle wásaʈ", "compromise", "c"],
+  [57, "w", "لَزِج", "lázig", "slimy, slick, sticky", "c"],
+  [56, "v", "تَوَسَّل", "tawással", "to plead, beg", "c"],
+  [12, "w", "هارْدْوير", "hardwēr", "hardware", "c"],
+  [4, "w", "وَقْفَة", "wáʔfa", "pose, stance; protest vigil", "c"],
+  [57, "w", "سِرّي جِدّاً", "sírri gíddan", "classified, top secret", "c"],
+  [58, "w", "دايْرَة كَهْرَبائِيَّة", "dáyra kahrabaʔiyya", "electrical circuit", "c"],
+  [58, "w", "وَليمَة", "walīma", "feast, banquet", "c", "وَلايِم", "walāyim"],
+  [57, "w", "مُثْبَت", "músbat", "proven", "c"],
+  [57, "w", "مالوش آخِر", "malūš ʔāxir", "endless", "c"],
+  [2, "w", "غَجَر", "ɣágar", "gypsies, gypsy", "c"],
+  [58, "w", "مُذَكِّرَة", "muzakkíra", "memo, note", "c", "مُذَكِّرات", "muzakkirāt"],
+  [58, "w", "تَرَدُّد", "tarúddud", "frequency; hesitation", "c"],
+  [23, "w", "هايْكِنْج", "háyking", "hiking, hike", "c"],
+  [11, "w", "إِعادِة تَأْهيل", "ʔi3ādit taʔhīl", "rehab, rehabilitation", "c"],
+  [58, "w", "نُمُوّ", "numúww", "growth", "c"],
+  [58, "w", "سَعْي", "sa3y", "pursuit, quest", "c"],
+  [58, "w", "مَكان وُجود", "makān wugūd", "whereabouts, location", "c"],
+  [56, "v", "كَلَك", "kálak", "to click", "c"],
+  [11, "w", "مُضْطَرِب", "muɖʈárib", "disturbed, unstable", "c"],
+  [30, "w", "طوربيد", "ʈurbīd", "torpedo", "c"],
+  [9, "w", "تِكْنولوجي", "tiknulúži", "tech, technology", "c"],
+  [57, "w", "مُشْعِر", "míš3ir", "hairy", "c"],
+  [42, "w", "آثار أَقْدام", "ʔasār ʔaqdām", "footprints, footsteps", "c"],
+  [37, "w", "نُبوءَة", "nubūʔa", "prophecy", "c"],
+  [7, "w", "تايْمَر", "táymar", "timer", "c"],
+  [57, "w", "مُتَخَلِّف", "mutaxállif", "backward, retarded (offensive)", "c"],
+  [58, "w", "تَغْطِيَة", "taɣʈiya", "coverage", "c"],
+  [33, "w", "عَيِّل رِخِم", "3áyyil ríxim", "brat, annoying kid", "c"],
+  [56, "v", "خَرَق", "xáraʔ", "to breach, violate", "c"],
+  [11, "w", "مُدْمِن كُحول", "múdmin kuɧūl", "alcoholic", "c"],
+  [7, "w", "ميعاد النّوم", "mi3ād innōm", "bedtime", "c"],
+  [11, "w", "مُتَحَضِّر", "mutaɧáɖɖir", "civilized", "c"],
+  [56, "v", "مات مِن الجوع", "māt min ilgū3", "to starve, be starving", "c"],
+  [57, "w", "ساخِر", "sāxir", "ironic, sarcastic", "c"],
+  [58, "w", "خَلْق", "xalʔ", "creation", "c"],
+  [18, "w", "خَيال عِلْمي", "xayāl 3ílmi", "science fiction, fiction", "c"],
+  [57, "w", "مَعْزول", "ma3zūl", "isolated, insulated", "c"],
+  [57, "w", "وِقائي", "wiqāʔi", "protective, preventive", "c"],
+  [57, "w", "شَغوف", "šaɣūf", "passionate", "c"],
+  [0, "w", "حَسَب", "ɧásab", "depending on, according to", "c"],
+  [26, "w", "إِدانَة", "ʔidāna", "conviction", "c"],
+  [9, "w", "تَفْتيش", "taftīš", "inspection, search", "c"],
+  [12, "w", "شَريط فيديو", "širīʈ vídyu", "videotape", "c"],
+  [22, "w", "فالْس", "vals", "waltz", "c"],
+  [2, "w", "دوقَة", "dūqa", "duchess", "c"],
+  [30, "w", "قاذِفِة قَنابِل", "qāzifit qanābil", "bomber (plane)", "c"],
+  [14, "w", "صَنْدوق زِبالَة", "ȿandūʔ zibāla", "dumpster, garbage can", "c"],
+  [26, "w", "قاطِع طَريق", "qāʈi3 ʈarīʔ", "bandit, highwayman", "c"],
+  [20, "w", "بْرانْش", "branš", "brunch", "c"],
+  [9, "w", "مُعِدّات", "mu3iddāt", "equipment, machinery", "c"],
+  [42, "w", "ريف", "rīf", "countryside", "c"],
+  [23, "w", "بولو", "bōlu", "polo", "c"],
+  [23, "w", "صارِع", "ȿāri3", "to wrestle", "c"],
+  [45, "w", "سَرْخَس", "sárxas", "fern", "c"],
+  [30, "w", "ساموراي", "samurāy", "samurai", "c"],
+  [58, "w", "سَلام بِالإيد", "salām bi-lʔīd", "handshake", "c"],
+  [7, "w", "مَهْد", "mahd", "cradle", "c"],
+  [8, "w", "مُنْتَجات أَلْبان", "muntagāt ʔalbān", "dairy, dairy products", "c"],
+  [7, "w", "فُرْن عالي", "furn 3āli", "furnace", "c"],
+  [8, "w", "توفو", "tūfu", "tofu", "c"],
+  [23, "w", "طوق", "ʈōʔ", "hoop, collar; hairband", "c"],
+  [8, "w", "بيبروني", "bibirōni", "pepperoni", "c"],
+  [42, "w", "فُوَّهَة", "fuwwáha", "crater, muzzle", "c"],
+  [11, "w", "مُنَشِّطات", "munaššiʈāt", "steroids, stimulants", "c"],
+  [44, "w", "حَيَّة", "ɧáyya", "viper, snake", "c"],
+  [58, "w", "فَتيل", "fatīl", "wick, fuse", "c"],
+  [45, "w", "شَجَر أَرْز", "šágar ʔarz", "cedar", "c"],
+  [9, "w", "مَكان الشُّغْل", "makān iššúɣl", "workplace", "c"],
+  [4, "w", "مَسَحَة", "másɧa", "swab; wipe", "c"],
+  [22, "w", "باليرينا", "balirīna", "ballerina", "c"],
+  [42, "w", "مَرْج", "marg", "meadow", "c"],
+  [30, "w", "جِراب", "girāb", "holster, case, phone case", "c"],
+  [7, "w", "فِضِّيَّات", "faɖɖiyyāt", "silverware", "c"],
+  [6, "w", "سْترينْج", "string", "thong", "c"],
+  [23, "w", "تَزَلُّج عَلَى الجَليد", "tazállug 3ála -lgalīd", "ice skating, skiing", "c"],
+  [26, "w", "مُسَلَّح", "musállaɧ", "armed, gunman; reinforced", "c", "مُسَلَّحين", "musallaɧīn"],
+  [9, "w", "مُخْرِج أَفْلام", "múxrig ʔaflām", "filmmaker, film director", "c"],
+  [13, "w", "عَجَلَة حَرْبِيَّة", "3ágala ɧarbiyya", "chariot", "c"],
+  [21, "w", "جْرافيتي", "grafīti", "graffiti", "c"],
+  [41, "w", "إِنْسان الكَهْف", "ʔinsān ilkáhf", "caveman", "c"],
+  [13, "w", "ناقِلِة بِتْرول", "nāqilit bitrōl", "oil tanker, tanker", "c"],
+  [30, "w", "بْلوتونْيوم", "blutúnyum", "plutonium", "c"],
+  [8, "w", "مُعَجَّنات", "mu3aggināt", "pastry, pastries, baked goods", "c"],
+  [4, "w", "مُسْتَحْضَرات تَجْميل", "mustaɧɖarāt tagmīl", "cosmetics", "c"],
+  [10, "w", "تِلْميذَة", "tilmīza", "schoolgirl, pupil", "c", "تِلْميذات", "tilmizāt"],
+  [21, "w", "سْكْرابِل", "skrábil", "scrabble", "c"],
+  [7, "w", "عين البوتاجاز", "3ēn ilbutagāz", "stove burner, burner", "c"],
+  [13, "w", "سيدان", "sidān", "sedan", "c"],
+  [18, "w", "مَنْشورات", "manšurāt", "publications, leaflets", "c"],
+  [7, "w", "أوضِة خَزين", "ʔōɖit xazīn", "pantry, storeroom", "c"],
+  [44, "w", "بابون", "babūn", "baboon", "c"],
+  [44, "w", "خَياشيم", "xayašīm", "gills", "c"],
+  [58, "w", "كيس صُغَيَّر", "kīs ȿuɣáyyar", "pouch", "c"],
+  [8, "w", "شَحْم", "šaɧm", "fat, lard; grease", "c"],
+  [8, "w", "بوريتو", "burítu", "burrito", "c"],
+  [7, "w", "سُطوح", "suʈūɧ", "rooftop, roof", "c"],
+  [42, "w", "لاجون", "lagūn", "lagoon", "c"],
+  [44, "w", "اِبْن آوَى", "ibne ʔāwa", "jackal", "c"],
+  [7, "w", "بورْسِلين", "bursilīn", "porcelain", "c"],
+  [44, "w", "ثُعْبان", "su3bān", "snake, python", "c"],
+  [5, "w", "فَقَرات", "faqarāt", "vertebrae; segments", "c"],
+  [21, "w", "عَمَل فَنّي", "3ámal fánni", "artwork, work of art", "c"],
+  [12, "w", "جْرافيكْس", "gráfiks", "graphics", "c"],
+  [30, "w", "سِلاح ناري", "silāɧ nāri", "firearm", "c"],
+  [58, "w", "كُرَة نار", "kōrit nār", "fireball", "c"],
+  [42, "w", "رِمال مُتَحَرِّكَة", "rimāl mutaɧarríka", "quicksand", "c"],
+  [58, "w", "شَظِيَّة", "šaʐiyya", "splinter, shrapnel", "c", "شَظايا", "šaʐāya"],
+  [44, "w", "كَسْلان (حيوان)", "kaslān", "sloth", "c"],
+  [58, "w", "لاتِكْس", "látiks", "latex", "c"],
+  [12, "w", "كاميرا فورِيَّة", "kámira fawriyya", "instant camera, polaroid", "c"],
+  [44, "w", "لاما", "lāma", "llama", "c"],
+  [11, "w", "جَرّاح مُخّ وَأَعْصاب", "garrāɧ muxx wi ʔa3ȿāb", "neurosurgeon", "c"],
+  [6, "w", "تِرْتِر", "tírtir", "sequins", "c"],
+  [44, "w", "كَلْب البَحْر", "kalb ilbáɧr", "sea lion, seal", "c"],
+  [8, "w", "ناتْشوز", "nátšuz", "nachos, nacho", "c"],
+  [7, "w", "سِتارِة حَمّام", "sitārit ɧammām", "shower curtain", "c"],
+  [45, "w", "فَلْقَة", "fálqa", "foot beating (punishment)", "c"],
+  [12, "w", "رَسْم تَوْضيحي", "rasme tawɖīɧi", "diagram", "c"],
+  [15, "w", "مَسْقَط أُفُقي", "másqaʈ ʔúfuqi", "floor plan, blueprint", "c"],
+  [23, "w", "مُتَسَلِّق جِبال", "mutasálliq gibāl", "mountain climber", "c"],
+  [6, "w", "بْليزَر", "blēzar", "blazer", "c"],
+  [14, "w", "سَلَخانَة", "salaxāna", "slaughterhouse", "c"],
+  [11, "w", "فَيْروس", "vayrūs", "virus", "c", "فَيْروسات", "vayrusāt"],
+  [8, "w", "جواكامولي", "gwakamōli", "guacamole", "c"],
+  [22, "w", "فونوغْراف", "funuɣrāf", "phonograph", "c"],
+  [15, "w", "مُنْشار كَهْرَبائي", "munšār kahrabāʔi", "chainsaw", "c"],
+  [5, "w", "بَظْر", "baʐr", "clitoris", "c"],
+  [9, "w", "سِمْسار بورْصَة", "simsār búrȿa", "stockbroker", "c"],
+  [7, "w", "سِكّينَة كِبيرَة", "sikkīna kibīra", "machete, large knife", "c"],
+  [18, "w", "سِكْرين", "skrīn", "screenshot", "c"],
+  [42, "w", "جِدارِيَّة", "gidariyya", "mural", "c", "جِدارِيّات", "gidariyyāt"],
+  [24, "w", "ميني بار", "míni bār", "minibar", "c"],
+  [8, "w", "دَواجِن", "dawāgin", "poultry", "c"],
+  [9, "w", "مُحامي تَحْت التَّمْرين", "muɧāmi taɧt ittamrīn", "trainee lawyer, paralegal", "c"],
+  [44, "w", "نَقّار الخَشَب", "naqqār ilxášab", "woodpecker", "c"],
+  [5, "w", "سَاعِد", "sā3id", "forearm", "c"],
+  [11, "w", "أَحْدَب", "ʔáɧdab", "hunchback", "c"],
+  [7, "w", "ساعَة رَمْلِيَّة", "sā3a ramliyya", "hourglass", "c"],
+  [13, "w", "كْلارْك", "klark", "forklift", "c"],
+  [8, "w", "فيليه", "filē", "fillet, filet", "c"],
+  [42, "w", "كَوْكَبَة", "kawkába", "constellation", "c"],
+  [12, "w", "مُكَبِّر صوت", "mukábbir ȿōt", "loudspeaker, megaphone", "c"],
+  [8, "w", "فونْدو", "fondū", "fondue", "c"],
+  [8, "w", "بْريسْكِت", "brískit", "brisket", "c"],
+  [14, "w", "بيسْترو", "bístru", "bistro", "c"],
+  [12, "w", "تُرْبينَة", "turbīna", "turbine", "c", "تُرْبينات", "turbināt"],
+  [12, "w", "سْبيكَر", "sbīkar", "speaker, speakerphone", "c"],
+  [18, "w", "نَشْرَة", "nášra", "newsletter, bulletin, news broadcast", "c"],
+  [30, "w", "قَذيفَة", "qazīfa", "projectile, shell", "c", "قَذايِف", "qazāyif"],
+  [8, "w", "عَصيدَة", "3aȿīda", "porridge", "c"],
+  [6, "w", "هاي كول", "hāy kul", "turtleneck, high neck", "c"],
+  [11, "w", "مِتْطاهِر", "miʈʈāhir", "circumcised", "c"],
+  [58, "w", "مَنْشور", "manšūr", "leaflet, flyer; post (on social media)", "c"],
+  [14, "w", "مَكْتَبِة كُتُب", "maktábit kútub", "bookshop", "c"],
+  [13, "w", "قاطِرَة", "qāʈira", "locomotive", "c"],
+  [11, "w", "نَزيف أَنْف", "nazīf ʔanf", "nosebleed", "c"],
+  [9, "w", "قاعِة اِجْتِماعات", "qā3it igtima3āt", "boardroom, meeting room", "c"],
+  [18, "w", "لِيسْتَة", "lísta", "list, checklist", "c"],
+  [7, "w", "مَبْوَلَة", "mabwála", "urinal", "c"],
+  [8, "w", "جُبْنَة كْريمي", "gíbna krīmi", "cream cheese", "c"],
+  [8, "w", "عَصير فَواكِه", "3aȿīr fawākih", "fruit juice", "c"],
+  [7, "w", "فوطِة مَطْبَخ", "fūʈit máʈbax", "dish towel", "c"],
+  [7, "w", "صينِيِّة فُرْن", "ȿiniyyit furn", "baking tray, baking sheet", "c"],
+  [21, "w", "سِجّادَة حَمْرا", "siggāda ɧámra", "red carpet", "c"],
+  [4, "w", "كَمّادات", "kammadāt", "compress, ice pack", "c"],
+  [7, "w", "مِلْح طَعام", "malɧe ʈa3ām", "table salt", "c"],
+  [7, "w", "مايَة سُخْنَة", "máyya súxna", "hot water", "c"],
+  [7, "w", "حوض سَمَك", "ɧōɖ sámak", "fish tank, aquarium", "c"],
+  [23, "w", "إِسْتاد كورَة", "ʔistād kōra", "football stadium", "c"],
+  [13, "w", "مُفْتاح العَرَبِيَّة", "muftāɧ il3arabiyya", "car key, ignition key", "c"],
+  [7, "w", "دولاب المَطْبَخ", "dulāb ilmáʈbax", "kitchen cabinet", "c"],
+  [8, "w", "زيت نَباتي", "zēt nabāti", "vegetable oil, cooking oil", "c"],
+  [15, "w", "عَمود كَهْرَبا", "3amūd kahrába", "telephone pole, electric pole", "c"],
+  [8, "w", "فَاصولْيا خَضْرا", "faȿúlya xáɖra", "green beans", "c"],
+  [8, "w", "فَواكِه مُجَفَّفَة", "fawākih mugaffáfa", "dried fruit", "c"],
+  [23, "w", "تَرابيزِة بِلْيارْدو", "ʈarabēzit bilyárdu", "pool table", "c"],
+  [13, "w", "عَرَبِيَّة سْبور", "3arabiyya sbor", "sports car", "c"],
+  [24, "w", "تَذْكَرِة طَيَران", "tazkárit ʈayarān", "plane ticket", "c"],
+  [30, "w", "مُدَرَّعَة", "mudarrá3a", "armored vehicle, armored car", "c", "مُدَرَّعات", "mudarra3āt"],
+  [12, "w", "خَطّ تِليفون", "xaʈʈe tilifōn", "telephone line, phone line", "c"],
+  [9, "w", "عَسْكَري مُرور", "3askári murūr", "traffic cop", "c"],
+  [12, "w", "فَاتورِة التِّليفون", "fatūrit ittilifōn", "phone bill", "c"],
+  [12, "w", "شاشِة كُمْبْيوتَر", "šāšit kumbyūtar", "computer screen", "c"],
+  [27, "w", "كارْت بَنْك", "karte bank", "bank card", "c"],
+  [5, "w", "لُغْد", "luɣd", "double chin", "c"],
+  [7, "w", "بَاب جانِبي", "bāb gānibi", "side door, side entrance", "c"],
+  [11, "w", "وِعاء دَمَوي", "wi3āʔ dámawi", "blood vessel", "c"],
+  [8, "w", "مَيَّة حَنَفِيَّة", "máyyit ɧanafiyya", "tap water", "c"],
+  [7, "w", "فِلْتَر مَيَّة", "fíltar máyya", "water filter", "c"],
+  [8, "w", "مَيَّة شُرْب", "máyyit šurb", "drinking water", "c"],
+  [14, "w", "مُسْتَشْفَى وِلادَة", "mustášfa wilāda", "maternity hospital", "c"],
+  [20, "w", "دور أَوَّل", "dōr ʔáwwil", "first floor", "c"],
+  [14, "w", "مَكْتَبَة عامَّة", "maktába 3āmma", "public library", "c"],
+  [12, "w", "إِنْذار حَريق", "ʔinzār ɧarīʔ", "fire alarm", "c"],
+  [7, "w", "سِلِّم طَوارِئ", "síllim ʈawāriʔ", "fire escape", "c"],
+  [11, "w", "سَرَطان الجِلْد", "saraʈān ilgíld", "skin cancer", "c"],
+  [25, "w", "السَّيِّدَة الأولَى", "issayyída -lʔūla", "first lady", "c"],
+  [30, "w", "مُفاعِل نَوَوي", "mufā3il náwawi", "nuclear reactor", "c"],
+  [7, "w", "أوضِة نوم رَئيسِيَّة", "ʔōɖit nōm raʔisiyya", "master bedroom", "c"],
+  [12, "w", "لُعْبِة كُمْبْيوتَر", "lí3bit kumbyūtar", "computer game", "c"],
+  [14, "w", "سوق الجُمْعَة", "sūʔ iggúm3a", "Friday market, flea market", "c"],
+  [8, "w", "أَكْل مُجَمَّد", "ʔakle mugámmad", "frozen food", "c"],
+  [5, "w", "خَلايا جِذْعِيَّة", "xalāya giz3iyya", "stem cells", "c"],
+  [5, "w", "كُرات الدَّمّ", "kurāt iddámm", "blood cells", "c"],
+  [30, "w", "اِنْتِحاري", "intiɧāri", "suicide bomber", "c"],
+  [9, "w", "مُدَرِّب كورَة", "mudárrib kōra", "football coach", "c"],
+  [15, "w", "سَلَك شائِك", "silke šāʔik", "razor wire", "c"],
+  [5, "w", "شَعْر العانَة", "ša3r il3āna", "pubic hair", "c"],
 ];
 
 export const MASRY_CORE_ENTRIES: RawEntry[] = ROWS.map(
@@ -2409,13 +4178,13 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   180: ["sadness", "grief", "sorrow"], // mourning
   269: ["owner"], // boyfriend
   504: ["grab"], // to hold, grip
-  825: ["cut off"], // to cut
+  825: ["cut off", "to cut up", "to tear up", "to shred"], // to cut
   989: ["flavor"], // taste
   1162: ["pears"], // pear
   1320: ["expertise"], // experience
   1328: ["to turn on", "operate"], // to employ
   1344: ["not busy"], // off work, not working
-  1506: ["outing"], // break, recess
+  1506: ["outing", "trip", "picnic"], // break, recess
   1634: ["issue"], // problem
   1635: ["ache"], // pain
   1691: ["therapy"], // treatment
@@ -2427,16 +4196,16 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   1870: ["to install", "assemble"], // to pick up
   2013: ["benefit", "use", "point", "advantage"], // interest
   2035: ["title"], // address
-  2066: ["spread", "post"], // to publish
-  2087: ["copy", "version", "edition"], // a photocopy
+  2066: ["spread", "post", "to hang out laundry", "to saw"], // to publish
+  2087: ["copy", "version", "edition", "clone"], // a photocopy
   2106: ["don't", "never mind", "free of charge"], // free
   2112: ["announcement", "trailer (film)"], // advertisement, ad
   2129: ["client"], // customer
   2150: ["favor"], // service
   2154: ["to take a walk", "stroll"], // to go for a walk
   2175: ["software", "app", "program", "show"], // TV show, TV program
-  2188: ["TV series"], // series
-  2190: ["ring", "circle"], // episode
+  2188: ["TV series", "soap opera"], // series
+  2190: ["ring", "circle", "link"], // episode
   2201: ["voice", "sound", "vote"], // volume
   2219: ["to present", "offer", "to apply"], // to forward, skip to the next track
   2304: ["fans", "public"], // audience, crowd
@@ -2458,12 +4227,12 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   2931: ["remembrance", "anniversary"], // memory
   2939: ["fantasy", "shadow"], // imagination
   2947: ["smart"], // intelligent, clever
-  2952: ["sensation"], // feeling, emotion
+  2952: ["sensation", "hunch", "sense"], // feeling, emotion
   2983: ["character"], // personality
   2984: ["humble"], // modest
   2989: ["good-hearted"], // kind
   2997: ["good-humored"], // funny, jovial, likable
-  3001: ["weird", "stranger"], // strange
+  3001: ["weird", "stranger", "bizarre"], // strange
   3028: ["approval", "consent"], // agreement
   3035: ["wish"], // desire
   3046: ["I wish", "if only", "hopefully"], // to wish
@@ -2472,9 +4241,9 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   3167: ["colloquial Arabic"], // colloquial language
   3180: ["standard"], // level
   3183: ["high", "loud"], // advanced
-  3194: ["line", "phone line"], // handwriting, penmanship
+  3194: ["line", "phone line", "font", "stripe"], // handwriting, penmanship
   3203: ["to talk"], // to speak
-  3783: ["look", "appearance"], // shape
+  3783: ["look", "appearance", "form"], // shape
   3798: ["to try on"], // to measure
   3822: ["each"], // every; all
   3832: ["much", "many"], // a lot of
@@ -2482,22 +4251,22 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   3914: ["to gather", "collect"], // to add, add up
   4159: ["thing", "stuff"], // something
   4200: ["gently", "take it easy", "carefully", "slow down"], // slowly
-  4204: ["approximately", "roughly"], // almost, nearly, around, about
+  4204: ["approximately", "roughly", "practically"], // almost, nearly, around, about
   4207: ["still"], // also, too, as well
   4213: ["place"], // somewhere
   4234: ["in general", "anyway", "generally"], // usually
-  4237: ["probably", "mostly", "most likely"], // often
+  4237: ["probably", "mostly", "most likely", "usually"], // often
   4336: ["to agree", "approve"], // to accept
   4340: ["confess", "acknowledge"], // to admit
   4342: ["influence"], // to affect
   4343: ["permit"], // to allow
   4347: ["show up", "emerge"], // to appear
   4367: ["remove"], // to carry, lift, pick up
-  4380: ["complete", "resume"], // to continue
+  4380: ["complete", "resume", "to go on"], // to continue
   4381: ["to refuse", "reject"], // to decline
   4387: ["to insist", "be determined"], // to design
   4400: ["repair", "correct"], // to fix
-  4410: ["to knock", "bump"], // to hit
+  4410: ["to knock", "bump", "to bang"], // to hit
   4417: ["let go"], // to leave; quit
   4418: ["tell lies"], // to lie
   4428: ["cross", "stop by"], // to pass, go past
@@ -2516,7 +4285,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   10166: ["to act", "behave", "handle things"], // figure it out, manage (imp. m.)
   259: ["my dear", "my love", "beloved", "sweetheart"], // darling
   1822: ["bike", "wheel", "tire"],
-  2775: ["jail"],
+  2775: ["jail", "penitentiary"],
   1750: ["email"],
   2237: ["needle"],
   611: ["luggage"],
@@ -2524,7 +4293,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   4151: ["anybody", "whoever"],
   4153: ["nobody"],
   4314: ["on top", "top"],
-  4316: ["below", "bottom"],
+  4316: ["below", "bottom", "underneath"],
   11609: ["across from", "facing"],
   3032: ["fine", "alright", "perfect", "great"],
   80: ["might", "perhaps"],
@@ -2536,15 +4305,15 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   11466: ["fancy", "luxury"],
   11436: ["gun", "arms"],
   677: ["right", "correct", "exact"],
-  1034: ["box", "pack", "packet"],
+  1034: ["box", "pack", "packet", "container"],
   1289: ["box", "cardboard box"],
   2323: ["match", "sulfur"],
-  2552: ["umbrella"],
+  2552: ["umbrella", "parasol"],
   867: ["sheet"],
-  664: ["sock"],
+  664: ["sock", "stockings"],
   789: ["power outage", "power cut", "blackout"],
   3817: ["kilo"],
-  11328: ["fancy", "stylish"],
+  11328: ["fancy", "stylish", "check", "cheque"],
   3967: ["morning"],
   3968: ["noon"],
   3969: ["afternoon"],
@@ -2562,11 +4331,11 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   76: ["bit", "place", "area"], // a piece
   11296: ["zone", "district"], // area, region, neighborhood
   1954: ["street corner"], // corner
-  1848: ["dock", "pavement"], // sidewalk (UK: pavement)
+  1848: ["dock", "pavement", "pier", "curb", "platform"], // sidewalk (UK: pavement)
   3514: ["woods"], // forest, jungle
   3506: ["surroundings"], // ocean
   771: ["dirt", "soil"], // dust
-  2915: ["rocket"], // missile
+  2915: ["rocket", "firecracker"], // missile
   1999: ["steel"], // iron
   1997: ["mineral"], // metal
   2334: ["charcoal"], // coal
@@ -2578,7 +4347,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   2259: ["fishing"], // hunting
   57: ["timber"], // wood
   2856: ["farming"], // agriculture
-  540: ["backbone"], // spine
+  540: ["backbone", "spinal column"], // spine
   498: ["palm of the hand", "slap"], // palm
   541: ["side"], // rib
   169: ["dead body"], // corpse, body
@@ -2589,30 +4358,30 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   1608: ["sound", "intact"], // healthy, in good health
   1266: ["grease"], // fat
   746: ["flooring"], // floor
-  791: ["fireplace"], // heater
+  791: ["fireplace", "radiator"], // heater
   864: ["rank"], // mattress
   1290: ["sack"], // bag
   11757: ["cap"], // lid, cover; blanket
-  2238: ["string"], // thread
+  2238: ["string", "yarn"], // thread
   956: ["axe", "hoe"], // ax
   946: ["dustpan"], // shovel
   949: ["instrument"], // tool
   853: ["trash"], // garbage (UK: rubbish)
   11283: ["flashlight"], // battery
-  948: ["elephant's trunk"], // (garden) hose
-  753: ["window shutters"], // shutters
+  948: ["elephant's trunk", "trunk", "snout"], // (garden) hose
+  753: ["window shutters", "blinds"], // shutters
   689: ["textile"], // cloth, fabric
   11530: ["scent"], // perfume, cologne
   605: ["costume", "outfit"], // uniform
   1727: ["display", "monitor"], // screen
-  11810: ["machine", "apparatus"], // device, appliance; bride's trousseau
-  11282: ["net", "grid"], // network, reception; engagement jewelry
+  11810: ["machine", "apparatus", "gadget"], // device, appliance; bride's trousseau
+  11282: ["net", "grid", "web"], // network, reception; engagement jewelry
   1731: ["folder"], // file
   11516: ["details"], // data
   11113: ["regime"], // system, order
-  10018: ["receiver"], // earphone, headphone, speaker
+  10018: ["receiver", "stethoscope", "headphones", "hearing aid"], // earphone, headphone, speaker
   1900: ["automatically"], // automatic
-  1902: ["handmade"], // manual, stickshift
+  1902: ["handmade", "by hand"], // manual, stickshift
   1303: ["position"], // work, job
   1376: ["profession", "occupation"], // career
   1332: ["classmate"], // colleague, coworker
@@ -2621,7 +4390,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   3181: ["beginner", "novice"], // beginner’s
   2256: ["cameraman"], // photographer
   1417: ["artist", "illustrator"], // painter (of art)
-  11815: ["keeper"], // guard; goalkeeper
+  11815: ["keeper", "watchman", "caretaker"], // guard; goalkeeper
   2845: ["convention"], // conference
   11442: ["output"], // production
   1554: ["section", "division", "police station"], // department, faculty
@@ -2639,7 +4408,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   2788: ["coin"], // currency
   11416: ["reward"], // prize, award
   77: ["free of charge"], // for free
-  1428: ["broker"], // real estate agent
+  1428: ["broker", "realtor"], // real estate agent
   2726: ["policy"], // politics
   2709: ["political party"], // (political) party
   2935: ["resolution"], // decision
@@ -2648,20 +4417,20 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   2905: ["fight"], // battle
   2906: ["offensive", "assault"], // attack
   11114: ["foundation"], // rule, base
-  1436: ["policeman"], // soldier
+  1436: ["policeman", "cop"], // soldier
   11288: ["casualty"], // victim
   2748: ["killing"], // murder
-  2750: ["killer"], // murderer
+  2750: ["killer", "assassin"], // murderer
   11190: ["bully"], // thug
   11667: ["inquiry"], // investigation
   2770: ["verdict", "ruling", "rule"], // judgment, sentence
   2781: ["execution", "death penalty"], // death sentence, capital punishment
   2768: ["lawful", "legitimate"], // legal
-  11290: ["incident"], // accident
+  11290: ["incident", "crash"], // accident
   3067: ["prophet"], // messenger
   3077: ["myth"], // superstition
   1473: ["method"], // curriculum
-  1573: ["degree", "testimony"], // certificate
+  1573: ["degree", "testimony", "diploma"], // certificate
   1548: ["grant"], // scholarship
   1463: ["institute"], // academy
   2515: ["drill"], // exercise
@@ -2679,7 +4448,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   721: ["role"], // story, floor
   2293: ["celebrity"], // (movie) star
   4483: ["celebrity"], // famous
-  2185: ["animation", "cardboard"], // cartoon
+  2185: ["animation", "cardboard", "cartoons"], // cartoon
   11395: ["scene", "sight"], // view, scenery; appearance
   2365: ["tabla"], // drum
   2460: ["athlete"], // player
@@ -2695,13 +4464,13 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   1835: ["rider"], // passenger
   2544: ["guide"], // tour guide
   17: ["journey", "voyage"], // trip
-  2667: ["booking"], // reservation
+  2667: ["booking", "detention", "holding cell"], // reservation
   114: ["baby"], // infant (who is still being breastfed)
   205: ["twins"], // twin
   227: ["grandchild"], // grandson
   192: ["daddy"], // dad
   193: ["mommy"], // mom (UK: mum)
-  225: ["granny"], // grandma
+  225: ["granny", "grandmother"], // grandma
   11306: ["connection"], // relationship
   11309: ["treason"], // betrayal, cheating
   11043: ["envy"], // jealousy
@@ -2726,7 +4495,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   11819: ["object", "goal", "thing"], // purpose, aim
   11797: ["argument"], // excuse, pretext
   10047: ["stunned"], // shocked
-  11047: ["eager"], // excited, enthusiastic
+  11047: ["eager", "thrilled"], // excited, enthusiastic
   11116: ["pride"], // dignity, self-respect
   3073: ["guilt", "fault"], // sin
   11042: ["unit"], // loneliness; unity
@@ -2747,7 +4516,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   11463: ["uncommon"], // rare
   10060: ["basic", "minor"], // simple, easygoing
   11470: ["main", "fundamental"], // basic, essential
-  11469: ["major", "primary"], // main, principal
+  11469: ["major", "primary", "central"], // main, principal
   4511: ["extra"], // additional
   3247: ["specific", "particular"], // definite
   4468: ["evident"], // clear, obvious
@@ -2801,7 +4570,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   11301: ["instant"], // moment, second
   10076: ["present", "yes sir"], // okay, right away (polite agreement)
   291: ["wedding anniversary"], // (wedding) anniversary
-  11482: ["exactly"], // completely, totally
+  11482: ["exactly", "absolutely"], // completely, totally
   10092: ["naturally"], // of course
   10093: ["certainly", "surely"], // definitely, for sure
   4232: ["normally"], // usually
@@ -2858,7 +4627,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   11337: ["oh no", "oh my God"], // oh no! (mostly said by women)
   3033: ["OK"], // okay
   3625: ["bastard (insult)"], // dog
-  10156: ["idiot", "fool"], // goofy, silly, foolish
+  10156: ["idiot", "fool", "naive"], // goofy, silly, foolish
   11705: ["nonsense"], // silliness, foolishness
   10153: ["endless pointless talk"], // nonsense, rambling, making stuff up
   3163: ["Arabian"], // Arabic
@@ -2881,7 +4650,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   4350: ["regulate"], // to arrange, organize
   4443: ["link", "connect", "attach"], // to tie
   1740: ["to wipe", "scan"], // to delete
-  2136: ["to swap", "replace"], // to exchange
+  2136: ["to swap", "replace", "to switch"], // to exchange
   4393: ["to adjust", "modify", "amend"], // to edit, correct
   11226: ["add more", "boost"], // to increase
   11227: ["decrease", "lessen"], // to reduce
@@ -2910,13 +4679,13 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   2561: ["float"], // to swim
   4414: ["leap", "skip"], // to jump
   11377: ["to spin", "wander"], // to wrap; to turn, go around
-  2629: ["descend"], // to land
+  2629: ["descend", "to drop"], // to land
   1794: ["to ride", "board"], // to get on, get in, take (a bus, taxi, etc.)
   11499: ["to deliver", "drop off"], // to connect
   11285: ["to ship"], // to charge (a phone), top up
   4361: ["wager"], // to bet
   10148: ["to ignore", "blow off"], // ignore it, brush it off (imp. m.)
-  2710: ["recommend"], // to nominate
+  2710: ["recommend", "to filter"], // to nominate
   2713: ["vote"], // to elect
   1327: ["to appoint", "hire"], // to employ
   1367: ["quit"], // to resign
@@ -2928,7 +4697,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   2967: ["bother", "upset"], // to annoy
   11241: ["to mark"], // to teach
   11254: ["sign up", "score"], // to record, register
-  2086: ["to photograph", "film", "shoot"], // to photocopy
+  2086: ["to photograph", "film", "shoot", "to take a picture"], // to photocopy
   2305: ["to clap"], // to applaud
   2887: ["farm"], // to plant
   2258: ["fish", "catch"], // to hunt
@@ -2955,10 +4724,10 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   11073: ["gentle"], // nice, kind, pleasant
   29: ["anxious"], // worried
   2659: ["relaxing"], // comfortable
-  1958: ["municipality"], // city hall
+  1958: ["municipality", "town hall"], // city hall
   2751: ["attack"], // assault
-  1454: ["custody", "nursery"], // preschool
-  11599: ["treasury"], // safe, vault
+  1454: ["custody", "nursery", "nursery school", "kindergarten", "daycare"], // preschool
+  11599: ["treasury", "cash register"], // safe, vault
   1542: ["subscription"], // enrollment
   2826: ["dealer", "trader"], // merchant
   2690: ["boss", "head"], // president
@@ -2972,15 +4741,15 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   2427: ["match", "game"], // soccer game (UK: football match)
   1381: ["representative"], // actor
   724: ["rental"], // rent
-  899: ["coat rack"], // hanger
+  899: ["coat rack", "coat hanger", "scapegoat"], // hanger
   1277: ["molokhia (jute-leaf stew)"], // Jew’s mallow (slimy green soup)
   11655: ["human"], // human being, person
   3128: ["priest (ancient)", "pharaonic priest"], // minister, pastor
-  11421: ["charm"], // magic
+  11421: ["charm", "witchcraft"], // magic
   3155: ["Indian"], // Hindi
   3674: ["pelican"], // swan
   3603: ["tornado"], // hurricane, typhoon, cyclone
-  3726: ["torso"], // trunk
+  3726: ["torso", "tree trunk"], // trunk
   11428: ["edge"], // someone, anyone; limit
   11303: ["event"], // occasion
   2115: ["voucher"], // coupon
@@ -2994,7 +4763,7 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   4374: ["pick", "select"], // to choose
   3268: ["universal", "international"], // worldwide
   90: ["architecture", "apartment building"], // building
-  1046: ["plain"], // without sugar (coffee)
+  1046: ["plain", "solid", "black (of coffee)"], // without sugar (coffee)
   11013: ["narrative"], // story, tale; matter
   11294: ["landscape"], // nature
   2913: ["blast"], // explosion
@@ -3202,4 +4971,516 @@ export const EXTRA_MEANINGS: Record<number, string[]> = {
   13340: ["mother's day", "Mother's Day"],
   13341: ["salt of the earth", "a true", "down-to-earth Egyptian"],
   13342: ["sense of humor", "wit"],
+  10014: ["Nescafé"], // instant coffee
+  1180: ["anise", "anise tea"], // aniseed
+  11567: ["tamarind drink"], // tamarind (drink)
+  11591: ["licorice drink"], // licorice (drink)
+  3739: ["cloves"], // carnation
+  1197: ["oregano"], // thyme
+  1172: ["peanuts"], // peanut
+  1170: ["almonds"], // almond
+  1169: ["hazelnuts"], // nut, hazelnut
+  1175: ["walnuts"], // walnut
+  11526: ["sunflower seeds", "pumpkin seeds (snack)"], // edible seeds (sunflower, melon)
+  1176: ["nuts"], // mixed nuts
+  1087: ["gum", "bubble gum"], // chewing gum
+  1091: ["chips", "crisps"], // potato chips (UK: crisps)
+  1100: ["basbousa (semolina cake)"], // basboosa (syrupy semolina cake)
+  1103: ["kunafa (shredded pastry dessert)"], // kunafeh (syrupy fried cheese pastry)
+  1104: ["fried dough balls"], // luqmat al-qadi (syrupy deep-fried dough balls)
+  1102: ["Eid cookies"], // kahk (shortbread stuffed with dates and nuts)
+  1073: ["clotted cream", "cool! (slang)", "custard apple"], // cream
+  1083: ["Rumi cheese (hard Egyptian cheese)"], // Romy cheese (a sharp, pungent, hard cheese)
+  1077: ["cottage cheese"], // Areesh cheese (similar to cottage cheese or Ricotta)
+  1080: ["white cheese", "feta cheese"], // Domiati cheese (soft, white, salty cheese)
+  1247: ["sausage"], // hot dog
+  1246: ["spicy sausage"], // sausage
+  1239: ["cured beef"], // pastrami
+  1293: ["Egyptian falafel"], // falafel
+  1119: ["chickpeas", "hummus"], // chickpea
+  11945: ["instant noodles"], // noodles
+  1264: ["prawns"], // shrimp
+  1262: ["oysters", "shellfish"], // oyster
+  1223: ["marmalade"], // jam
+  1299: ["pickles", "pickle"], // pickled vegetables
+  1300: ["pickles"], // pickled vegetables
+  1218: ["Egyptian flatbread"], // pita bread (whole wheat)
+  1216: ["soft white bread roll"], // baguette, sandwich roll
+  1222: ["sliced bread"], // toast
+  1165: ["pomegranates"], // pomegranate
+  1149: ["apricots"], // apricot
+  1164: ["plums"], // plum
+  1153: ["cherries"], // cherry
+  1151: ["mulberries", "berries", "mulberry"], // berry
+  1168: ["mandarin"], // tangerine
+  1155: ["figs"], // fig
+  1130: ["peas"], // pea
+  1138: ["nepotism (slang)"], // zucchini (UK: courgette)
+  1134: ["yam"], // sweet potato
+  1111: ["beets", "beetroot"], // beet(root)
+  1132: ["radishes"], // radish
+  1192: ["mint"], // peppermint, spearmint
+  1125: ["mushrooms"], // mushroom
+  1126: ["mushrooms"], // mushroom
+  3746: ["aloe vera"], // cactus
+  10131: ["Arabian jasmine"], // great, spotless, awesome
+  2881: ["chopped straw"], // hay
+  11891: ["weed", "marijuana"], // grass; hashish, cannabis
+  3747: ["algae", "seaweed"], // moss
+  3725: ["branch office"], // branch
+  11894: ["thorn"], // thorns
+  3749: ["pit"], // seed
+  2886: ["garden"], // orchard
+  3730: ["oak", "acorns"], // oak tree
+  3732: ["pine", "pine nuts"], // pine tree
+  3735: ["willow"], // willow tree
+  3734: ["sycamore fig"], // sycamore tree
+  1095: ["cookies"], // cookie
+  1240: ["ground beef", "ground meat"], // minced meat
+  1232: ["omelette"], // omelet
+  1230: ["boiled eggs", "hard-boiled egg"], // boiled egg
+  1227: ["egg yolk"], // yolk
+  1154: ["dates"], // date
+  1209: ["macaroni"], // pasta
+  1204: ["tomato sauce", "sauce"], // salsa, tomato puree
+  1199: ["dressing"], // sauce
+  1055: ["ale"], // beer
+  810: ["soup bowl"], // bowl
+  852: ["coffee machine"], // coffee maker
+  11956: ["trunk"], // box, chest, crate
+  11607: ["knob"], // doorknob, handle
+  718: ["flat", "condo"], // apartment (UK: flat)
+  614: ["gown"], // dress
+  940: ["shaving foam"], // shaving cream
+  547: ["genitals"], // sexual organs, private parts
+  12534: ["limb"], // edge, tip, end; party (in a deal)
+  2866: ["hog", "swine"], // pig
+  2878: ["stallion", "steed"], // horse
+  3675: ["reptile"], // reptiles
+  3662: ["turtledove"], // dove
+  808: ["thorn", "fishbone"], // fork
+  1177: ["herbs"], // fresh herbs
+  10028: ["minibus"], // microbus (shared van)
+  13040: ["retirement home"], // nursing home
+  13023: ["racetrack"], // ring, arena, rink
+  1438: ["cabbie", "cab driver"], // taxi driver
+  2088: ["photocopier", "copier"], // photocopy machine
+  2428: ["football field", "football pitch"], // soccer field (UK: football pitch)
+  12048: ["earnings"], // profit
+  11532: ["ledger"], // notebook, register
+  11937: ["psychiatric"], // psychological
+  11040: ["nervousness"], // tension, stress
+  2963: ["glad"], // happy
+  10058: ["ordinary", "usual"], // normal, fine, no big deal
+  12412: ["tremendous"], // amazing, awesome; terrible
+  11130: ["horrible", "dreadful"], // terrible, awful; terrific
+  12430: ["marvelous", "glorious"], // great, magnificent
+  2813: ["wealthy"], // rich
+  12333: ["undercover"], // secret, confidential
+  4499: ["stiff"], // dry
+  2245: ["to mend"], // to patch, darn
+  370: ["to sniff"], // to smell
+  3014: ["to complain"], // to complain about
+  2843: ["to eliminate"], // to cancel
+  11672: ["to take an oath"], // to swear (an oath)
+  11235: ["to pledge"], // to promise
+  11326: ["fun and noise"], // commotion, noisy fun
+  10160: ["quarrel"], // fight, big argument
+  11885: ["porcupine"], // hedgehog
+  3650: ["rhino"], // rhinoceros
+  3642: ["hippo"], // hippopotamus
+  3637: ["panther", "leopard", "jaguar"], // cheetah
+  13089: ["veal"], // calf
+  3636: ["water buffalo"], // buffalo
+  2867: ["lamb"], // sheep
+  3703: ["clothes moth"], // moth
+  11880: ["caterpillar", "maggot"], // worm (single)
+  3708: ["hornet"], // wasp
+  3693: ["roach"], // cockroach
+  3699: ["lice"], // louse (lice)
+  11618: ["wall lizard"], // gecko
+  3677: ["alligator"], // crocodile
+  3712: ["feather"], // feathers
+  3627: ["crate", "rib cage"], // cage
+  3690: ["hive"], // beehive
+  536: ["thyroid"], // gland
+  843: ["pelvis", "basin", "flower bed"], // sink
+  3251: ["vertebra"], // paragraph
+  13068: ["paunch", "pot belly"], // belly, gut
+  359: ["nostrils"], // nose
+  419: ["throat"], // larynx
+  410: ["drool"], // saliva
+  454: ["moustache"], // mustache
+  451: ["fringe"], // bangs (UK: fringe)
+  439: ["smooth hair"], // straight hair
+  11577: ["pail"], // bucket
+  854: ["trash can"], // garbage can (UK: dustbin)
+  812: ["handkerchief", "tissue"], // napkin
+  56: ["coffee cup", "teacup"], // cup
+  834: ["cooking pot", "saucepan"], // pot
+  835: ["frying pan", "skillet"], // pan
+  11545: ["kettle"], // teapot
+  840: ["mixer", "faucet mixer"], // blender
+  818: ["cooker"], // stove (UK: cooker)
+  681: ["washer"], // washing machine
+  814: ["closet"], // cupboard, cabinet
+  866: ["comforter"], // duvet, quilt
+  748: ["rug"], // carpet
+  2507: ["runner rug", "baby walker"], // running machine, treadmill
+  1903: ["doormat", "mat"], // pedal
+  11568: ["frame"], // picture frame
+  11723: ["table lamp", "lampshade"], // lamp (bedside, table)
+  775: ["light bulb", "bulb"], // lamp
+  11962: ["torch", "headlight"], // flashlight, spotlight; scout
+  785: ["power strip", "subscriber"], // extension cord, adapter
+  752: ["drape"], // curtain, blinds
+  844: ["tap"], // faucet (UK: tap)
+  907: ["tub"], // bathtub
+  909: ["satellite dish"], // shower
+  926: ["boiler"], // (gas) water heater
+  12528: ["necklace"], // chain, series
+  795: ["salon", "formal living room"], // formal sitting room (for entertaining guests)
+  1988: ["cellar"], // basement
+  11836: ["storage room"], // warehouse, storeroom, storage
+  731: ["wall"], // fence
+  737: ["luggage"], // furniture
+  11800: ["remote"], // remote control
+  2534: ["scales", "Libra"], // scale
+  770: ["to shake off"], // to dust
+  12741: ["to flip"], // to stir, flip through
+  596: ["trousers"], // (pair of) pants (UK: trousers)
+  593: ["tee shirt"], // t-shirt
+  628: ["pullover"], // sweater
+  627: ["overcoat", "lab coat"], // coat
+  602: ["tuxedo"], // suit
+  617: ["face veil"], // niqab
+  633: ["gloves", "glove"], // a pair of gloves
+  621: ["brimmed hat"], // hat
+  623: ["cap", "skullcap"], // skull cap, (knit) beanie
+  622: ["baseball cap"], // (baseball) cap
+  11966: ["tiara"], // crown
+  620: ["buckle"], // barrette, hair clip
+  607: ["tie"], // necktie
+  647: ["spring"], // zipper
+  583: ["underpants", "briefs"], // panties
+  581: ["tank top", "jersey"], // undershirt (also: T-shirt, soccer jersey; UK: vest)
+  584: ["stockings"], // pantyhose, tights
+  638: ["swimming trunks"], // swimsuit, bathing suit
+  656: ["flip-flops", "flip flops"], // (pair of) slippers
+  654: ["sandal"], // (pair of) sandals
+  11585: ["tennis shoes"], // sneakers, running shoes
+  653: ["boot"], // (pair of) boots
+  657: ["shoelace"], // shoelaces
+  598: ["denim"], // jeans
+  11958: ["injection"], // needle
+  2082: ["safety pin"], // pin, pushpin; paperclip; staple
+  696: ["eyeglasses", "goggles"], // glasses
+  697: ["lenses"], // contact lenses
+  706: ["earrings"], // earring
+  708: ["bead necklace"], // necklace
+  704: ["bangle"], // bracelet
+  11968: ["pearl"], // pearls
+  710: ["diamond"], // diamonds
+  713: ["emerald"], // emeralds
+  711: ["sapphire"], // ruby
+  1408: ["hair salon"], // hairdresser
+  918: ["hair dryer", "blow dryer"], // hairdryer
+  11528: ["eyeliner"], // kohl (eyeliner)
+  938: ["razor blade"], // razor (blade)
+  939: ["clippers", "razor"], // electric razor
+  2532: ["cord"], // a jump rope
+  1827: ["heavy chain"], // chain
+  11960: ["tool kit"], // tools, equipment, kit
+  11826: ["paintbrush"], // brush
+  11581: ["asphalt"], // tar; awful, rubbish (slang)
+  11837: ["scaffold"], // scaffolding
+  11852: ["sewer", "sewage system"], // sewage, sewers
+  10031: ["kiosk", "booth", "newsstand"], // street kiosk, corner shop
+  12121: ["cell", "dungeon"], // prison cell
+  13039: ["bunker"], // shelter, orphanage, refuge
+  2853: ["mill"], // factory
+  1501: ["lab"], // laboratory
+  12024: ["repair shop"], // workshop, garage
+  2857: ["ranch", "plantation"], // farm
+  11901: ["animal pen"], // barn, stable, pen (for animals)
+  2269: ["movie theater"], // cinema
+  2122: ["shopping center"], // (shopping) mall
+  10033: ["grocery store"], // supermarket
+  1435: ["grocer", "grocery store"], // shopkeeper
+  1960: ["groceries"], // grocery store
+  819: ["bakery"], // oven
+  1924: ["petrol station"], // gas station (UK: petrol station)
+  12196: ["theme park"], // amusement park
+  52: ["coffeehouse", "cafe"], // coffee
+  2762: ["courthouse", "courtroom"], // court
+  11777: ["paramedics"], // ambulance; first aid
+  11856: ["grave"], // soil, earth; tomb
+  3126: ["chapel"], // church
+  11846: ["convent"], // monastery
+  1948: ["plaza", "roundabout"], // square
+  1860: ["alleyway"], // lane
+  11522: ["pothole", "ditch"], // hole, pit
+  1851: ["traffic signal"], // traffic light
+  1829: ["motorbike"], // motorcycle
+  12220: ["police truck"], // boxing; punch
+  12234: ["chopper"], // helicopter
+  10: ["kite"], // plane
+  11: ["ship"], // boat
+  2156: ["sailboat"], // felucca (river sailboat)
+  2638: ["railway station"], // train station
+  1857: ["bus stop", "bus station"], // parking lot (UK: car park)
+  11730: ["horn"], // car horn
+  1895: ["rubber"], // tire (UK: tyre)
+  1874: ["condom"], // hood (UK: bonnet)
+  11714: ["muffler", "tailpipe"], // exhaust pipe
+  1892: ["painting"], // dashboard
+  1830: ["hard hat"], // helmet
+  12971: ["traffic ticket"], // violation, ticket, fine
+  735: ["janitor"], // doorman
+  1406: ["garbage man"], // garbage collector (UK: dustman)
+  12017: ["bouncer"], // bodyguard
+  1392: ["cash register"], // cashier
+  1431: ["sales representative"], // salesperson
+  1380: ["bookkeeper"], // accountant
+  12013: ["newscaster"], // TV host, broadcaster, announcer
+  12991: ["reporter"], // journalist
+  2058: ["songwriter"], // writer, author
+  1383: ["performer"], // artist
+  1402: ["peasant"], // farmer
+  1430: ["seaman"], // sailor
+  1420: ["aviator"], // pilot
+  1834: ["chauffeur"], // driver
+  2045: ["mailman", "postman"], // mail carrier (UK: postman)
+  10035: ["delivery guy"], // delivery
+  11574: ["jester"], // clown
+  11998: ["aide"], // assistant, helper
+  11265: ["interview"], // job interview
+  11999: ["foreman"], // supervisor
+  3575: ["cold"], // coolness, coldness
+  1682: ["pimple", "zit"], // pill
+  1196: ["diabetes"], // sugar
+  11039: ["blood pressure"], // pressure, stress
+  1684: ["syringe"], // injection, shot
+  1670: ["plaster"], // bandage, Band-Aid
+  11971: ["surgical mask"], // face mask
+  11580: ["anesthesia"], // anesthetic
+  1624: ["doctor's office"], // doctor’s office, clinic
+  11593: ["emergency room"], // emergency
+  11314: ["psychologist"], // psychiatrist, therapist
+  1442: ["vet"], // veterinarian
+  11916: ["physical therapy"], // physiotherapy
+  1642: ["pass out"], // to faint
+  2421: ["football"], // ball
+  2563: ["pool"], // swimming pool
+  2268: ["decoy"], // bait
+  2424: ["goal net"], // goal
+  12213: ["wine glass"], // cup, trophy
+  11610: ["card game", "deck of cards"], // playing cards
+  2407: ["luck"], // dice
+  12232: ["jigsaw puzzle"], // puzzle
+  2386: ["bride"], // doll, puppet
+  2387: ["stuffed animal"], // teddy bear
+  11878: ["spinning top"], // bee (single)
+  2367: ["stick", "build", "figure"], // oud, lute
+  2368: ["reed flute", "flute"], // ney (reed flute)
+  2767: ["qanun (zither)"], // law
+  2344: ["troupe", "team"], // band, group
+  11646: ["mahraganat song"], // festival; Egyptian street-music style
+  2216: ["disc", "CD", "cylinder"], // (vinyl) record
+  2383: ["belly dance"], // belly dancing
+  10017: ["link", "adapter", "connection"], // cable, adapter cord
+  10020: ["router"], // Wi-Fi router
+  10025: ["application"], // app (spoken)
+  10021: ["package", "bouquet"], // data plan, mobile bundle
+  1781: ["phone call"], // (phone) call
+  11783: ["battery cell"], // stone, rock
+  13000: ["motorbike (slang)"], // machine
+  2073: ["rubber"], // eraser (UK: rubber)
+  2083: ["staple gun"], // stapler
+  1491: ["whiteboard"], // blackboard
+  2071: ["pen"], // ballpoint pen
+  1486: ["exercise book"], // notebook
+  11632: ["story", "fairy tale"], // bedtime story, tale
+  12195: ["comic strip"], // comics, memes
+  2040: ["expulsion"], // package, parcel
+  2036: ["postage stamp"], // stamp
+  10034: ["morning assembly"], // line, queue
+  11701: ["school smock"], // apron, bib
+  11570: ["Miss"], // female teacher; older sister (address)
+  3232: ["addition"], // plural
+  11812: ["gun", "revolver"], // pistol, handgun
+  2911: ["hand grenade"], // grenade
+  2914: ["land mine"], // mine
+  3263: ["bow", "arch"], // parenthesis, bracket
+  12093: ["brigade"], // battalion
+  2744: ["burglar", "robber"], // thief
+  11191: ["scammer"], // con man, swindler
+  12107: ["mob"], // gang
+  12108: ["mob"], // mafia
+  2778: ["prisoner", "inmate"], // in prison, imprisoned
+  11287: ["clue"], // evidence, proof; guide
+  2742: ["robbery"], // theft
+  12969: ["burglary"], // robbery, break-in
+  12101: ["snatching"], // kidnapping, abduction
+  12111: ["counterfeiting"], // forgery
+  12112: ["bribery"], // bribe
+  12102: ["sexual harassment"], // harassment
+  3500: ["irrigation canal"], // canal
+  2547: ["shore"], // beach
+  3621: ["dryness"], // drought
+  38: ["plain"], // easy
+  1998: ["solid"], // steel
+  3535: ["shooting star", "meteor"], // meteorite, falling star
+  11874: ["dampness"], // humidity, moisture
+  3578: ["heat wave"], // heatwave
+  11899: ["fodder"], // animal feed
+  3755: ["flowerpot"], // plant pot
+  3752: ["to irrigate"], // to water (a plant)
+  11419: ["naughty child"], // ghost, demon; little devil (naughty child)
+  11418: ["genies"], // jinn, spirits
+  12141: ["phantom"], // ghost
+  12136: ["crucifix"], // cross
+  1424: ["preacher"], // priest
+  174: ["sarcophagus"], // coffin
+  334: ["evil eye"], // eye
+  12140: ["sorceress"], // witch
+  3109: ["to perform ablution"], // to perform ritual ablutions
+  13075: ["tyrant"], // pharaoh
+  176: ["tomb", "graveyard", "tombs"], // cemetery
+  2329: ["water pipe"], // shisha, hookah, water-pipe
+  224: ["grandfather", "granddad"], // grandpa
+  12198: ["fireworks"], // firecrackers, rockets
+  12490: ["sexy", "sensational"], // exciting, interesting, provocative
+  1405: ["host", "steward"], // flight attendant
+  2570: ["refugee camp", "campsite"], // camp
+  2802: ["coins", "small change"], // change (coins)
+  2581: ["debit card"], // visa
+  2099: ["invoice"], // receipt
+  2006: ["pawn"], // mortgage, home loan
+  12038: ["stock market"], // stock exchange
+  11067: ["miser"], // stingy, cheap (person)
+  13098: ["sale"], // reduction, discount
+  2123: ["souk"], // market, shopping area
+  11575: ["spit"], // skewer
+  11539: ["tobacco"], // smoke
+  12193: ["screenplay"], // script, scenario
+  13028: ["set", "decoration"], // decor, scenery
+  12187: ["traditional puppet"], // puppet, clown
+  12956: ["village chief"], // mayor
+  2685: ["vizier"], // minister, secretary
+  2712: ["election"], // elections
+  12367: ["surprise"], // amazement, astonishment
+  12406: ["sucker"], // fool, gullible
+  10150: ["obnoxious"], // annoying, pushy, unpleasant
+  10151: ["tease"], // annoying, jerky, nosy
+  11080: ["loser"], // failure, unsuccessful
+  12458: ["clear"], // transparent
+  1001: ["hot"], // spicy
+  11951: ["stingy (slang)"], // rotten, moldy
+  12471: ["phony"], // fake, counterfeit
+  13133: ["fake"], // tradition; imitation
+  11478: ["hung-up", "tricky"], // complicated, complex
+  12947: ["fictional"], // fake, imaginary
+  12747: ["to creep"], // to crawl
+  12717: ["to scrape"], // to scratch, rub
+  528: ["to knock", "to hammer", "to pound"], // to beat, palpitate
+  1274: ["to suck", "to siphon"], // to sip
+  12825: ["to glow"], // to light up, illuminate
+  12824: ["to sparkle", "to glitter"], // to polish, shine
+  11691: ["to mumble"], // to mutter, grumble
+  11683: ["to kid"], // to joke, kid around
+  4408: ["to assist"], // to help
+  12800: ["to wave"], // to point, gesture, signal
+  1488: ["to move", "to transfer"], // to copy
+  13091: ["vapor"], // steam
+  13046: ["scrap metal"], // scrap, junk
+  11717: ["old junk (collected by street buyers)"], // junk, second-hand scrap
+  12201: ["practical joke", "landfill"], // prank
+  12144: ["fairy"], // mermaid, nymph
+  10144: ["group of friends", "clique"], // friend group, crew, squad
+  10142: ["dependable guy", "decent person"], // stand-up, decent, generous, reliable
+  2966: ["to get on someone's nerves"], // to annoy
+  3769: ["baby blue"], // light blue
+  11626: ["mauve"], // purple
+  3765: ["hot pink"], // fuchsia
+  3894: ["thousand"], // one thousand
+  4369: ["to switch"], // to change
+  18: ["able", "capable"], // can, able to
+  2646: ["access"], // arrival
+  11471: ["officially"], // official, formal
+  4485: ["engaged", "occupied"], // busy
+  11046: ["ashamed"], // embarrassed, awkward
+  11680: ["ashamed"], // shy, embarrassed
+  4412: ["to intend", "to plan"], // to intend to
+  4422: ["to intend"], // to mean
+  2737: ["liberty"], // freedom
+  12099: ["homicide"], // murder
+  12983: ["possession"], // ownership, property
+  12134: ["psychic"], // spiritual
+  1346: ["bureau", "desk"], // office
+  1561: ["campus"], // university campus
+  10057: ["sober", "awake"], // alert, sharp, wide awake
+  11533: ["ape"], // monkey
+  11537: ["porch"], // balcony
+  12942: ["maniac"], // obsessed; freak
+  13183: ["worthless", "useless"], // unnecessary, pointless
+  1692: ["contagion"], // infection
+  11008: ["native"], // original, genuine, authentic
+  3484: ["canyon"], // valley
+  12665: ["to presume"], // to assume, suppose
+  12397: ["devoted"], // loyal, sincere, faithful
+  12959: ["advertising"], // propaganda, publicity
+  11799: ["bounty"], // reward, bonus
+  128: ["teenage"], // adolescent, teenager
+  11859: ["attraction", "charisma"], // gravity; attractiveness, charm
+  4388: ["to disagree"], // to differ
+  1479: ["correctly"], // right, correct
+  11686: ["sloppy"], // messy, scruffy
+  1865: ["freeway"], // highway, expressway (UK: motorway)
+  3649: ["hare"], // rabbit
+  432: ["redhead"], // red hair
+  1439: ["schoolteacher"], // teacher
+  178: ["tombstone"], // gravestone, headstone
+  544: ["aorta"], // artery
+  3516: ["dune"], // sand dunes
+  3638: ["antelope"], // deer, gazelle
+  12200: ["blister"], // bubble
+  2261: ["hound"], // hunting dog
+  3706: ["tarantula"], // spider
+  324: ["cranium"], // skull
+  1050: ["ground coffee"], // coffee beans
+  2181: ["football game"], // soccer match
+  2324: ["cigarette lighter"], // lighter
+  925: ["ice water"], // cold water
+  1086: ["burger"], // hamburger
+  1158: ["lemons", "limes", "lemonade"], // lemon
+  801: ["dinner table"], // dining table
+  3720: ["plants", "vegetation"], // plant
+  3671: ["sparrow"], // small bird (sparrow, finch, etc.)
+  512: ["sole of the foot"], // sole
+  497: ["toenail", "nail"], // fingernail
+  449: ["braid"], // braids
+  849: ["electric kettle"], // kettle
+  902: ["nightstand"], // bedside table
+  618: ["headscarf"], // (women’s) scarf
+  958: ["adjustable wrench"], // wrench (UK: spanner)
+  749: ["tile"], // tiles
+  12197: ["swings", "playground swings"], // swing
+  175: ["graveyard"], // cemetery
+  3435: ["corniche", "waterfront promenade"], // The Nile Corniche
+  1831: ["auto rickshaw"], // tuk-tuk, auto-rickshaw
+  1837: ["driver's license", "license"], // driver’s license
+  1394: ["street sweeper"], // cleaner
+  11264: ["freelancer"], // freelance
+  463: ["pimples"], // acne
+  2499: ["dumbbells", "weights"], // a dumbbell
+  12214: ["keychain"], // medal
+  11423: ["riddles", "puzzles"], // riddle, puzzle, mystery
+  2363: ["fiddle"], // violin
+  2205: ["aerial"], // antenna
+  11286: ["to put down"], // to download
+  2064: ["essay"], // article
+  3060: ["supplication"], // prayer
+  11716: ["display window"], // shop window
+  1403: ["fireman"], // firefighter
 };
