@@ -399,6 +399,32 @@ export class DictionaryIndex {
           results.push({ entry: it.entry, score, matchType });
         }
       }
+
+      // No exact hit: also offer close spellings (ضفدعة → ضفضعة, مسئول → مسؤول)
+      const tight = (t: string) => t.replace(/ /g, '');
+      const qTight = tight(qNoAl);
+      const qFull = tight(qNorm);
+      if (qFull.length >= 4 && !results.some((r) => r.matchType === 'exact')) {
+        const found = new Set(results.map((r) => r.entry.i));
+        const maxEdit = qTight.length >= 7 ? 2 : 1;
+        for (const it of this.items) {
+          if (it.entry.k === 's' || found.has(it.entry.i)) continue;
+          if (kindFilter !== 'all' && it.entry.k !== kindFilter) continue;
+          const cand = tight(it.arNoAl);
+          const d = Math.min(
+            qTight.length >= 4 ? boundedEditDistance(qTight, cand, maxEdit) : maxEdit + 1,
+            boundedEditDistance(qFull, tight(it.arNorm), maxEdit)
+          );
+          if (d <= maxEdit) {
+            results.push({
+              entry: it.entry,
+              score: 310 - d * 75 + (cand[0] === qTight[0] ? 5 : 0),
+              matchType: 'fuzzy',
+              matchNote: '≈',
+            });
+          }
+        }
+      }
     } else {
       const qLower = q.toLowerCase();
       const qNorm = normalizeLatin(q);
