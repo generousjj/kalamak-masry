@@ -1,5 +1,6 @@
 import { formatRawRomanization, stripDiacritics } from './arabic';
 import type { PronunciationStyle, RawEntry } from './types';
+import { FORM_I_DEFECTIVE, FORM_I_DOUBLED, FORM_I_HOLLOW, FORM_I_SOUND } from './verbPatterns';
 
 export type VerbTenseId = 'past' | 'present' | 'future' | 'negPast' | 'negPres' | 'imperative';
 
@@ -66,6 +67,18 @@ function lengthenFinal(s: string): string {
     .replace(/u$/, 'ū')
     .replace(/e$/, 'ē')
     .replace(/o$/, 'ō');
+}
+
+const SHORT_OF: Record<string, string> = { ā: 'a', ī: 'i', ū: 'u', ē: 'e', ō: 'o' };
+
+/** Stem before a vowel suffix: unstressed -i- drops after a single consonant (sāfir + u -> safru, yiftikir + u -> yiftikru) */
+function syncopate(ar: string, ro: string): [string, string] {
+  const m = ro.match(/^(.*)([aiueoāīūēō])([^aeiouāīūēō])i([^aeiouāīūēō])$/);
+  if (!m) return [ar, ro];
+  return [
+    ar.replace(/[\u0650\u064E](?=[\u0621-\u064A]$)/, '\u0652'),
+    `${m[1]}${SHORT_OF[m[2]] || m[2]}${m[3]}${m[4]}`,
+  ];
 }
 
 function trimEndDiacritics(ar: string): string {
@@ -424,6 +437,21 @@ const CURATED_VERBS: Record<string, FullParadigm> = {
   ),
 };
 
+const FOUND: [string, string][] = [
+  ['لَقيت', 'laʔēt'], ['لَقيت', 'laʔēt'], ['لَقيتي', 'laʔēti'], ['لَقى', 'láʔa'],
+  ['لَقِت', 'láʔit'], ['لَقينا', 'laʔēna'], ['لَقيتو', 'laʔētu'], ['لَقو', 'láʔu'],
+];
+// لَقى (to find): past láʔa, present biylāʔi
+CURATED_VERBS['لقي'] = buildRows(
+  FOUND,
+  [
+    ['بَلاقي', 'balāʔi'], ['بِتْلاقي', 'bitlāʔi'], ['بِتْلاقي', 'bitlāʔi'], ['بِيْلاقي', 'biylāʔi'],
+    ['بِتْلاقي', 'bitlāʔi'], ['بِنْلاقي', 'binlāʔi'], ['بِتْلاقو', 'bitlāʔu'], ['بِيْلاقو', 'biylāʔu'],
+  ],
+  [['لاقي', 'lāʔi'], ['لاقي', 'lāʔi'], ['لاقو', 'lāʔu']],
+  'Irregular · Cairene'
+);
+
 CURATED_VERBS['كل'] = CURATED_VERBS['اكل'];
 CURATED_VERBS['خد'] = CURATED_VERBS['اخد'];
 
@@ -597,8 +625,10 @@ function buildHollowFormI(
   return buildRows(past, present, imperative, label);
 }
 
-function buildGeminateFormI(ar: string, ro: string, key: string): FullParadigm | null {
-  const info = GEMINATE_IMP_VOWEL[key];
+function buildGeminateFormI(ar: string, ro: string, key: string, vowel?: string): FullParadigm | null {
+  const info =
+    GEMINATE_IMP_VOWEL[key] ||
+    (vowel ? { v: vowel, vAr: vowel === 'u' ? '\u064F' : '\u0650' } : undefined);
   if (!info) return null;
   const letters = arLetters(ar);
   if (letters.length !== 2) return null;
@@ -747,33 +777,34 @@ function buildDerivedDirect(
   }
 
   // Sound Form II / III (no trailing weak vowel)
+  const [arV, roV] = syncopate(arBase, roClean);
   const past: [string, string][] = [
     [`${arBase}\u0652ت`, `${roClean}t`],
     [`${arBase}\u0652ت`, `${roClean}t`],
     [`${arBase}\u0652تي`, `${roClean}ti`],
     [arBase, roClean],
-    [`${arBase}\u0650ت`, `${roClean}it`],
+    [`${arV}\u0650ت`, `${roV}it`],
     [`${arBase}\u0652نا`, `${roClean}na`],
     [`${arBase}\u0652تو`, `${roClean}tu`],
-    [`${arBase}و`, `${roClean}u`],
+    [`${arV}و`, `${roV}u`],
   ];
 
   // For Form III (sāfir) & Form II (dárris, náɖɖaf), Cairo uses ba-/bit-/biy-/bin- directly
   const present: [string, string][] = [
     [`بَ${arBase}`, `ba${roClean}`],
     [`بِتْ${arBase}`, `bit${roClean}`],
-    [`بِتْ${arBase}ي`, `bit${roClean}i`],
+    [`بِتْ${arV}ي`, `bit${roV}i`],
     [`بِيْ${arBase}`, `biy${roClean}`],
     [`بِتْ${arBase}`, `bit${roClean}`],
     [`بِنْ${arBase}`, `bin${roClean}`],
-    [`بِتْ${arBase}و`, `bit${roClean}u`],
-    [`بِيْ${arBase}و`, `biy${roClean}u`],
+    [`بِتْ${arV}و`, `bit${roV}u`],
+    [`بِيْ${arV}و`, `biy${roV}u`],
   ];
 
   const imperative: [string, string][] = [
     [arBase, roClean],
-    [`${arBase}ي`, `${roClean}i`],
-    [`${arBase}و`, `${roClean}u`],
+    [`${arV}ي`, `${roV}i`],
+    [`${arV}و`, `${roV}u`],
   ];
 
   return buildRows(past, present, imperative, label);
@@ -838,44 +869,231 @@ function buildPrefixI(
     const m = roBody.match(/^([^aeiou]+t)a([^aeiou]+)a([^aeiou]+)$/);
     if (m) {
       impRoBody = `${m[1]}i${m[2]}i${m[3]}`;
+      impArBody = arBody.replace(/\u064E/g, '\u0650');
     }
   }
 
+  const [arV, roV] = syncopate(arBase, roClean);
+  const [impArV, impRoV] = syncopate(impArBody, impRoBody);
   const past: [string, string][] = [
     [`${arBase}\u0652ت`, `${roClean}t`],
     [`${arBase}\u0652ت`, `${roClean}t`],
     [`${arBase}\u0652تي`, `${roClean}ti`],
     [arBase, roClean],
-    [`${arBase}\u0650ت`, `${roClean}it`],
+    [`${arV}\u0650ت`, `${roV}it`],
     [`${arBase}\u0652نا`, `${roClean}na`],
     [`${arBase}\u0652تو`, `${roClean}tu`],
-    [`${arBase}و`, `${roClean}u`],
+    [`${arV}و`, `${roV}u`],
   ];
 
   const present: [string, string][] = [
     [`بَ${impArBody}`, `ba${impRoBody}`],
     [`بِتِ${impArBody}`, `biti${impRoBody}`],
-    [`بِتِ${impArBody}ي`, `biti${impRoBody}i`],
+    [`بِتِ${impArV}ي`, `biti${impRoV}i`],
     [`بِيِ${impArBody}`, `biyi${impRoBody}`],
     [`بِتِ${impArBody}`, `biti${impRoBody}`],
     [`بِنِ${impArBody}`, `bini${impRoBody}`],
-    [`بِتِ${impArBody}و`, `biti${impRoBody}u`],
-    [`بِيِ${impArBody}و`, `biyi${impRoBody}u`],
+    [`بِتِ${impArV}و`, `biti${impRoV}u`],
+    [`بِيِ${impArV}و`, `biyi${impRoV}u`],
   ];
 
   const imperative: [string, string][] = opts?.isForm8Sound
     ? [
         [`ا\u0650${impArBody}`, `i${impRoBody}`],
-        [`ا\u0650${impArBody}ي`, `i${impRoBody}i`],
-        [`ا\u0650${impArBody}و`, `i${impRoBody}u`],
+        [`ا\u0650${impArV}ي`, `i${impRoV}i`],
+        [`ا\u0650${impArV}و`, `i${impRoV}u`],
       ]
     : [
         [arBase, roClean],
-        [`${arBase}ي`, `${roClean}i`],
-        [`${arBase}و`, `${roClean}u`],
+        [`${arV}ي`, `${roV}i`],
+        [`${arV}و`, `${roV}u`],
       ];
 
   return buildRows(past, present, imperative, label);
+}
+
+interface StemPair {
+  ar: string;
+  ro: string;
+}
+
+/** Shapes whose past and present stems differ (Forms IV, VII, VIII, IX and weak Form X) */
+function buildTwoStem(
+  past1: StemPair,
+  past3: StemPair,
+  pres: StemPair,
+  linkI: boolean,
+  label: string
+): FullParadigm {
+  const [p3Ar, p3Ro] = syncopate(past3.ar, past3.ro);
+  const [prAr, prRo] = syncopate(pres.ar, pres.ro);
+  const iAr = linkI ? '\u0650' : '\u0652';
+  const i = linkI ? 'i' : '';
+  // Present stems ending in -i drop it before the plural -u (yištiri -> yištiru)
+  const weak = /i$/.test(pres.ro);
+  const fAr = weak ? pres.ar : `${prAr}ي`;
+  const fRo = weak ? pres.ro : `${prRo}i`;
+  const uAr = weak ? pres.ar.replace(/ي$/, 'و') : `${prAr}و`;
+  const uRo = weak ? pres.ro.replace(/i$/, 'u') : `${prRo}u`;
+  const weakPast = /a$/.test(past3.ro);
+  const p3sAr = weakPast ? past3.ar.replace(/[ىا]$/, '') : p3Ar;
+  const p3sRo = weakPast ? past3.ro.slice(0, -1) : p3Ro;
+
+  return buildRows(
+    [
+      [`${past1.ar}ت`, `${past1.ro}t`],
+      [`${past1.ar}ت`, `${past1.ro}t`],
+      [`${past1.ar}تي`, `${past1.ro}ti`],
+      [past3.ar, past3.ro],
+      [`${p3sAr}\u0650ت`, `${p3sRo}it`],
+      [`${past1.ar}نا`, `${past1.ro}na`],
+      [`${past1.ar}تو`, `${past1.ro}tu`],
+      [`${p3sAr}و`, `${p3sRo}u`],
+    ],
+    [
+      [`بَ${pres.ar}`, `ba${pres.ro}`],
+      [`بِت${iAr}${pres.ar}`, `bit${i}${pres.ro}`],
+      [`بِت${iAr}${fAr}`, `bit${i}${fRo}`],
+      [`بِي${iAr}${pres.ar}`, `biy${i}${pres.ro}`],
+      [`بِت${iAr}${pres.ar}`, `bit${i}${pres.ro}`],
+      [`بِن${iAr}${pres.ar}`, `bin${i}${pres.ro}`],
+      [`بِت${iAr}${uAr}`, `bit${i}${uRo}`],
+      [`بِي${iAr}${uAr}`, `biy${i}${uRo}`],
+    ],
+    [
+      [linkI ? `اِ${pres.ar}` : pres.ar, `${i}${pres.ro}`],
+      [linkI ? `اِ${fAr}` : fAr, `${i}${fRo}`],
+      [linkI ? `اِ${uAr}` : uAr, `${i}${uRo}`],
+    ],
+    label
+  );
+}
+
+/** Work out the paradigm from the stem's own shape when the deck gives no pattern code */
+function inferParadigm(ar: string, ro: string, key: string): FullParadigm | null {
+  const r = stripStress(ro);
+  const a = trimEndDiacritics(ar);
+  const plain = stripDiacritics(a);
+  const C = '[^aeiouāīūēō]';
+  const is = (shape: string) => new RegExp(`^${shape.replace(/C/g, C)}$`).test(r);
+  const doubledEnd = /([^aeiouāīūēō])\1$/.test(r);
+  const noFirstAlif = a.replace(/^[اأإ][\u064B-\u0652]*/, '');
+  const kasra = (x: string) => x.replace(/\u064E/g, '\u0650');
+
+  // Form I
+  const sound = FORM_I_SOUND.get(r);
+  if (sound && is('C[ai]C[ai]C')) {
+    const past = r[1] as 'a' | 'i';
+    return buildSoundFormI(ar, ro, past, sound as 'a' | 'i' | 'u', `Form I · Sound (${past}/${sound})`);
+  }
+  const hollow = FORM_I_HOLLOW.get(r);
+  if (hollow) {
+    return buildHollowFormI(ar, ro, hollow[0] as 'u' | 'i', hollow[1] as 'ū' | 'ī' | 'ā', `Form I · Hollow (ā/${hollow[1]})`);
+  }
+  const doubled = FORM_I_DOUBLED.get(r);
+  if (doubled) return buildGeminateFormI(ar, ro, key, doubled);
+  const weak = FORM_I_DEFECTIVE.get(r);
+  if (weak) {
+    const end = plain.endsWith('ا') ? 'ا' : plain.endsWith('ى') ? 'ى' : 'ي';
+    return buildDefectiveFormI(ar, ro, weak[0] as 'ē' | 'ī', weak[1] as 'i' | 'a', end, `Form I · Defective (${r[1]}/${weak[1]})`);
+  }
+
+  // Forms II, III and four-consonant verbs: the present keeps the past stem
+  if (is('Ca(CC)[ai]C') || is('CāCiC')) {
+    if (r[1] === 'ā') return buildDerivedDirect(ar, ro, 'Form III · Sound');
+    const geminate = r[2] === r[3];
+    if (geminate && !a.includes('\u0651')) return null;
+    // ʔaCCaC (ʔantag) is Form IV, below
+    if (geminate || r[0] !== 'ʔ' || !/^أ/.test(plain)) {
+      return buildDerivedDirect(ar, ro, geminate ? 'Form II' : 'Quadriliteral');
+    }
+  }
+  if (is('CaCCa') && r[2] === r[3] && a.includes('\u0651')) {
+    return buildDerivedDirect(ar, ro, 'Form II · Defective', true);
+  }
+  if (is('CāCa')) return buildDerivedDirect(ar, ro, 'Form III · Defective', true);
+
+  // Form IV
+  if (/^أ/.test(plain)) {
+    if (is('ʔaCCaC')) {
+      const body = noFirstAlif.replace(/\u064E(?=[\u0621-\u064A]$)/, '\u0650');
+      return buildTwoStem(
+        { ar: `${a}\u0652`, ro: r }, { ar: a, ro: r },
+        { ar: body, ro: r.slice(2).replace(/a(.)$/, 'i$1') }, true, 'Form IV · Sound'
+      );
+    }
+    if (is('ʔaCāC')) {
+      return buildTwoStem(
+        { ar: `${a.replace(/ا(?=[\u0621-\u064A]$)/, '')}\u0652`, ro: r.replace('ā', 'a') }, { ar: a, ro: r },
+        { ar: noFirstAlif.replace(/\u064E?ا(?=[\u0621-\u064A]$)/, 'ي'), ro: r.slice(2).replace('ā', 'ī') }, false, 'Form IV · Hollow'
+      );
+    }
+    if (is('ʔaCaCC') && doubledEnd) {
+      return buildTwoStem(
+        { ar: `${a}ي`, ro: `${r}ē` }, { ar: a, ro: r },
+        { ar: kasra(noFirstAlif), ro: r.slice(2).replace('a', 'i') }, false, 'Form IV · Doubled'
+      );
+    }
+    return null;
+  }
+
+  // تَفاعل / تَفعّل borrowed from formal Arabic: the present is spoken with it-
+  if (/^ت/.test(plain) && (is('taCāCiC') || is('taCaCCaC'))) {
+    return buildTwoStem(
+      { ar: `${a}\u0652`, ro: r }, { ar: a, ro: r },
+      { ar: a.replace(/^ت\u064E?/, 'تْ'), ro: `t${r.slice(2)}` }, true, r.includes('ā') ? 'Form VI' : 'Form V'
+    );
+  }
+
+  if (!/^[اإ]/.test(plain) || r[0] !== 'i') return null;
+  const body = r.slice(1);
+
+  if (is('istaCāC')) {
+    return buildTwoStem(
+      { ar: `${a.replace(/ا(?=[\u0621-\u064A]$)/, '')}\u0652`, ro: r.replace('ā', 'a') }, { ar: a, ro: r },
+      { ar: noFirstAlif.replace(/\u064E?ا(?=[\u0621-\u064A]$)/, 'ي'), ro: body.replace('ā', 'ī') }, true, 'Form X · Hollow'
+    );
+  }
+  if (is('istaCaCC') && doubledEnd) {
+    return buildTwoStem(
+      { ar: `${a}ي`, ro: `${r}ē` }, { ar: a, ro: r },
+      { ar: noFirstAlif.replace(/\u064E(?=[\u0621-\u064A]\u0651?$)/, '\u0650'), ro: body.replace(/a(..)$/, 'i$1') }, true, 'Form X · Doubled'
+    );
+  }
+  if (is('iCCāC')) {
+    return buildTwoStem(
+      { ar: `${a.replace(/ا(?=[\u0621-\u064A]$)/, '')}\u0652`, ro: r.replace('ā', 'a') }, { ar: a, ro: r },
+      { ar: noFirstAlif, ro: body }, true, /^in/.test(r) && !/^int/.test(r) ? 'Form VII · Hollow' : 'Form VIII · Hollow'
+    );
+  }
+  if (is('iCCaCC') && doubledEnd) {
+    return buildTwoStem(
+      { ar: `${a}ي`, ro: `${r}ē` }, { ar: a, ro: r },
+      { ar: noFirstAlif, ro: body }, true, 'Doubled'
+    );
+  }
+  if (is('iCCaCaC')) {
+    // ištaɣal is the common exception that keeps -a-: biyištaɣal
+    if (r === 'ištaɣal') {
+      return buildTwoStem({ ar: `${a}\u0652`, ro: r }, { ar: a, ro: r }, { ar: noFirstAlif, ro: body }, true, 'Form VIII');
+    }
+    return buildTwoStem(
+      { ar: `${a}\u0652`, ro: r }, { ar: a, ro: r },
+      { ar: kasra(noFirstAlif), ro: body.replace(/a/g, 'i') }, true, /^i(n[^t]|t[^t])/.test(r) ? 'Form VII' : 'Form VIII'
+    );
+  }
+  if (is('iCCaCa')) {
+    return buildTwoStem(
+      { ar: a.replace(/[ىا]$/, 'ي'), ro: r.replace(/a$/, 'ē') }, { ar: a, ro: r },
+      { ar: kasra(noFirstAlif).replace(/[ىا]$/, 'ي'), ro: body.replace(/a/g, 'i') }, true, 'Form VIII · Defective'
+    );
+  }
+  // it- / ista- on a full stem: the present keeps the stem
+  if (is('i(t|d|st)?C?[aā]?C+[aāi]C+[aiā]C?') || is('i(t|d)CāCiC') || is('i(t|d)CaCCiC')) {
+    const label = /^ista/.test(r) || /^ist[^aeiouāīūēō]/.test(r) ? 'Form X' : /^i[td].ā/.test(r) ? 'Form VI' : 'Form V';
+    return buildPrefixI(ar, ro, label, { isDefective: /a$/.test(r) });
+  }
+  return null;
 }
 
 function formatParadigm(fp: FullParadigm, style: PronunciationStyle): VerbConjugation {
@@ -915,8 +1133,8 @@ export function generateVerbConjugation(
   if (!entry.r) return null;
 
   const ar = entry.p.trim();
-  const ro = entry.r.trim();
-  if (!ar || ar.includes(' ') || ro.includes(' ') || ro.includes(',')) return null;
+  const ro = entry.r.trim().split(/\s*,\s*/)[0];
+  if (!ar || ar.includes(' ') || ro.includes(' ')) return null;
 
   const key = normKey(ar);
   if (CURATED_VERBS[key]) {
@@ -924,7 +1142,6 @@ export function generateVerbConjugation(
   }
 
   const vp = entry.vp?.toLowerCase().trim();
-  if (!vp) return null;
 
   let fp: FullParadigm | null = null;
 
@@ -968,5 +1185,6 @@ export function generateVerbConjugation(
     fp = buildPrefixI(entry.a, ro, 'Form X · Sound');
   }
 
+  fp ??= inferParadigm(key === 'وري' ? 'وَرّى' : entry.a.trim(), ro, key);
   return fp ? formatParadigm(fp, style) : null;
 }

@@ -65,14 +65,30 @@ const EXTRA_COUNTABLE_KEYS = new Set([
   'كلمه', 'جمله', 'حرف', 'عياده', 'روايه', 'هوايه', 'واحه', 'ضفضعه',
 ]);
 
+/**
+ * Everyday nouns people do say "my ..." with, but whose plural the dictionary does not
+ * list (or that have none). They get possessives only, never a guessed plural or dual.
+ */
+const POSSESSIVE_ONLY_KEYS = new Set(
+  `والد والده عايله عيله اهل اخوات جده حفيده احفاد قرايب جوز زوج زوجه حبيب حبيبه
+   دماغ نظر مناخير ريق شعر شنب بشره دراع باط وسط كليه عضمه عضله دم مثانه مراره ملامح نبض روح قلب
+   عقل صوت ضهر بطن صحه عمر اسم سن بال نفس رأي راي حق ذوق مزاج وقت حياه حظ نصيب غلطه مشكله حلم
+   هدوم ملابس لبس فستان بنطلون بلوزه چيبه حجاب نضاره مقاس شراب كرافته مايوه سويتر ياقه توكه
+   ايجار عفش كنبه مخده ملايه مكتبه مرايه حمام تلاجه غساله غسيل
+   شغل شغله شغلانه خبره مدير موظف شركه مرتب ترقيه معاش مدرس مهندس محاسب سكرتير مجهود
+   تعليم جامعه محاضره دراسه اجابه كراسه امتحان درجه مجموع واجب تخصص شهاده
+   كمپيوتر شاشه ملف ايميل پاسورد موبايل تليفون رصيد لابتوب رنه
+   فلوس دخل مصاريف ثروه ميراث`.split(/\s+/)
+);
+
 /** Curated exact Cairene construct stems for high-frequency irregular nouns */
 const IRREGULAR_OVERRIDES: Record<string, {
   stemAr: string;
   stemRo: string;
   myAr: string;
   myRo: string;
-  dualAr: string;
-  dualRo: string;
+  dualAr?: string;
+  dualRo?: string;
   /** Optional override for consonant-initial suffix stem (e.g. shortened ā before CC) */
   consStemRo?: string;
   /** Optional override for -i/-ak/-ik/-u suffix style */
@@ -93,6 +109,31 @@ const IRREGULAR_OVERRIDES: Record<string, {
     myRo: 'ʔaxūya',
     dualAr: 'أخويْن',
     dualRo: 'ʔaxawēn',
+  },
+  // Words for family used in address: the possessive is built on a different stem
+  'بابا': { stemAr: 'بابا', stemRo: 'babā', myAr: 'بابايا', myRo: 'babāya' },
+  'ماما': {
+    stemAr: 'مامْت', stemRo: 'mamt', consStemRo: 'mamit', myAr: 'مامْتي', myRo: 'mamti', vowelSuffix: true,
+  },
+  'جدو': {
+    stemAr: 'جِدّ', stemRo: 'gidd', consStemRo: 'giddə', myAr: 'جِدّي', myRo: 'giddi', vowelSuffix: true,
+  },
+  'عمو': {
+    stemAr: 'عَمّ', stemRo: '3amm', consStemRo: '3ammə', myAr: 'عَمّي', myRo: '3ammi', vowelSuffix: true,
+  },
+  'خالتو': {
+    stemAr: 'خالْت', stemRo: 'xalt', consStemRo: 'xalit', myAr: 'خالْتي', myRo: 'xalti', vowelSuffix: true,
+  },
+  'عمتو': {
+    stemAr: 'عَمِّت', stemRo: '3ammit', myAr: 'عَمِّتي', myRo: '3ammiti', vowelSuffix: true,
+  },
+  'حما': { stemAr: 'حَما', stemRo: 'ɧamā', myAr: 'حَمايا', myRo: 'ɧamāya' },
+  'حماه': {
+    stemAr: 'حَمات', stemRo: 'ɧamāt', consStemRo: 'ɧamat', myAr: 'حَماتي', myRo: 'ɧamāti', vowelSuffix: true,
+    dualAr: 'حَماتيْن', dualRo: 'ɧamatēn',
+  },
+  'حياه': {
+    stemAr: 'حَيات', stemRo: 'ɧayāt', consStemRo: 'ɧayat', myAr: 'حَياتي', myRo: 'ɧayāti', vowelSuffix: true,
   },
   'اداه': {
     stemAr: 'أدات',
@@ -180,7 +221,7 @@ function shortenPreStress(s: string): string {
   return s.replace(/[āīūēō]/g, (m) => SHORTEN_LONG[m] || m);
 }
 
-/** Drop unstressed short i/u in open final syllable before vowel-initial suffix (ȿāɧib + i -> ȿāɧbi) */
+/** Drop unstressed short i/u in open final syllable before vowel-initial suffix (ȿāɧib + i -> ȿaɧbi) */
 function applySyncope(ro: string): string {
   const chars = Array.from(ro);
   const len = chars.length;
@@ -192,6 +233,8 @@ function applySyncope(ro: string): string {
     const prevPrev = chars[len - 4];
     if (prevPrev && isVowel(prevPrev)) {
       chars.splice(len - 2, 1);
+      // The long vowel is now in a closed syllable: ȿāɧib + i -> ȿaɧbi
+      chars[len - 4] = SHORTEN_LONG[prevPrev] || prevPrev;
       return chars.join('');
     }
   }
@@ -224,8 +267,14 @@ function normalizeForOverride(ar: string): string {
 function isSimpleEligibleNoun(entry: RawEntry): boolean {
   if (entry.k !== 'w') return false;
   if (!entry.r) return false;
-  if (EXCLUDED_TOPICS.has(entry.t)) return false;
-  if (entry.g?.some((g) => EXCLUDED_GRAMMAR_TAGS.has(g.toLowerCase().trim()))) return false;
+  const key = normalizeForOverride(entry.p);
+  const irregular = Boolean(IRREGULAR_OVERRIDES[key]);
+  // Same spelling, different word: the pope (بابا) and walnuts (جوز)
+  if (key === 'بابا' && entry.t !== 2) return false;
+  if (key === 'جوز' && entry.t === 8) return false;
+  const curated = irregular || POSSESSIVE_ONLY_KEYS.has(key);
+  if (EXCLUDED_TOPICS.has(entry.t) && !irregular) return false;
+  if (!curated && entry.g?.some((g) => EXCLUDED_GRAMMAR_TAGS.has(g.toLowerCase().trim()))) return false;
 
   const ar = entry.p.trim();
   const enRaw = entry.e.trim();
@@ -235,7 +284,8 @@ function isSimpleEligibleNoun(entry: RawEntry): boolean {
   // Single word only (no spaces, slashes, blanks, brackets, hyphens, or comma-separated alternatives)
   if (!ar || /[\s/()_,—–-]/.test(ar)) return false;
   if (/[\s/,()[\]-]/.test(ro)) return false;
-  if (en.startsWith('to ') || en.startsWith('very ') || en.startsWith('(')) return false;
+  if (en.startsWith('to ') || en.startsWith('very ')) return false;
+  if (en.startsWith('(') && !curated) return false;
 
   // Skip proper nouns (capitalized English gloss) and definite-article entries (الغرْدقة, etc.)
   if (/^[A-Z]/.test(enRaw)) return false;
@@ -255,7 +305,7 @@ function isSimpleEligibleNoun(entry: RawEntry): boolean {
   const normKey = normalizeForOverride(ar);
   const firstPl = entry.pl ? entry.pl.split(/[،,/]/)[0].trim() : '';
   const hasRealPlural = Boolean(firstPl && entry.plr && !/\s/.test(firstPl));
-  if (!hasRealPlural && !EXTRA_COUNTABLE_KEYS.has(normKey)) {
+  if (!hasRealPlural && !EXTRA_COUNTABLE_KEYS.has(normKey) && !curated) {
     return false;
   }
 
@@ -391,7 +441,11 @@ export function generateNounVariations(
   const overrideKey = normalizeForOverride(arPlain);
   const override = IRREGULAR_OVERRIDES[overrideKey];
   const hasNoPlTag = Boolean(entry.g?.some((g) => g.toLowerCase().trim() === 'no pl.'));
-  const showDual = !hasNoPlTag;
+  const isPluralNoun = Boolean(entry.g?.some((g) => /^(pl|coll)\b/i.test(g.trim())));
+  const showDual =
+    !hasNoPlTag &&
+    !isPluralNoun &&
+    (Boolean(entry.pl && entry.plr) || EXTRA_COUNTABLE_KEYS.has(overrideKey) || Boolean(override?.dualAr));
 
   let possessives: VariationItem[] = [];
   const numbers: VariationItem[] = [];
@@ -421,7 +475,7 @@ export function generateNounVariations(
         makeItem(`their ${enShort}`, `${override.stemAr}هم`, `${override.stemRo}hum`, 'possessive', style),
       ];
     }
-    if (showDual) {
+    if (showDual && override.dualAr && override.dualRo) {
       numbers.push(makeItem(`2 ${enPlural}`, override.dualAr, override.dualRo, 'number', style));
     }
   } else if (arPlain.endsWith('ة') && /[aá]$/.test(roRaw)) {
