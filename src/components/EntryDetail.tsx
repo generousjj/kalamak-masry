@@ -29,6 +29,8 @@ import { generateNounVariations } from '../lib/variations';
 import { generateVerbConjugation, type VerbTenseId } from '../lib/verbConjugation';
 import { describeVerbPattern, formatGrammarTag } from '../lib/verbInfo';
 
+import { EntryRow } from './EntryRow';
+
 interface EntryDetailProps {
   entry: RawEntry;
   index: DictionaryIndex;
@@ -116,6 +118,8 @@ export function EntryDetail({
   const examples: RawEntry[] = (entry.ex || [])
     .map((id) => index.getById(id))
     .filter((e): e is RawEntry => Boolean(e));
+
+  const similar = useMemo(() => index.sameMeaning(entry), [index, entry]);
 
   // Have the clips ready before they are tapped
   useEffect(() => {
@@ -356,8 +360,8 @@ export function EntryDetail({
                 <button
                   type="button"
                   id="detail-tts-btn"
-                  className="slow-link"
-                  style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 3, fontSize: 11 }}
+                  className="btn"
+                  style={{ height: 40, fontSize: 13, padding: '0 14px' }}
                   title="Synthetic device speech preview (not a native recording)"
                   onClick={() => {
                     audioManager.stop();
@@ -365,7 +369,7 @@ export function EntryDetail({
                     if (!ok) onToast('Speech preview unavailable on this device');
                   }}
                 >
-                  <Volume2 size={11} />
+                  <Volume2 size={15} />
                   TTS
                 </button>
               )}
@@ -410,10 +414,9 @@ export function EntryDetail({
         <div className="detail-en-block">
           <div className="detail-en selectable">
             {entry.e}
-            {entry.sn ? <span className="detail-sense-note">sense {entry.sn}</span> : null}
           </div>
           {entry.x && entry.x.length > 0 && (
-            <div className="selectable" style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 4 }}>
+            <div className="selectable" style={{ fontSize: 15, color: 'var(--ink-secondary)', marginTop: 4 }}>
               Also: {entry.x.join(', ')}
             </div>
           )}
@@ -622,6 +625,24 @@ export function EntryDetail({
           </div>
         )}
 
+        {similar.length > 0 && (
+          <div className="detail-section" id="same-meaning">
+            <div className="detail-label">Other Words for This</div>
+            <div className="entry-list detail-entry-list">
+              {similar.map((other) => (
+                <EntryRow
+                  key={other.i}
+                  entry={other}
+                  playingId={playingId}
+                  pronunciation={pronunciation}
+                  showTashkeel={localTashkeel}
+                  onSelect={onSelectEntry}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
         {examples.length > 0 && (
           <div className="detail-section">
             <div className="detail-label">Examples ({examples.length})</div>
@@ -636,7 +657,7 @@ export function EntryDetail({
                       <button
                         type="button"
                         className={`icon-btn${exPlaying ? ' playing' : ''}`}
-                        style={{ width: 30, height: 30, marginTop: 2 }}
+                        style={{ width: 40, height: 40, margin: '-2px -4px 0 -8px' }}
                         aria-label={`Play example ${ex.e}`}
                         onClick={() => void audioManager.play(ex)}
                       >
@@ -651,7 +672,7 @@ export function EntryDetail({
                     <button
                       type="button"
                       className="text-link"
-                      style={{ flexShrink: 0 }}
+                      style={{ flexShrink: 0, padding: '10px 12px', margin: '-10px -12px' }}
                       onClick={() => onSelectEntry(ex)}
                     >
                       Open

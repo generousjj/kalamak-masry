@@ -12,6 +12,7 @@ import {
   type MorphemeAnalysis,
   type PhraseBreakdown,
 } from './morphology';
+import { mainWordId, sameWordIds } from './sameWords';
 import { ENGLISH_STOP_WORDS, getEnglishBaseForms, getEnglishSynonyms } from './synonyms';
 import type { RawEntry, Topic } from './types';
 
@@ -145,7 +146,9 @@ export class DictionaryIndex {
         enWordSet,
         enPadded: ` ${enWords.join(' ')} `,
         enSenses: new Set(
-          entry.k === 's' ? [normalizeSense(entry.e)] : splitSenses(entry.e)
+          entry.k === 's'
+            ? [normalizeSense(entry.e), normalizeSense(entry.e.replace(/\([^)]*\)/g, ' '))]
+            : splitSenses(entry.e)
         ),
         extraSenses: new Map((entry.x ?? []).map((x) => [normalizeSense(x), x])),
         latinForms: new Set(latinForms.map(normalizeLatin).filter(Boolean)),
@@ -280,23 +283,20 @@ export class DictionaryIndex {
       if (seen.has(w)) continue;
       seen.add(w);
       const hits = this.search(w, 60, 'all')
-        .filter((r) => r.entry.k !== 's')
+        .filter((r) => r.entry.k !== 's' || r.score >= 880)
         .sort((a, b) => {
-          const aSingle = a.entry.p.includes(' ') ? 0 : 1;
-          const bSingle = b.entry.p.includes(' ') ? 0 : 1;
+          const aSingle = /[^،,] /.test(a.entry.p) ? 0 : 1;
+          const bSingle = /[^،,] /.test(b.entry.p) ? 0 : 1;
           if (bSingle !== aSingle && Math.abs(b.score - a.score) < 120) {
             return bSingle - aSingle;
           }
           return b.score - a.score;
         });
-      const dedupEntries: RawEntry[] = [];
-      const seenAr = new Set<string>();
-      for (const h of hits) {
-        if (seenAr.has(h.entry.p)) continue;
-        seenAr.add(h.entry.p);
-        dedupEntries.push(h.entry);
-        if (dedupEntries.length >= 3) break;
-      }
+      // Offer real translations of the word; fall back to the closest hit when there are none
+      const direct = hits.filter((h) => h.score >= 850);
+      const dedupEntries = (direct.length > 0 ? direct.slice(0, 3) : hits.slice(0, 1)).map(
+        (h) => h.entry
+      );
       const via = hits[0]?.matchNote?.startsWith('syn:')
         ? hits[0].matchNote.slice(4).trim()
         : undefined;
@@ -652,7 +652,19 @@ export class DictionaryIndex {
       }
     }
 
-    results.sort((a, b) => {
+    // The same word can be listed in several chapters: show it once, under its main entry
+    const best = new Map<number, SearchResult>();
+    for (const r of results) {
+      const main = this.byId.get(mainWordId(r.entry.i)) ?? r.entry;
+      const prev = best.get(main.i);
+      if (main === r.entry) {
+        if (!prev || r.score >= 870 || r.score > prev.score) best.set(main.i, r);
+      } else if (!prev || (r.score > prev.score && prev.score < 870)) {
+        best.set(main.i, { ...r, entry: main });
+      }
+    }
+
+    const words = [...best.values()].sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
       const aEx = a.entry.ex?.length || 0;
       const bEx = b.entry.ex?.length || 0;
@@ -662,7 +674,7 @@ export class DictionaryIndex {
 
     const deduped: SearchResult[] = [];
     const seen = new Set<string>();
-    for (const r of results) {
+    for (const r of words) {
       const key = `${r.entry.p}|${r.entry.e.toLowerCase()}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -670,6 +682,24 @@ export class DictionaryIndex {
       if (deduped.length >= limit) break;
     }
     return deduped;
+  }
+
+  /** Other Arabic words that share a main English meaning with this entry. */
+  sameMeaning(entry: RawEntry, limit = 6): RawEntry[] {
+    if (entry.k === 's') return [];
+    const senses = splitSenses(entry.e);
+    const own = new Set(sameWordIds(entry.i));
+    const found: { entry: RawEntry; rank: number }[] = [];
+    for (const it of this.items) {
+      if (it.entry.k !== entry.k || own.has(it.entry.i)) continue;
+      if (mainWordId(it.entry.i) !== it.entry.i) continue;
+      const rank = senses.findIndex((s) => it.enSenses.has(s));
+      if (rank >= 0) found.push({ entry: it.entry, rank });
+    }
+    return found
+      .sort((a, b) => a.rank - b.rank || a.entry.i - b.entry.i)
+      .slice(0, limit)
+      .map((f) => f.entry);
   }
 
   /** Lookup a tapped Arabic token from inside an example sentence with full morphology info. */

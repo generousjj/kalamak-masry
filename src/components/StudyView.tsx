@@ -11,6 +11,7 @@ import type {
   UserList,
   UserSettings,
 } from '../lib/types';
+import { studyIds } from '../lib/sameWords';
 import { clearLinkedReadAloudId, getLinkedReadAloudId, resolveSpeechCheck } from '../lib/speech';
 import { ReadAloudView } from './ReadAloudView';
 
@@ -508,7 +509,10 @@ export function StudyView({
           <span>Topics</span>
         </div>
         {starterTopics.map((topic, idx) => {
-          const topicIds = entries.filter((e) => e.t === topic.id).map((e) => e.i);
+          const topicIds = studyIds(
+            entries.filter((e) => e.t === topic.id).map((e) => e.i),
+            srs
+          );
           const reviewed = topicIds.filter((id) => srs[String(id)]).length;
           return (
             <button

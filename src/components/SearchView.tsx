@@ -331,71 +331,49 @@ export function SearchView({
                     {englishGroups.length} matched
                   </span>
                 </div>
-                {englishGroups.map((grp) => {
-                  const top = grp.entries[0];
-                  return (
-                    <div
-                      key={grp.word}
-                      className={`breakdown-row${top ? ' clickable' : ''}`}
-                      role={top ? 'button' : undefined}
-                      tabIndex={top ? 0 : undefined}
+                {englishGroups.map((grp) => (
+                  <div key={grp.word} className="word-group">
+                    <button
+                      type="button"
+                      className="word-group-head"
+                      aria-label={`See all results for ${grp.word}`}
                       onClick={() => {
-                        if (top) {
-                          onCommitSearch(query.trim());
-                          onSelectEntry(top);
-                        }
-                      }}
-                      onKeyDown={(e) => {
-                        if (top && (e.key === 'Enter' || e.key === ' ')) {
-                          e.preventDefault();
-                          onSelectEntry(top);
-                        }
+                        onCommitSearch(query.trim());
+                        onQueryChange(grp.word);
                       }}
                     >
-                      <div className="breakdown-row-left">
-                        <div className={`breakdown-gloss${top ? '' : ' muted'}`}>
-                          {grp.word}
-                          {grp.matchedVia ? (
-                            <span style={{ color: 'var(--ink-muted)', fontWeight: 400, fontSize: 12 }}>
-                              {' '}
-                              → {grp.matchedVia}
-                            </span>
-                          ) : null}
-                        </div>
-                        <div className="breakdown-morph" style={{ flexWrap: 'wrap', gap: 6 }}>
-                          {grp.entries.length > 0 ? (
-                            grp.entries.map((entry, i) => (
-                              <span key={entry.i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                                {i > 0 && <span className="morph-plus">·</span>}
-                                <span
-                                  className="morph-part"
-                                  style={{ cursor: 'pointer' }}
-                                  onClick={(ev) => {
-                                    ev.stopPropagation();
-                                    onCommitSearch(query.trim());
-                                    onSelectEntry(entry);
-                                  }}
-                                >
-                                  {formatPronunciation(entry, pronunciation)}
-                                </span>
-                                <span className="morph-role" style={{ direction: 'rtl', fontFamily: 'var(--font-ar)' }}>
-                                  {getDisplayArabic(entry, showTashkeel)}
-                                </span>
-                              </span>
-                            ))
-                          ) : (
-                            <span className="morph-role">No match</span>
-                          )}
-                        </div>
-                      </div>
-                      {top ? (
-                        <div className="breakdown-ar">
-                          {getDisplayArabic(top, showTashkeel)}
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
+                      <span className="word-group-word">
+                        {grp.word}
+                        {grp.matchedVia ? (
+                          <span className="word-group-via"> → {grp.matchedVia}</span>
+                        ) : null}
+                      </span>
+                      <span className="word-group-all">
+                        See all
+                        <ChevronRight size={14} />
+                      </span>
+                    </button>
+                    {grp.entries.length > 0 ? (
+                      grp.entries.map((entry) => (
+                        <EntryRow
+                          key={entry.i}
+                          entry={entry}
+                          selected={selectedId === entry.i}
+                          bookmarked={bookmarks.has(entry.i)}
+                          playingId={playingId}
+                          pronunciation={pronunciation}
+                          showTashkeel={showTashkeel}
+                          onSelect={(e) => {
+                            onCommitSearch(query.trim());
+                            onSelectEntry(e);
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <div className="word-group-empty">No match</div>
+                    )}
+                  </div>
+                ))}
               </div>
             )}
 

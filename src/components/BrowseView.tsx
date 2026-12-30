@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ChevronRight, GraduationCap, Search, X } from 'lucide-react';
+import { uniqueWords } from '../lib/sameWords';
 import type { PronunciationStyle, RawEntry, Topic } from '../lib/types';
 import { EntryRow } from './EntryRow';
 
@@ -46,7 +47,10 @@ export function BrowseView({
 
   const topicEntries = useMemo(() => {
     if (activeTopicId === null) return [];
-    const list = entries.filter((e) => e.t === activeTopicId);
+    const list = uniqueWords(
+      entries.filter((e) => e.t === activeTopicId),
+      (e) => e.i
+    );
     const q = entryFilter.trim().toLowerCase();
     if (!q) return list;
     return list.filter(

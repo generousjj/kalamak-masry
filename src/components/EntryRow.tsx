@@ -66,12 +66,6 @@ export function EntryRow({
       <div className="entry-row-left">
         <div className="entry-row-en">
           {entry.e}
-          {entry.sn ? (
-            <span style={{ color: 'var(--ink-muted)', fontSize: 12, fontWeight: 400 }}>
-              {' '}
-              ({entry.sn})
-            </span>
-          ) : null}
         </div>
         <div className="entry-row-sub">
           {pron ? <span className="entry-row-pron">{pron}</span> : null}
@@ -96,8 +90,7 @@ export function EntryRow({
         {hasAudio && (
           <button
             type="button"
-            className={`icon-btn${isPlaying ? ' playing' : ''}`}
-            style={{ width: 28, height: 28, opacity: isPlaying ? 1 : 0.55 }}
+            className={`icon-btn entry-row-play${isPlaying ? ' playing' : ''}`}
             aria-label={`Play pronunciation for ${entry.e}`}
             onClick={(e) => {
               e.stopPropagation();
@@ -105,7 +98,7 @@ export function EntryRow({
               else void audioManager.play(entry);
             }}
           >
-            <Volume2 size={15} />
+            <Volume2 size={16} />
           </button>
         )}
       </div>

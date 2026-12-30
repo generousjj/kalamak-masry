@@ -22,6 +22,7 @@ import { EXTRA_MEANINGS, MASRY_CORE_ENTRIES } from './data/masryCore';
 import { formatRawRomanization } from './lib/arabic';
 import { audioManager } from './lib/audio';
 import type { MorphemeAnalysis } from './lib/morphology';
+import { mainWordId, prepareEntries, sameWordIds, studyIds } from './lib/sameWords';
 import { DictionaryIndex } from './lib/search';
 import { isCardDue, reviewCard, type ReviewGrade } from './lib/srs';
 import {
@@ -312,16 +313,18 @@ export function App() {
           };
         });
         const linkedExtras = attachCuratedExamples(MASRY_EXTRA_ENTRIES);
-        const mergedEntries = [
+        const mergedEntries = prepareEntries([
           ...hydratedBase,
           ...linkedExtras,
           ...MASRY_CORE_ENTRIES,
           ...MASRY_EXTRA_EXAMPLES,
-        ].map((e) => (EXTRA_MEANINGS[e.i] ? { ...e, x: EXTRA_MEANINGS[e.i] } : e));
-        const topicCounts = new Map<number, number>();
+        ].map((e) => (EXTRA_MEANINGS[e.i] ? { ...e, x: EXTRA_MEANINGS[e.i] } : e)));
+        const topicWords = new Map<number, Set<number>>();
         for (const e of mergedEntries) {
-          topicCounts.set(e.t, (topicCounts.get(e.t) || 0) + 1);
+          const words = topicWords.get(e.t) ?? new Set<number>();
+          topicWords.set(e.t, words.add(mainWordId(e.i)));
         }
+        const topicCounts = new Map([...topicWords].map(([t, words]) => [t, words.size]));
         const mergedTopics = [
           ...dict.topics.map((t) => ({ ...t, count: topicCounts.get(t.id) ?? t.count })),
           { ...SLANG_TOPIC, count: topicCounts.get(SLANG_TOPIC.id) ?? 0 },
@@ -464,7 +467,8 @@ export function App() {
     [data]
   );
 
-  const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
+  // A word counts as saved whichever copy of it was bookmarked
+  const bookmarkSet = useMemo(() => new Set(bookmarks.flatMap(sameWordIds)), [bookmarks]);
 
   const dueCount = useMemo(() => {
     const now = Date.now();
@@ -518,8 +522,9 @@ export function App() {
   const handleToggleBookmark = useCallback(
     (id: number) => {
       setBookmarks((prev) => {
-        const exists = prev.includes(id);
-        const next = exists ? prev.filter((x) => x !== id) : [id, ...prev];
+        const copies = sameWordIds(id);
+        const exists = prev.some((x) => copies.includes(x));
+        const next = exists ? prev.filter((x) => !copies.includes(x)) : [id, ...prev];
         void kvSet('bookmarks', next);
         showToast(exists ? 'Removed bookmark' : 'Saved to bookmarks');
         return next;
@@ -646,11 +651,11 @@ export function App() {
       navigateTo({
         tab: 'study',
         deckLabel: topic?.name || 'Topic Deck',
-        deckEntryIds: ids,
+        deckEntryIds: studyIds(ids, srs),
         mobileDetailOpen: false,
       });
     },
-    [data, navigateTo]
+    [data, navigateTo, srs]
   );
 
   const handleStudyIds = useCallback(
@@ -658,11 +663,11 @@ export function App() {
       navigateTo({
         tab: 'study',
         deckLabel: label,
-        deckEntryIds: entryIds,
+        deckEntryIds: studyIds(entryIds, srs),
         mobileDetailOpen: false,
       });
     },
-    [navigateTo]
+    [navigateTo, srs]
   );
 
   const handleStudySingle = useCallback(
@@ -670,11 +675,11 @@ export function App() {
       navigateTo({
         tab: 'study',
         deckLabel: 'Quick Review',
-        deckEntryIds: [entry.i],
+        deckEntryIds: studyIds([entry.i], srs),
         mobileDetailOpen: false,
       });
     },
-    [navigateTo]
+    [navigateTo, srs]
   );
 
   const handleStartDeck = useCallback(
@@ -685,10 +690,10 @@ export function App() {
       }
       navigateTo({
         deckLabel: deck.label,
-        deckEntryIds: deck.entryIds,
+        deckEntryIds: studyIds(deck.entryIds, srs),
       });
     },
-    [handleBack, navigateTo]
+    [handleBack, navigateTo, srs]
   );
 
   const handleTapWord = useCallback(
@@ -789,7 +794,7 @@ export function App() {
       entry={selectedEntry}
       index={index}
       bookmarked={bookmarkSet.has(selectedEntry.i)}
-      srsCard={srs[String(selectedEntry.i)]}
+      srsCard={srs[String(studyIds([selectedEntry.i], srs)[0])]}
       playingId={playingId}
       pronunciation={settings.pronunciation}
       showTashkeel={settings.showTashkeel}

@@ -34,3 +34,7 @@ Dictionary entries, romanizations, topic categories, and audio recordings origin
 Entries in `src/data/masryCore.ts` are curated additions cross-checked against, and in part drawn from, [Wiktionary](https://en.wiktionary.org/wiki/Category:Egyptian_Arabic_lemmas)'s Egyptian Arabic entries (CC BY-SA 4.0, via [kaikki.org](https://kaikki.org)), with usage evidence from [ArzEn-MultiGenre](https://doi.org/10.17632/6k97jty9xg.3) (Rania Al-Sabbagh, CC BY 4.0), the [Egyptian Arabic Wikipedia corpus](https://github.com/motazsaad/egy-arb-dialect-id) (Motaz Saad, CC BY-SA 4.0) and [wordfreq](https://pypi.org/project/wordfreq/). Words those sources did not cover were looked up in [Lisaan Masry](https://www.lisaanmasry.org/) (© 2007-2020 Mike Green) or checked against dialectal lines in [FineWeb2 Egyptian Arabic](https://huggingface.co/datasets/Omartificial-Intelligence-Space/FineWeb2-Egyptian-Arabic) (ODC-By). Each row records which sources support it.
 
 Read Aloud checks pronunciation in the browser with OpenAI's [Whisper](https://github.com/openai/whisper) tiny model, as [converted for ONNX](https://huggingface.co/onnx-community/whisper-tiny) and run by [Transformers.js](https://github.com/huggingface/transformers.js). It is downloaded from Hugging Face once, on request; recordings never leave the device.
+
+## Planned
+
+- Computer-generated Egyptian voice clips, labelled as such, for the ~2,200 words without recordings. Start with 10 samples for review.
