@@ -317,7 +317,8 @@ export function SettingsView({
             </div>
             <div className="settings-row-desc">
               Added words were cross-checked with Wiktionary (CC BY-SA), ArzEn-MultiGenre by Rania
-              Al-Sabbagh (CC BY 4.0) and an Egyptian Arabic Wikipedia corpus (CC BY-SA 4.0).
+              Al-Sabbagh (CC BY 4.0), an Egyptian Arabic Wikipedia corpus (CC BY-SA 4.0), FineWeb2
+              (ODC-By) and Lisaan Masry (www.lisaanmasry.org, © 2007-2020 Mike Green).
             </div>
             <a
               href={data.meta.sourceUrl}
