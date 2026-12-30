@@ -196,3 +196,37 @@ export function tokenizeArabicSentence(text: string): string[] {
 export function cleanToken(token: string): string {
   return token.replace(/^[^\u0621-\u064A\u064B-\u065F]+|[^\u0621-\u064A\u064B-\u065F]+$/g, '');
 }
+
+/**
+ * Compare whole phrases regardless of how casual Franco splits and spells them:
+ * drops the article (il/el/al, assimilated or not) and all spaces, so
+ * "sabah el kheir", "saba7 elkher" and "sabaa7 ilkher" share one key.
+ */
+export function phraseKey(text: string): string {
+  return normalizeLoose(
+    normalizeLatin(text.replace(/-l(?=[^aeiouāīūēōáíúéó\s])/g, ' '))
+      .replace(/\b2/g, '')
+      .replace(/\balla+hu?\b/g, 'alla')
+      .replace(/\b([bf])[ie]l(?: |(?=[tdszrn]))/g, '$1i')
+      .replace(/q/g, '')
+      .replace(/\b[iea]([tdszrn]) (?=\1)/g, '')
+      .replace(/\b[iea]([tdszrn])(?=\1)/g, '')
+      .replace(/\b[iea]sh ?(?=sh)/g, '')
+      .replace(/\b[iea]l(?: |(?=[^aeiou\s]\w{2}))/g, '')
+      .replace(/7/g, 'h')
+  )
+    .replace(/ /g, '')
+    .replace(/([a-z])\1+/g, '$1')
+    .replace(/(?:sh)+/g, 'sh');
+}
+
+/** Consonants of a `phraseKey`, for matching phrases whose vowels are written differently. */
+export function phraseSkeleton(key: string): string {
+  return key
+    .replace(/sh/g, 'S')
+    .replace(/kh/g, 'X')
+    .replace(/gh/g, 'G')
+    .replace(/j/g, 'g')
+    .replace(/[aeiou]/g, '')
+    .replace(/(.)\1+/g, '$1');
+}

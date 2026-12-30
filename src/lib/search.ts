@@ -5,16 +5,21 @@ import {
   normalizeArabic,
   normalizeLatin,
   normalizeLoose,
+  phraseKey,
+  phraseSkeleton,
 } from './arabic';
 import {
   analyzeWord,
   breakDownPhrase,
   type MorphemeAnalysis,
+  type Closeness,
   type PhraseBreakdown,
+  type VerbForm,
 } from './morphology';
 import { mainWordId, sameWordIds } from './sameWords';
 import { ENGLISH_STOP_WORDS, getEnglishBaseForms, getEnglishSynonyms } from './synonyms';
 import type { RawEntry, Topic } from './types';
+import { generateVerbConjugation } from './verbConjugation';
 
 interface IndexedEntry {
   entry: RawEntry;
@@ -42,6 +47,8 @@ interface IndexedEntry {
   plRoLoose: string;
   plRoSkel: string;
   topicLower: string;
+  /** Spacing- and article-free pronunciations */
+  phraseKeys: { key: string; skel: string }[];
 }
 
 export interface SearchResult {
@@ -96,6 +103,79 @@ const COMMON_ENGLISH_WORDS = new Set([
   'clothes', 'cookie', 'cookies', 'biscuit', 'outfit', 'charger', 'phone', 'bag',
 ]);
 
+/** Which entry a breakdown shows when several are spelled alike: Egypt (not Cairo), work (not business) */
+const PREFERRED_STEMS = new Set([3273, 1302, 3274]);
+
+const lightLatin = (t: string) =>
+  normalizeLatin(t).replace(/\b2/g, '').replace(/7/g, 'h').replace(/5/g, 'kh').replace(/([a-z])\1+/g, '$1');
+
+const TENSE_NAMES: Record<string, string> = {
+  past: 'past',
+  present: 'present',
+  future: 'future',
+  negPast: 'past, not',
+  negPres: 'present, not',
+  imperative: 'command',
+};
+
+const SAY = 4433;
+
+function buildVerbForms(entries: RawEntry[]) {
+  const latin = new Map<string, VerbForm>();
+  const loose = new Map<string, VerbForm>();
+  const ar = new Map<string, VerbForm>();
+  const add = (map: Map<string, VerbForm>, key: string, form: VerbForm) => {
+    if (key.length >= 3 && !map.has(key)) map.set(key, form);
+  };
+  // Verbs with example sentences first: they are the common ones when forms collide
+  const verbs = entries
+    .filter((e) => e.k === 'v')
+    .sort(
+      (a, b) =>
+        // قلت is "I said", not "she fried"
+        Number(b.i === SAY) - Number(a.i === SAY) ||
+        // Unvowelled هقدر is far more often 2idir than 2addar
+        Number(a.a.includes('ّ')) - Number(b.a.includes('ّ')) ||
+        (b.ex?.length ?? 0) - (a.ex?.length ?? 0) ||
+        a.i - b.i
+    );
+  for (const entry of verbs) {
+    for (const tense of generateVerbConjugation(entry, 'franco')?.tenses ?? []) {
+      for (const row of tense.rows) {
+        const who = row.pronoun.replace(/\s*\([^)]*\)/, '');
+        const form = { entry, label: `${who} · ${TENSE_NAMES[tense.id] ?? tense.id}` };
+        const addLatin = (t: string, f = form) => {
+          add(latin, normalizeLatin(t), f);
+          add(loose, normalizeLoose(t), f);
+        };
+        addLatin(row.ro);
+        if (tense.id === 'negPres') addLatin(row.ro.replace(/^mab/, 'ma'));
+        add(ar, normalizeArabic(row.arPlain), form);
+        if (tense.id === 'negPres') add(ar, normalizeArabic(row.arPlain.replace(/^ماب/, 'ما')), form);
+        if (tense.id.startsWith('neg')) add(ar, normalizeArabic(row.arPlain.replace(/^ما/, 'م')), form);
+        if (tense.id === 'present') {
+          // Casual spelling drops the vowel (bt7ebb), and the bare form follows
+          // 3aayiz, laazim, mumkin... (3aayiz aroo7)
+          const bare = { entry, label: who };
+          const m = row.ro.match(/^bi([tyn])(.+)$/);
+          if (m) {
+            addLatin(`b${m[1]}${m[2]}`);
+            addLatin(`${m[1]}i${m[2]}`, bare);
+            addLatin(`${m[1]}${m[2]}`, bare);
+          } else if (row.ro.startsWith('ba')) {
+            addLatin(row.ro.slice(1), bare);
+          }
+          if (row.arPlain.startsWith('ب')) {
+            const rest = row.arPlain.slice(1);
+            add(ar, normalizeArabic(who === 'I' && !rest.startsWith('ا') ? `ا${rest}` : rest), bare);
+          }
+        }
+      }
+    }
+  }
+  return { latin, loose, ar };
+}
+
 export class DictionaryIndex {
   private items: IndexedEntry[] = [];
   private byId = new Map<number, RawEntry>();
@@ -103,6 +183,9 @@ export class DictionaryIndex {
   private byLatinExact = new Map<string, RawEntry[]>();
   private byLatinLoose = new Map<string, RawEntry[]>();
   private byLatinSkel = new Map<string, RawEntry[]>();
+  private byPhrase = new Map<string, RawEntry[]>();
+  private byArTight = new Map<string, RawEntry[]>();
+  private verbForms: { latin: Map<string, VerbForm>; loose: Map<string, VerbForm>; ar: Map<string, VerbForm> } | null = null;
   private allEnglishWords = new Set<string>();
   private topicsById = new Map<number, Topic>();
 
@@ -135,6 +218,18 @@ export class DictionaryIndex {
       const topicLower = this.topicsById.get(entry.t)?.name.toLowerCase() || '';
 
       const latinForms = splitForms(entry.r, entry.f);
+      // Commas separate alternatives in word entries but are punctuation in sentences
+      const isPhrase = roNorm.includes(' ') || entry.k === 's';
+      const phraseKeys = [
+        ...new Set(
+          (entry.k === 's' ? [entry.r, entry.f] : latinForms)
+            // ق is 2 or q in Franco, and k in English-style spelling
+            .flatMap((f) => (f ? [f, f.replace(/q/g, 'k')] : []))
+            .map(phraseKey)
+        ),
+      ]
+        .filter(Boolean)
+        .map((key) => ({ key, skel: isPhrase ? phraseSkeleton(key) : '' }));
 
       this.items.push({
         entry,
@@ -162,7 +257,16 @@ export class DictionaryIndex {
         plRoLoose,
         plRoSkel,
         topicLower,
+        phraseKeys,
       });
+
+      if (isPhrase) {
+        for (const { key } of phraseKeys) {
+          this.byPhrase.set(key, [...(this.byPhrase.get(key) ?? []), entry]);
+        }
+        const tightAr = arNorm.replace(/ /g, '');
+        this.byArTight.set(tightAr, [...(this.byArTight.get(tightAr) ?? []), entry]);
+      }
 
       // Exact lookup maps for word-tap popup and morphological segmenter
       if (entry.k !== 's' && arNorm) {
@@ -219,6 +323,8 @@ export class DictionaryIndex {
     if (!list || list.length === 0) return null;
     const GRAMMAR_TOPICS = new Set([0, 51, 52, 53, 54, 55]);
     const sorted = [...list].sort((a, b) => {
+      const pref = Number(PREFERRED_STEMS.has(b.i)) - Number(PREFERRED_STEMS.has(a.i));
+      if (pref) return pref;
       const aGram = GRAMMAR_TOPICS.has(a.t) && a.k !== 's' ? 1 : 0;
       const bGram = GRAMMAR_TOPICS.has(b.t) && b.k !== 's' ? 1 : 0;
       if (bGram !== aGram) return bGram - aGram;
@@ -232,21 +338,51 @@ export class DictionaryIndex {
   }
 
   /** Exact stem lookup used by the morphological analyzer. */
-  findExactStem = (stem: string, isAr: boolean): RawEntry | null => {
+  findExactStem = (stem: string, isAr: boolean, how: Closeness = 'loose'): RawEntry | null => {
     if (!stem) return null;
+    if (stem.includes(' ')) {
+      const hit = isAr
+        ? this.byArTight.get(normalizeArabic(stem).replace(/ /g, ''))
+        : this.byPhrase.get(phraseKey(stem));
+      if (hit) return this.pickBest(hit);
+    }
     if (isAr) {
       const norm = normalizeArabic(stem);
       return this.pickBest(this.byArExact.get(norm));
     }
     const ln = normalizeLatin(stem);
     const exact = this.pickBest(this.byLatinExact.get(ln));
-    if (exact) return exact;
+    if (exact || how === 'strict') return exact;
     const loose = normalizeLoose(stem);
     if (loose.length >= 2) {
-      const lh = this.pickBest(this.byLatinLoose.get(loose));
+      // Several words can share a loose key (saba7 / saba2): keep the closest spelling
+      const close = (r: string) =>
+        Math.min(...r.split(',').map((f) => boundedEditDistance(lightLatin(f), lightLatin(stem), 6)));
+      const list = (this.byLatinLoose.get(loose) ?? []).map((e) => ({ e, d: close(e.r ?? '') }));
+      const min = Math.min(...list.map((x) => x.d));
+      const lh = this.pickBest(list.filter((x) => x.d === min).map((x) => x.e));
       if (lh) return lh;
     }
+    // Vowels are what casual spelling varies most: floos / filoos
+    if (how === 'near' && loose.length >= 4) {
+      const near = (this.byLatinSkel.get(consonantSkeleton(stem)) ?? []).filter((e) =>
+        (e.r ?? '')
+          .split(',')
+          .some((f) => boundedEditDistance(normalizeLoose(f), loose, 1) <= 1)
+      );
+      return this.pickBest(near);
+    }
     return null;
+  };
+
+  /** Which verb a conjugated form belongs to. Tables are built on first use. */
+  findVerbForm = (word: string, isAr: boolean, how: Closeness = 'loose'): VerbForm | null => {
+    if (word.length < 3) return null;
+    this.verbForms ??= buildVerbForms(this.items.map((it) => it.entry));
+    const f = this.verbForms;
+    if (isAr) return f.ar.get(normalizeArabic(word)) ?? null;
+    const strict = f.latin.get(normalizeLatin(word)) ?? null;
+    return strict || how === 'strict' ? strict : f.loose.get(normalizeLoose(word)) ?? null;
   };
 
   /**
@@ -314,7 +450,16 @@ export class DictionaryIndex {
     if (!q || q.length < 2) return null;
 
     const isAr = hasArabic(q);
-    if (!isAr) {
+    const isMulti = /\s/.test(q);
+    const isKnownPhrase =
+      isMulti &&
+      (isAr
+        ? this.byArTight.has(normalizeArabic(q).replace(/ /g, ''))
+        : this.byPhrase.has(phraseKey(q)));
+    if (!isAr && !isKnownPhrase) {
+      // A phrase the dictionary answers in English needs no Arabic breakdown
+      const sense = normalizeSense(q);
+      if (this.items.some((it) => it.enSenses.has(sense) || it.extraSenses.has(sense))) return null;
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
       const hasFrancoDigit = /[2356789]/.test(q);
       if (!hasFrancoDigit) {
@@ -334,7 +479,7 @@ export class DictionaryIndex {
       }
     }
 
-    const breakdown = breakDownPhrase(q, this.findExactStem);
+    const breakdown = breakDownPhrase(q, this.findExactStem, this.findVerbForm);
     return breakdown.hasUsefulBreakdown ? breakdown : null;
   }
 
@@ -371,6 +516,12 @@ export class DictionaryIndex {
 
         if (it.arNorm === qNorm || (it.arNoAl === qNoAl && it.arNoAl.length > 0)) {
           score = 1000;
+          matchType = 'exact';
+        } else if (
+          qNorm.includes(' ') !== it.arNorm.includes(' ') &&
+          it.arNorm.replace(/ /g, '') === qNorm.replace(/ /g, '')
+        ) {
+          score = 960;
           matchType = 'exact';
         } else if (it.plNorm && it.plNorm === qNorm) {
           score = 920;
@@ -431,6 +582,10 @@ export class DictionaryIndex {
       const qLoose = normalizeLoose(q);
       const qSkel = consonantSkeleton(q);
       const qSense = normalizeSense(q);
+      const qPhrase = phraseKey(q);
+      const isMulti = /\s/.test(q);
+      const qPhraseSkel = phraseSkeleton(qPhrase);
+      const phraseEdits = Math.min(3, Math.floor(qPhrase.length / 4));
       const qPadded = ` ${englishWords(q).join(' ')} `;
       const matchEn = lang !== 'ar';
       const matchAr = lang !== 'en';
@@ -579,6 +734,23 @@ export class DictionaryIndex {
           }
         }
 
+        // The whole phrase in casual Franco: "sabah el kheir", "kol sana wenta tayeb"
+        if (matchAr && qPhrase.length >= (isMulti ? 3 : 5) && (isMulti || it.roNorm.includes(' '))) {
+          for (const { key, skel } of it.phraseKeys) {
+            const same = key === qPhrase;
+            if (same && !skel && key.length < (/^[iea]l\s/i.test(q) ? 3 : 5)) continue;
+            if (!same && (qPhraseSkel.length < 2 || skel !== qPhraseSkel)) continue;
+            const d = same ? 0 : boundedEditDistance(qPhrase, key, phraseEdits);
+            if (d > (qPhraseSkel.length < 3 ? Math.min(1, phraseEdits) : phraseEdits)) continue;
+            const s = (same ? 940 : 890 - d * 10) + (it.entry.k === 's' ? 90 : 0);
+            if (s > score) {
+              score = s;
+              matchType = 'exact';
+              matchNote = undefined;
+            }
+          }
+        }
+
         // Phonetic consonant-skeleton & fuzzy edit-distance approximations across ALL words
         if (score === 0 && !qLower.includes(' ') && it.entry.k !== 's') {
           if (
@@ -704,7 +876,7 @@ export class DictionaryIndex {
 
   /** Lookup a tapped Arabic token from inside an example sentence with full morphology info. */
   lookupWordWithMorphology(token: string): { analysis: MorphemeAnalysis; matches: RawEntry[] } {
-    const analysis = analyzeWord(token, this.findExactStem);
+    const analysis = analyzeWord(token, this.findExactStem, this.findVerbForm);
     const matches = this.lookupWordToken(token);
     if (analysis.entry && !matches.some((m) => m.i === analysis.entry!.i)) {
       matches.unshift(analysis.entry);

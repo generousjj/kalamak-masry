@@ -3,7 +3,7 @@ import { ChevronRight, Clock, Search, Shuffle, Volume2, X } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic, hasArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
 import type { MorphemeAnalysis } from '../lib/morphology';
-import type { DictionaryIndex, SearchLang } from '../lib/search';
+import type { DictionaryIndex, SearchLang, SearchResult } from '../lib/search';
 import type { PronunciationStyle, RawEntry, Topic } from '../lib/types';
 import { EntryRow } from './EntryRow';
 
@@ -174,6 +174,7 @@ export function SearchView({
                   <span className={`morph-part${useAr ? ' ar' : ''}`}>
                     {useAr ? ar : pron || seg.original}
                   </span>
+                  {seg.verbForm && <span className="morph-role"> ({seg.verbForm})</span>}
                   {seg.suffixes.map((s, i) => (
                     <span key={`s-${i}`}>
                       <span className="morph-plus"> + </span>
@@ -192,6 +193,30 @@ export function SearchView({
       </div>
     );
   };
+
+  const renderResult = ({ entry, matchNote }: SearchResult) => (
+    <EntryRow
+      key={entry.i}
+      entry={entry}
+      selected={selectedId === entry.i}
+      bookmarked={bookmarks.has(entry.i)}
+      playingId={playingId}
+      pronunciation={pronunciation}
+      showTashkeel={showTashkeel}
+      matchNote={matchNote}
+      onSelect={(e) => {
+        onCommitSearch(query.trim());
+        onSelectEntry(e);
+      }}
+    />
+  );
+
+  // A known phrase (تحيا مصر) is answered first, then explained word by word
+  const phraseFirst = Boolean(
+    breakdown?.hasUsefulBreakdown &&
+      /\s/.test(query.trim()) &&
+      results[0]?.matchType === 'exact'
+  );
 
   const showResultsHeader = query.trim().length > 0;
 
@@ -307,6 +332,8 @@ export function SearchView({
       >
         {query.trim() ? (
           <>
+            {phraseFirst && <div className="entry-list">{renderResult(results[0])}</div>}
+
             {breakdown && breakdown.hasUsefulBreakdown && (
               <div className="breakdown-block" id="phrase-breakdown">
                 <div className="breakdown-header">
@@ -386,24 +413,9 @@ export function SearchView({
                     : `Searching ${lang === 'en' ? 'English' : 'Arabic'} only. Switch to “Both languages” to see more.`}
                 </div>
               </div>
-            ) : results.length > 0 ? (
+            ) : results.length > (phraseFirst ? 1 : 0) ? (
               <div className="entry-list">
-                {results.map(({ entry, matchNote }) => (
-                  <EntryRow
-                    key={entry.i}
-                    entry={entry}
-                    selected={selectedId === entry.i}
-                    bookmarked={bookmarks.has(entry.i)}
-                    playingId={playingId}
-                    pronunciation={pronunciation}
-                    showTashkeel={showTashkeel}
-                    matchNote={matchNote}
-                    onSelect={(e) => {
-                      onCommitSearch(query.trim());
-                      onSelectEntry(e);
-                    }}
-                  />
-                ))}
+                {results.slice(phraseFirst ? 1 : 0).map(renderResult)}
               </div>
             ) : null}
           </>

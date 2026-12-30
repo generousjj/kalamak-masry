@@ -1,6 +1,12 @@
 import { hasArabic, normalizeArabic, normalizeLatin, normalizeLoose } from './arabic';
 import type { RawEntry } from './types';
 
+/** A conjugated verb form, e.g. ba7ibb → 7abb, "I · present". */
+export interface VerbForm {
+  entry: RawEntry;
+  label: string;
+}
+
 export interface Affix {
   form: string;
   label: string;
@@ -21,6 +27,8 @@ export interface MorphemeAnalysis {
   entry: RawEntry | null;
   core: CoreLexeme | null;
   isAffixed: boolean;
+  /** Set when the word is a conjugated verb: who and when */
+  verbForm?: string;
 }
 
 export interface PhraseBreakdown {
@@ -35,6 +43,19 @@ export interface PhraseBreakdown {
  * stems that aren't standalone headwords in the ECAV deck.
  */
 const CORE_WORDS: { keys: string[]; arKeys: string[]; lex: CoreLexeme }[] = [
+  { keys: ['ta7ya', 'te7ya'], arKeys: ['تحيا'], lex: { ar: 'تَحْيا', fr: 'ta7ya', en: 'long live' } },
+  { keys: ['kheir', 'kher', 'khair', '5eir'], arKeys: ['خير'], lex: { ar: 'خِير', fr: 'kheer', en: 'good, goodness' } },
+  { keys: ['saba7', 'sabah'], arKeys: ['صباح'], lex: { ar: 'صَباح', fr: 'sabaa7', en: 'morning' } },
+  { keys: ['feek', 'fik'], arKeys: ['فيك'], lex: { ar: 'فيك', fr: 'feek', en: 'in you' } },
+  { keys: ['fel', 'fil'], arKeys: [], lex: { ar: 'في الـ', fr: 'fi -l', en: 'in the' } },
+  { keys: ['bel', 'bil'], arKeys: [], lex: { ar: 'بالـ', fr: 'bi -l', en: 'with the, by' } },
+  { keys: ['khalas', 'khalaas', '5alas'], arKeys: ['خلاص'], lex: { ar: 'خَلاص', fr: 'khalaas', en: 'enough; okay; done' } },
+  { keys: ['ma3rafsh'], arKeys: ['معرفش'], lex: { ar: 'مَعْرَفْش', fr: 'ma3rafsh', en: "I don't know" } },
+  { keys: ['ma'], arKeys: [], lex: { ar: 'ما', fr: 'ma', en: 'not (with -sh)' } },
+  { keys: ['ma3aya', 'ma3aaya'], arKeys: ['معايا'], lex: { ar: 'مَعايا', fr: 'ma3aaya', en: 'with me' } },
+  { keys: ['akhoya', 'akhouya', '2akhuya'], arKeys: ['اخويا'], lex: { ar: 'أَخويا', fr: '2akhooya', en: 'my brother' } },
+  { keys: ['gdeed', 'gdid', 'gedid'], arKeys: ['جديد'], lex: { ar: 'جِديد', fr: 'gideed', en: 'new' } },
+  { keys: ['il', 'el', 'al'], arKeys: ['ال'], lex: { ar: 'الـ', fr: 'il', en: 'the' } },
   { keys: ['3ala', 'ala'], arKeys: ['علي', 'على'], lex: { ar: 'عَلى', fr: '3ala', en: 'on, upon, at' } },
   { keys: ['mihl', 'mahl', 'mehl'], arKeys: ['مهل'], lex: { ar: 'مِهْل', fr: 'mihl', en: 'ease, slowness, patience' } },
   { keys: ['bita3', 'beta3', 'bta3', 'btaa3'], arKeys: ['بتاع'], lex: { ar: 'بِتاع', fr: 'bitaa3', en: 'of, belonging to (m.)' } },
@@ -60,7 +81,7 @@ const CORE_WORDS: { keys: string[]; arKeys: string[]; lex: CoreLexeme }[] = [
   { keys: ['leh', 'le', 'leih'], arKeys: ['ليه'], lex: { ar: 'لِيه', fr: 'leeh', en: 'why' } },
   { keys: ['imta', 'emta'], arKeys: ['امتي', 'امتى'], lex: { ar: 'إمْتى', fr: 'imta', en: 'when' } },
   { keys: ['eh', '2eh', '2eih', 'eih'], arKeys: ['ايه'], lex: { ar: 'إيه', fr: '2eeh', en: 'what' } },
-  { keys: ['meen', 'min'], arKeys: ['مين'], lex: { ar: 'مين', fr: 'meen', en: 'who' } },
+  { keys: ['meen'], arKeys: ['مين'], lex: { ar: 'مين', fr: 'meen', en: 'who' } },
   { keys: ['giddan', 'geddan'], arKeys: ['جدا'], lex: { ar: 'جِدّاً', fr: 'giddan', en: 'very' } },
   { keys: ['khales', 'khalis', '5ales'], arKeys: ['خالص'], lex: { ar: 'خالِص', fr: 'khaalis', en: 'very; at all' } },
   { keys: ['shwayya', 'shwaya', 'shwya'], arKeys: ['شويه'], lex: { ar: 'شُوَيّة', fr: 'shuwayya', en: 'a little, a bit' } },
@@ -70,7 +91,7 @@ const CORE_WORDS: { keys: string[]; arKeys: string[]; lex: CoreLexeme }[] = [
   { keys: ['yalla'], arKeys: ['يلا', 'يالله'], lex: { ar: 'يَلّا', fr: 'yalla', en: "let's go, come on" } },
   { keys: ['tayyib', 'tayeb', 'tab'], arKeys: ['طيب', 'طب'], lex: { ar: 'طَيِّب', fr: 'tayyib', en: 'okay, well' } },
   { keys: ['kul', 'kull'], arKeys: ['كل'], lex: { ar: 'كُلّ', fr: 'kull', en: 'every, all' } },
-  { keys: ['gheer', 'gher', '3eer', '5eer'], arKeys: ['غير'], lex: { ar: 'غِير', fr: 'gheer', en: 'other than, without' } },
+  { keys: ['gheer', 'gher', 'gheir'], arKeys: ['غير'], lex: { ar: 'غِير', fr: 'gheer', en: 'other than, without' } },
   { keys: ['gowa', 'guwwa'], arKeys: ['جوه', 'جوا'], lex: { ar: 'جُوّه', fr: 'guwwa', en: 'inside' } },
   { keys: ['barra'], arKeys: ['بره', 'برا'], lex: { ar: 'بَرّه', fr: 'barra', en: 'outside' } },
   { keys: ['fok', 'fo2', 'foo2'], arKeys: ['فوق'], lex: { ar: 'فُوق', fr: 'foo2', en: 'above, up' } },
@@ -82,7 +103,7 @@ const CORE_WORDS: { keys: string[]; arKeys: string[]; lex: CoreLexeme }[] = [
   { keys: ['3ayiz', '3ayez', '3awez', 'ayiz', 'ayez'], arKeys: ['عايز', 'عاوز'], lex: { ar: 'عايِز', fr: '3aayiz', en: 'wanting, want (m.)' } },
   { keys: ['3ayza', '3awza', 'ayza'], arKeys: ['عايزه', 'عاوزه'], lex: { ar: 'عايْزة', fr: '3aayza', en: 'wanting, want (f.)' } },
   { keys: ['3aref', '3arif', 'aref'], arKeys: ['عارف'], lex: { ar: 'عارِف', fr: '3aarif', en: 'knowing, know (m.)' } },
-  { keys: ['raye7', 'rayi7', 'ra7'], arKeys: ['رايح'], lex: { ar: 'رايِح', fr: 'raayi7', en: 'going (m.)' } },
+  { keys: ['raye7', 'rayi7'], arKeys: ['رايح'], lex: { ar: 'رايِح', fr: 'raayi7', en: 'going (m.)' } },
   { keys: ['momkin', 'mumkin'], arKeys: ['ممكن'], lex: { ar: 'مُمْكِن', fr: 'mumkin', en: 'possible; can/may' } },
   { keys: ['lazim', 'lazem'], arKeys: ['لازم'], lex: { ar: 'لازِم', fr: 'laazim', en: 'must, have to' } },
   { keys: ['7aga', 'haga'], arKeys: ['حاجه'], lex: { ar: 'حاجة', fr: '7aaga', en: 'thing, something' } },
@@ -107,12 +128,19 @@ const CORE_WORDS: { keys: string[]; arKeys: string[]; lex: CoreLexeme }[] = [
 ];
 
 const CORE_BY_LATIN = new Map<string, CoreLexeme>();
+const CORE_BY_LOOSE = new Map<string, CoreLexeme>();
 const CORE_BY_AR = new Map<string, CoreLexeme>();
+
+/** Function words that always beat a same-sounding dictionary word (ya "oh", not "yuck") */
+const GLUE = new Set(['يا', 'و', 'في', 'مِن', 'الـ', 'ده', 'دي', 'اللي', 'عَلى', 'صَباح', 'خِير', 'في الـ', 'بالـ']);
 
 for (const item of CORE_WORDS) {
   for (const k of item.keys) {
-    CORE_BY_LATIN.set(normalizeLoose(k), item.lex);
-    CORE_BY_LATIN.set(normalizeLatin(k), item.lex);
+    // Earlier rows win, so e.g. "min" stays "from" and not "meen"
+    const strict = normalizeLatin(k);
+    const loose = normalizeLoose(k);
+    if (!CORE_BY_LATIN.has(strict)) CORE_BY_LATIN.set(strict, item.lex);
+    if (!CORE_BY_LOOSE.has(loose)) CORE_BY_LOOSE.set(loose, item.lex);
   }
   for (const ak of item.arKeys) {
     CORE_BY_AR.set(normalizeArabic(ak), item.lex);
@@ -132,6 +160,8 @@ const LATIN_PREFIXES: Rule[] = [
   { text: 'm', label: 'neg.', minStem: 4 },
   { text: 'wi', label: 'and', minStem: 3 },
   { text: 'wa', label: 'and', minStem: 3 },
+  { text: 'we', label: 'and', minStem: 3 },
+  { text: 'w', label: 'and', minStem: 4 },
   { text: 'fa', label: 'so', minStem: 3 },
   { text: 'li', label: 'to/for', minStem: 3 },
   { text: 'la', label: 'to/for', minStem: 3 },
@@ -164,6 +194,16 @@ const LATIN_PREFIXES: Rule[] = [
 ];
 
 const LATIN_SUFFIXES: Rule[] = [
+  // Verbs only: 2ult-e-lak "I told you"
+  { text: 'lak', label: 'to you', minStem: 3 },
+  { text: 'lek', label: 'to you', minStem: 3 },
+  { text: 'lik', label: 'to you', minStem: 3 },
+  { text: 'laha', label: 'to her', minStem: 3 },
+  { text: 'luhum', label: 'to them', minStem: 3 },
+  { text: 'lohom', label: 'to them', minStem: 3 },
+  { text: 'lu', label: 'to him', minStem: 3 },
+  { text: 'lo', label: 'to him', minStem: 3 },
+  { text: 'li', label: 'to me', minStem: 3 },
   { text: 'sh', label: 'neg.', minStem: 3 },
   { text: 'hum', label: 'their/them', minStem: 2 },
   { text: 'hom', label: 'their/them', minStem: 2 },
@@ -216,6 +256,11 @@ const AR_PREFIXES: Rule[] = [
 ];
 
 const AR_SUFFIXES: Rule[] = [
+  { text: 'لك', label: 'to you', minStem: 3 },
+  { text: 'له', label: 'to him', minStem: 3 },
+  { text: 'لي', label: 'to me', minStem: 3 },
+  { text: 'لها', label: 'to her', minStem: 3 },
+  { text: 'لهم', label: 'to them', minStem: 3 },
   { text: 'هم', label: 'their/them', minStem: 2 },
   { text: 'كم', label: 'your (pl.)', minStem: 2 },
   { text: 'ها', label: 'her/its', minStem: 2 },
@@ -233,15 +278,34 @@ const AR_SUFFIXES: Rule[] = [
   { text: 'ين', label: 'pl. / dual', minStem: 2 },
 ];
 
-export type StemLookupFn = (stem: string, isAr: boolean) => RawEntry | null;
+/** How far a lookup may stray from the typed spelling. */
+export type Closeness = 'strict' | 'loose' | 'near';
+export type StemLookupFn = (stem: string, isAr: boolean, how?: Closeness) => RawEntry | null;
+export type VerbLookupFn = (word: string, isAr: boolean, how?: Closeness) => VerbForm | null;
 
-function lookupCore(stem: string, isAr: boolean): CoreLexeme | null {
+const PRONOUN_SUFFIXES = new Set([
+  'hum', 'hom', 'kum', 'kom', 'na', 'ni', 'ha', 'ak', 'ek', 'ik', 'hu', 'uh', 'u', 'o',
+  'هم', 'كم', 'ها', 'نا', 'ني', 'ك', 'ه',
+]);
+
+/** The same endings mean "my/your" on nouns but "me/you" on verbs. */
+function objectLabel(label: string): string {
+  return label
+    .replace(/^your/, 'you')
+    .replace(/^my$/, 'me')
+    .replace('their/them', 'them')
+    .replace('his/him', 'him/it')
+    .replace('her/its', 'her/it')
+    .replace('our/us', 'us');
+}
+
+function lookupCore(stem: string, isAr: boolean, how: Closeness = 'loose'): CoreLexeme | null {
   if (isAr) {
     return CORE_BY_AR.get(normalizeArabic(stem)) || null;
   }
   return (
     CORE_BY_LATIN.get(normalizeLatin(stem)) ||
-    CORE_BY_LATIN.get(normalizeLoose(stem)) ||
+    (how === 'strict' ? null : CORE_BY_LOOSE.get(normalizeLoose(stem))) ||
     null
   );
 }
@@ -252,6 +316,7 @@ interface Candidate {
   suffixes: Affix[];
   entry: RawEntry | null;
   core: CoreLexeme | null;
+  verbForm?: string;
   score: number;
 }
 
@@ -260,7 +325,11 @@ interface Candidate {
  * then valid Egyptian Arabic prefix + stem + suffix combinations (including
  * construct-state `t -> a/ة` restoration, `al-` sun assimilation, and `ma-...-sh`).
  */
-export function analyzeWord(rawToken: string, findExact: StemLookupFn): MorphemeAnalysis {
+export function analyzeWord(
+  rawToken: string,
+  findExact: StemLookupFn,
+  findVerb: VerbLookupFn = () => null
+): MorphemeAnalysis {
   const cleaned = rawToken.replace(/^[^\u0621-\u064A\u064B-\u065Fa-zA-Z0-9ʔɧšɣžʈȿɖʐł]+|[^\u0621-\u064A\u064B-\u065Fa-zA-Z0-9ʔɧšɣžʈȿɖʐł]+$/g, '');
   const isAr = hasArabic(cleaned);
   if (!cleaned) {
@@ -269,30 +338,25 @@ export function analyzeWord(rawToken: string, findExact: StemLookupFn): Morpheme
 
   const normWord = isAr ? normalizeArabic(cleaned) : normalizeLatin(cleaned).replace(/\s+/g, '');
 
-  // 1) Exact match in dictionary or core grammar table (skipping noisy 1-letter matches unless core)
-  const exactEntry = findExact(normWord, isAr);
-  const exactCore = lookupCore(normWord, isAr);
-  if (exactEntry) {
-    return {
-      original: cleaned,
-      stemText: exactEntry.a,
-      prefixes: [],
-      suffixes: [],
-      entry: exactEntry,
-      core: exactCore,
-      isAffixed: false,
-    };
-  }
-  if (exactCore) {
-    return {
-      original: cleaned,
-      stemText: exactCore.ar,
-      prefixes: [],
-      suffixes: [],
-      entry: null,
-      core: exactCore,
-      isAffixed: false,
-    };
+  const whole = (entry: RawEntry | null, core: CoreLexeme | null, verb?: VerbForm): MorphemeAnalysis => ({
+    original: cleaned,
+    stemText: entry ? entry.a : core!.ar,
+    prefixes: [],
+    suffixes: [],
+    entry,
+    core,
+    isAffixed: Boolean(verb),
+    verbForm: verb?.label,
+  });
+
+  // 1) The whole word: exact spellings first (dictionary, core table, conjugated verbs), then loose
+  for (const how of ['strict', 'loose'] as const) {
+    const entry = findExact(normWord, isAr, how);
+    const core = lookupCore(normWord, isAr, how);
+    if (entry && !(core && GLUE.has(core.ar))) return whole(entry, core);
+    if (core) return whole(null, core);
+    const verb = findVerb(normWord, isAr, how);
+    if (verb) return whole(verb.entry, null, verb);
   }
 
   // 2) Generate affix-stripped candidates (up to 2 prefixes + 2 suffixes)
@@ -310,6 +374,35 @@ export function analyzeWord(rawToken: string, findExact: StemLookupFn): Morpheme
     if (!isAr && stemRaw.startsWith('sh') && prefixes.some((p) => p.label === 'the')) {
       variants.push(stemRaw);
     }
+
+    // "-ya" (my) only follows a vowel: ma3aaya, not tahya
+    if (suffixes.some((s) => s.form === 'ya') && !/[aeiou]$/.test(stemRaw)) return;
+
+    // Conjugated verb + object or "and": ba7ibb-ak, wi-raa7
+    if (
+      stemRaw.length >= 3 &&
+      suffixes.every((s) => PRONOUN_SUFFIXES.has(s.form) || s.label.startsWith('to ')) &&
+      prefixes.every((p) => p.label === 'and' || p.label === 'so')
+    ) {
+      // Long endings add a linking vowel: ba7ibb-a-ha
+      const linked = !isAr && suffixes.some((s) => /^(?:ha|na|hum|hom|kum|kom|l.*)$/.test(s.form));
+      const hit =
+        (linked && /[aeiou]$/.test(stemRaw) ? findVerb(stemRaw.slice(0, -1), isAr) : null) ??
+        findVerb(stemRaw, isAr);
+      if (hit) {
+        candidates.push({
+          stem: hit.entry.a,
+          prefixes,
+          suffixes: suffixes.map((s) => ({ ...s, label: objectLabel(s.label) })),
+          entry: hit.entry,
+          core: null,
+          verbForm: hit.label,
+          score: 126 + stemRaw.length * 10 - (prefixes.length + suffixes.length) * 16,
+        });
+      }
+    }
+
+    if (suffixes.some((s) => s.label.startsWith('to '))) return;
 
     for (const v of variants) {
       const entry = findExact(v, isAr);
@@ -413,8 +506,13 @@ export function analyzeWord(rawToken: string, findExact: StemLookupFn): Morpheme
       entry: best.entry,
       core: best.core,
       isAffixed: best.prefixes.length > 0 || best.suffixes.length > 0,
+      verbForm: best.verbForm,
     };
   }
+
+  // 3) Last resort: same consonants, one vowel off (floos / filoos)
+  const near = findExact(normWord, isAr, 'near');
+  if (near) return whole(near, null);
 
   return {
     original: cleaned,
@@ -431,7 +529,11 @@ export function analyzeWord(rawToken: string, findExact: StemLookupFn): Morpheme
  * Compile a multi-word phrase (or single affixed word) into a clean Pleco-style breakdown.
  * Uses longest-span exact matching first so known idioms stay together.
  */
-export function breakDownPhrase(rawQuery: string, findExact: StemLookupFn): PhraseBreakdown {
+export function breakDownPhrase(
+  rawQuery: string,
+  findExact: StemLookupFn,
+  findVerb?: VerbLookupFn
+): PhraseBreakdown {
   const q = rawQuery.trim();
   const tokens = q.split(/\s+/).filter(Boolean);
   if (tokens.length === 0) {
@@ -452,7 +554,7 @@ export function breakDownPhrase(rawQuery: string, findExact: StemLookupFn): Phra
       const isAr = hasArabic(span);
       const norm = isAr ? normalizeArabic(span) : normalizeLatin(span);
       const entry = findExact(norm, isAr);
-      if (entry && entry.k !== 's') {
+      if (entry) {
         segments.push({
           original: span,
           stemText: entry.a,
@@ -470,7 +572,7 @@ export function breakDownPhrase(rawQuery: string, findExact: StemLookupFn): Phra
 
     if (!matchedSpan) {
       const tok = tokens[idx].replace(/-/g, '');
-      segments.push(analyzeWord(tok, findExact));
+      segments.push(analyzeWord(tok, findExact, findVerb));
       idx += 1;
     }
   }
