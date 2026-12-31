@@ -95,7 +95,7 @@ export default {
     if (!text) return reply(400, { error: 'Type something to translate.' });
     if (text.length > MAX_TEXT) return reply(400, { error: `Keep it under ${MAX_TEXT} characters.` });
     const to = body.to === 'english' ? 'english' : 'masry';
-    const model = Object.hasOwn(MODELS, body.model) ? MODELS[body.model] : MODELS.llama;
+    const model = Object.hasOwn(MODELS, body.model) ? MODELS[body.model] : MODELS.gemma;
 
     try {
       const result = await env.AI.run(model.id, {

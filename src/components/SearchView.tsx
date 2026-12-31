@@ -6,6 +6,7 @@ import type { MorphemeAnalysis } from '../lib/morphology';
 import type { DictionaryIndex, SearchLang, SearchResult } from '../lib/search';
 import type { PronunciationStyle, RawEntry, Topic } from '../lib/types';
 import { EntryRow } from './EntryRow';
+import { TranslateCard } from './TranslateCard';
 
 interface SearchViewProps {
   query: string;
@@ -218,6 +219,11 @@ export function SearchView({
       results[0]?.matchType === 'exact'
   );
 
+  // Sentences, and anything the dictionary can't answer, can go to the online translator
+  const sentence = query.trim();
+  const canTranslate = sentence.length > 1 && (/\s/.test(sentence) || results.length === 0);
+  const isMasry = isRtl || lang === 'ar' || Boolean(breakdown?.hasUsefulBreakdown);
+
   const showResultsHeader = query.trim().length > 0;
 
   return (
@@ -333,6 +339,21 @@ export function SearchView({
         {query.trim() ? (
           <>
             {phraseFirst && <div className="entry-list">{renderResult(results[0])}</div>}
+
+            {canTranslate && (
+              <TranslateCard
+                key={`${isMasry}:${sentence}`}
+                text={sentence}
+                to={isMasry ? 'english' : 'masry'}
+                entries={entries}
+                index={index}
+                onTranslate={() => {
+                  inputRef.current?.blur();
+                  onCommitSearch(sentence);
+                }}
+                onLookUp={onQueryChange}
+              />
+            )}
 
             {breakdown && breakdown.hasUsefulBreakdown && (
               <div className="breakdown-block" id="phrase-breakdown">
