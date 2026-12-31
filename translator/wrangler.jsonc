@@ -1,0 +1,9 @@
+{
+  // Free Masry translator. Setup steps: README.md
+  "name": "kalamak-translate",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "ai": { "binding": "AI" },
+  "assets": { "directory": "./public" }
+}

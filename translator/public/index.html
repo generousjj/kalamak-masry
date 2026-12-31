@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Masry translator test</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--text:#1d1b18;--soft:#6b655c;--line:#ddd6ca;--accent:#9a4a12;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#161412;--card:#221f1c;--text:#f3eee6;--soft:#aaa196;--line:#3d3832;--accent:#f0a868;--on:#221508}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 16px 48px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:32px 0 4px}
+p{margin:0 0 12px}.soft{color:var(--soft);font-size:14px}
+textarea,select{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
+button{width:100%;min-height:48px;margin-top:12px;font:600 16px system-ui,sans-serif;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--on)}
+button.plain{background:none;color:var(--accent)}button:disabled{opacity:.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+.big{font-size:24px;line-height:1.6;margin:0}
+.error{color:#c03d2b}@media(prefers-color-scheme:dark){.error{color:#ff9d8c}}
+</style>
+</head>
+<body>
+<main>
+<h1>Masry translator test</h1>
+<p class="soft">Type English or Egyptian Arabic. Your text is sent to Cloudflare to be translated.</p>
+<label for="text">Text</label>
+<textarea id="text" maxlength="400" dir="auto">Congratulations on your new job!</textarea>
+<label for="model">Model</label>
+<select id="model"><option value="llama">Llama 3.3 70B</option><option value="gemma">Gemma 4 26B (uses less of the daily allowance)</option></select>
+<button id="go" disabled>Loading dictionary…</button>
+<div id="out" aria-live="polite"></div>
+<h2>Quality test</h2>
+<p class="soft">Runs the same 72 sentences through both models and collects the answers. It should use around a quarter to a third of one day's free allowance. Keep this page open while it runs.</p>
+<button id="run" class="plain" disabled>Run the test</button>
+<div id="progress" aria-live="polite"></div>
+<p class="soft" style="margin-top:32px">Example lines from <a style="color:inherit" href="https://doi.org/10.17632/6k97jty9xg.3">ArzEn-MultiGenre</a> by Rania Al-Sabbagh (<a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Dictionary sources are listed in the Kalamak Masry app.</p>
+</main>
+<script type="module">
+import { findHints, checkMasry, setLines } from './engine.js';
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text, dir) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; if (dir) n.dir = dir; return n; };
+const json = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error(`Could not load ${path}`); return r.json(); };
+
+async function translate(text, model) {
+  const to = /[\u0621-\u064A]/.test(text) ? 'english' : 'masry';
+  const { words, examples, exact } = findHints(text, to);
+  let r, data;
+  try {
+    r = await fetch('./translate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, to, model, words, examples }) });
+    data = await r.json();
+  } catch { throw new Error('Could not reach the translator. Check your connection and try again.'); }
+  if (!r.ok) throw Object.assign(new Error(data.error), { quota: data.quota });
+  return { to, words, exact, translation: data.translation, check: to === 'masry' ? checkMasry(data.translation) : null };
+}
+
+$('go').onclick = async () => {
+  const text = $('text').value.trim();
+  if (!text) return;
+  $('go').disabled = true; $('go').textContent = 'Translating…'; $('out').replaceChildren();
+  const card = el('div', 'card', '');
+  try {
+    const started = performance.now();
+    const t = await translate(text, $('model').value);
+    card.append(el('p', 'big', t.translation, 'auto'));
+    if (t.check?.formal.length) card.append(el('p', 'error', `Looks formal, not Masry: ${t.check.formal.join('، ')}`));
+    if (t.check?.unknown.length) card.append(el('p', 'soft', `Not in the dictionary, so double-check: ${t.check.unknown.join('، ')}`));
+    if (t.exact) card.append(el('p', 'soft', `A person translated this line as: ${t.exact[t.to === 'masry' ? 0 : 1]}`, 'auto'));
+    card.append(el('p', 'soft', `${((performance.now() - started) / 1000).toFixed(1)} seconds. Dictionary words sent: ${t.words.map((w) => w.split(' = ')[0]).join('، ') || 'none'}`));
+  } catch (e) { card.append(el('p', 'error', e.message)); }
+  $('out').replaceChildren(card);
+  $('go').disabled = false; $('go').textContent = 'Translate';
+};
+
+$('run').onclick = async () => {
+  $('run').disabled = true;
+  const report = [];
+  const show = (text, cls = 'soft') => $('progress').replaceChildren(el('p', cls, text));
+  let failed = 0, stopped = '';
+  try {
+    const set = await json('./test-sentences.json');
+    const jobs = ['llama', 'gemma'].flatMap((m) => [...set.english, ...set.masry].map((s) => [m, s]));
+    let done = 0;
+    const next = async () => {
+      while (jobs.length && !stopped) {
+        const [m, s] = jobs.shift(); const started = performance.now();
+        try {
+          const t = await translate(s, m);
+          report.push([m, s, t.translation, ((performance.now() - started) / 1000).toFixed(1) + 's', ...(t.check?.formal ?? []).map((w) => 'FORMAL ' + w), ...(t.check?.unknown ?? []).map((w) => '? ' + w)].join(' | '));
+        } catch (e) { if (e.quota) stopped = e.message; else { failed++; report.push([m, s, 'ERROR ' + e.message].join(' | ')); } }
+        show(`${++done} of 144 done`);
+      }
+    };
+    await Promise.all([next(), next(), next()]);
+  } catch (e) { stopped = e.message; }
+  show(stopped || (failed ? `Finished, but ${failed} of 144 failed.` : 'Finished. Copy the results and paste them into the chat with Claude.'), stopped ? 'error' : 'soft');
+  if (report.length) {
+    const box = el('textarea', '', ''); box.value = report.sort().join('\n'); box.readOnly = true; box.setAttribute('aria-label', 'Test results');
+    const copy = el('button', '', 'Copy results');
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(box.value); } catch { box.focus(); box.select(); document.execCommand('copy'); } copy.textContent = 'Copied'; };
+    $('progress').append(copy, box);
+  }
+  $('run').disabled = false; $('run').textContent = 'Run the test again';
+};
+
+try {
+  setLines(await json('./lines.json'));
+  $('go').textContent = 'Translate'; $('go').disabled = $('run').disabled = false;
+} catch (e) { $('go').textContent = 'Could not load. Reload the page.'; }
+</script>
+</body>
+</html>
