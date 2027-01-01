@@ -3,6 +3,7 @@ import { Star, Volume2 } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
 import { describeVerbPattern } from '../lib/verbInfo';
+import type { OwnedForm } from '../lib/search';
 import type { PronunciationStyle, RawEntry } from '../lib/types';
 
 interface EntryRowProps {
@@ -13,7 +14,9 @@ interface EntryRowProps {
   pronunciation: PronunciationStyle;
   showTashkeel: boolean;
   matchNote?: string;
-  onSelect: (entry: RawEntry) => void;
+  /** Show one form of the word (مراتي, my wife) instead of the bare word */
+  form?: OwnedForm;
+  onSelect: (entry: RawEntry, form?: OwnedForm) => void;
 }
 
 export function EntryRow({
@@ -24,13 +27,15 @@ export function EntryRow({
   pronunciation,
   showTashkeel,
   matchNote,
+  form,
   onSelect,
 }: EntryRowProps) {
-  const ar = getDisplayArabic(entry, showTashkeel);
-  const pron = formatPronunciation(entry, pronunciation);
+  const ar = form ? (showTashkeel ? form.ar : form.arPlain) : getDisplayArabic(entry, showTashkeel);
+  const pron = form ? form.ro : formatPronunciation(entry, pronunciation);
   const isPlaying = playingId === entry.i;
   const vpInfo = describeVerbPattern(entry.vp);
-  const hasAudio = entry.au !== 0;
+  // The recording is of the bare word
+  const hasAudio = entry.au !== 0 && !form;
 
   // Load the clip once the row has been on screen for a moment, so scrolling and typing stay cheap
   const rowRef = useRef<HTMLDivElement>(null);
@@ -55,23 +60,24 @@ export function EntryRow({
       role="button"
       tabIndex={0}
       className={`entry-row${selected ? ' selected' : ''}`}
-      onClick={() => onSelect(entry)}
+      onClick={() => onSelect(entry, form)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          onSelect(entry);
+          onSelect(entry, form);
         }
       }}
     >
       <div className="entry-row-left">
         <div className="entry-row-en">
-          {entry.e}
+          {form ? form.label : entry.e}
         </div>
         <div className="entry-row-sub">
           {pron ? <span className="entry-row-pron">{pron}</span> : null}
-          {vpInfo ? <span className="entry-row-pos">· {vpInfo.formName}</span> : null}
+          {form?.note ? <span className="entry-row-pos">· {form.note}</span> : null}
+          {vpInfo && !form ? <span className="entry-row-pos">· {vpInfo.formName}</span> : null}
           {entry.k === 's' ? <span className="entry-row-pos">· Phrase</span> : null}
-          {!vpInfo && entry.g && entry.g[0] ? (
+          {!vpInfo && !form && entry.g && entry.g[0] ? (
             <span className="entry-row-pos">· {entry.g[0]}</span>
           ) : null}
           {matchNote ? (

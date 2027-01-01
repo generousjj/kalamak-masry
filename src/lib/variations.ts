@@ -13,6 +13,8 @@ export interface VariationItem {
 export interface WordVariations {
   possessives: VariationItem[];
   numbers: VariationItem[];
+  /** "my bags", "your bags" ... */
+  pluralPossessives: VariationItem[];
   totalCount: number;
 }
 
@@ -72,6 +74,26 @@ const EXTRA_COUNTABLE_KEYS = new Set([
 const POSSESSIVE_ONLY_KEYS = new Set(
   `والد والده عايله عيله اهل اخوات جده حفيده احفاد قرايب جوز زوج زوجه حبيب حبيبه
    دماغ نظر مناخير ريق شعر شنب بشره دراع باط وسط كليه عضمه عضله دم مثانه مراره ملامح نبض روح قلب
+   ولاد
+   طياره رحله اكل قهوه شاي ميه كوبايه فنجان تربيزه رساله طريقه عماره ولاده حفاضه طفوله مراهقه
+   موت جنازه حزن اسره قريب حب عشق خطوبه خطيبه جواز طلاق بوسه لثه كحكه باروكه سكسوكه
+   جلد وحمه عرق حلمه فانله كلوت كولون سوتيان شورت يونيفورم نقاب اشارب سكارف جزمه بوت شبشب
+   دهب اثاث لوحه مقشه نور لمبه شمعه دفايه صالون تليفزيون وصفه خلاط غلايه زباله نوم شماعه
+   دش سخان صابونه مفك مشروب جوع عطش طعم وجبه فطار عصير علبه بيره نبيت لبن شوربه
+   عيش عسل سلطه سيجار ولاعه شيشه جراح جراحه علاج تشخيص روشته تطبيق نغمه مكالمه اتوبيس تاكسي
+   موتوسيكل سواق جراج حساب توقيع بريد صفحه مقال مقص اعلان محل مسلسل زياره رسمه كاميرا حركه
+   رياضه كوره فريق تدريب تمرينه عضويه اجازه شمسيه مخيم باسبور طيران حجز حكومه ملكه اميره حزب
+   حريه مجتمع عقوبه دفاع تجاره اداره اجتماع اقتراح بقره جيش قرار احساس ضحكه خوف ذكاء غباوه
+   موافقه ايمان صلاه قاره نجمه بغبغان حمامه توصيله صيدليه كشك شله خناقه تفكير تركيز فرحه غضب
+   زعل ثقه راحه وحده غيره اهميه امان احترام كرامه سمعه فشل مستقبل خيانه تاثير سيطره جمال
+   جنون شهره اذن سحر اداء قلق ظلم موتور طرقه براد ابله خزنه ريجيم خاطر سند بسكلته
+   مريله قعر سبت صداع سكوت اعتذار مكافاه مكياج روتين ضل مسدس صيام بصر ادمان تنفس تغذيه
+   غرامه عرش عباده رحمه قدر دوري مداليه رهان اقامه حنان مصير وجود غياب انسانيه اراده وعي
+   حدس هوس فضول ابداع الهام تقدم خصوصيه ضعف رؤيه انتباه تقدير معاناه شجاعه كبرياء ندم كره
+   حسد انتقام ياس حنين امتنان صبر عصبيه تعاسه قرف هروب عجز جهل شهيه حضور دعم كفاح
+   مقاومه منطق وجهه خزانه بقجه مفكره قشره سكوتر حساسيه حموضه نزيف تابلت فلاشه برينتر دوسيه عزله
+   عزومه فديه براءه ركنه تامين اعتراض خلفيه شبه عشيقه غريزه مهد طوق ساعد تحضير امومه اناقه
+   مذاكره شياكه جراه عيشه خلفه شغف بخور زينه
    عقل صوت ضهر بطن صحه عمر اسم سن بال نفس رأي راي حق ذوق مزاج وقت حياه حظ نصيب غلطه مشكله حلم
    هدوم ملابس لبس فستان بنطلون بلوزه چيبه حجاب نضاره مقاس شراب كرافته مايوه سويتر ياقه توكه
    ايجار عفش كنبه مخده ملايه مكتبه مرايه حمام تلاجه غساله غسيل
@@ -126,6 +148,13 @@ const IRREGULAR_OVERRIDES: Record<string, {
   },
   'عمتو': {
     stemAr: 'عَمِّت', stemRo: '3ammit', myAr: 'عَمِّتي', myRo: '3ammiti', vowelSuffix: true,
+  },
+  'دوا': { stemAr: 'دَوا', stemRo: 'dawā', myAr: 'دَوايا', myRo: 'dawāya' },
+  'غدا': { stemAr: 'غَدا', stemRo: 'ɣadā', myAr: 'غَدايا', myRo: 'ɣadāya' },
+  'عشا': { stemAr: 'عَشا', stemRo: '3ašā', myAr: 'عَشايا', myRo: '3ašāya' },
+  // Only ever said with its owner, so the dictionary form has a blank after it
+  'مرات __': {
+    stemAr: 'مِرات', stemRo: 'mirāt', consStemRo: 'mirat', myAr: 'مِراتي', myRo: 'mirāti', vowelSuffix: true,
   },
   'حما': { stemAr: 'حَما', stemRo: 'ɧamā', myAr: 'حَمايا', myRo: 'ɧamāya' },
   'حماه': {
@@ -269,6 +298,7 @@ function isSimpleEligibleNoun(entry: RawEntry): boolean {
   if (!entry.r) return false;
   const key = normalizeForOverride(entry.p);
   const irregular = Boolean(IRREGULAR_OVERRIDES[key]);
+  if (irregular && key.endsWith(' __')) return true;
   // Same spelling, different word: the pope (بابا) and walnuts (جوز)
   if (key === 'بابا' && entry.t !== 2) return false;
   if (key === 'جوز' && entry.t === 8) return false;
@@ -392,7 +422,9 @@ function buildConsonantSuffixes(
   isPlural = false
 ): VariationItem[] {
   const roClean = stripAccent(roBase);
-  const roVowelStem = applySyncope(roClean);
+  // ȿāɧib → ȿaɧbi, but kutub → kutubi
+  const keepVowel = isPlural && !isLongVowel(Array.from(roClean).slice(-4, -3)[0]);
+  const roVowelStem = keepVowel ? roClean : applySyncope(roClean);
   const roConsStem = shortenFinalLongVowel(roClean);
   const clusterCC = endsWithCC(roConsStem);
   const ep = clusterCC ? 'ə' : '';
@@ -402,10 +434,6 @@ function buildConsonantSuffixes(
     roVowelStem !== roClean
       ? arClean.replace(/[\u0650\u064F](?=[\u0621-\u064A]$)/, '\u0652')
       : arClean;
-
-  if (isPlural) {
-    return [makeItem(`their ${enLabel}`, `${arClean}هم`, `${roConsStem}${ep}hum`, 'number', style)];
-  }
 
   return [
     makeItem(`my ${enLabel}`, `${arVowelStem}ي`, `${roVowelStem}i`, 'possessive', style),
@@ -449,6 +477,7 @@ export function generateNounVariations(
 
   let possessives: VariationItem[] = [];
   const numbers: VariationItem[] = [];
+  let pluralPossessives: VariationItem[] = [];
 
   if (override) {
     if (override.vowelSuffix) {
@@ -562,9 +591,7 @@ export function generateNounVariations(
       }
       const plRoClean = stripAccent(firstPlRo);
       if (!isVowel(Array.from(plRoClean)[plRoClean.length - 1])) {
-        numbers.push(
-          ...buildConsonantSuffixes(firstPlAr, firstPlRo, enPlural, style, true)
-        );
+        pluralPossessives = buildConsonantSuffixes(firstPlAr, firstPlRo, enPlural, style, true);
       }
     }
   }
@@ -572,6 +599,7 @@ export function generateNounVariations(
   return {
     possessives,
     numbers,
-    totalCount: possessives.length + numbers.length,
+    pluralPossessives,
+    totalCount: possessives.length + numbers.length + pluralPossessives.length,
   };
 }

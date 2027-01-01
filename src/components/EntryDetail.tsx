@@ -22,7 +22,7 @@ import {
   tokenizeArabicSentence,
 } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
-import type { DictionaryIndex } from '../lib/search';
+import type { DictionaryIndex, OwnedForm } from '../lib/search';
 import { isTtsSupported, speakArabicPreview } from '../lib/tts';
 import type { PronunciationStyle, RawEntry, SrsCard } from '../lib/types';
 import { generateNounVariations } from '../lib/variations';
@@ -32,6 +32,8 @@ import { describeVerbPattern, formatGrammarTag } from '../lib/verbInfo';
 import { EntryRow } from './EntryRow';
 
 interface EntryDetailProps {
+  /** Form tapped in search: its table opens with that row marked */
+  form?: OwnedForm;
   entry: RawEntry;
   index: DictionaryIndex;
   bookmarked: boolean;
@@ -59,6 +61,7 @@ interface EntryDetailProps {
 
 export function EntryDetail({
   entry,
+  form,
   index,
   bookmarked,
   srsCard,
@@ -90,10 +93,10 @@ export function EntryDetail({
 
   useEffect(() => {
     setLocalTashkeel(showTashkeel);
-    setVariationsOpen(false);
-    setConjOpen(false);
-    setConjTense('present');
-  }, [entry.i, showTashkeel]);
+    setVariationsOpen(Boolean(form && !form.tense));
+    setConjOpen(Boolean(form?.tense));
+    setConjTense((form?.tense as VerbTenseId) ?? 'present');
+  }, [entry.i, showTashkeel, form]);
 
   const variations = useMemo(
     () => generateNounVariations(entry, pronunciation),
@@ -511,7 +514,7 @@ export function EntryDetail({
                           <button
                             key={row.pronoun}
                             type="button"
-                            className="var-row"
+                            className={`var-row${form && form.tense === active.id && form.arPlain.endsWith(row.arPlain) ? ' is-searched' : ''}`}
                             onClick={() => {
                               void navigator.clipboard
                                 ?.writeText(text)
@@ -560,62 +563,44 @@ export function EntryDetail({
 
             {variationsOpen && (
               <div className="variations-body" id="variations-panel">
-                <div className="variations-subhead">Possessives</div>
-                {variations.possessives.map((item) => {
-                  const text = localTashkeel ? item.ar : item.arPlain;
-                  return (
-                    <button
-                      key={item.label}
-                      type="button"
-                      className="var-row"
-                      onClick={() => {
-                        void navigator.clipboard
-                          ?.writeText(text)
-                          .then(() => onToast(`Copied ${text}`))
-                          .catch(() => {});
-                      }}
-                      title="Tap to copy Arabic"
-                    >
-                      <span className="var-row-left">
-                        <span className="var-label">{item.label}</span>
-                        <span className="var-ro">{item.ro}</span>
-                      </span>
-                      <span className="var-ar">{text}</span>
-                    </button>
-                  );
-                })}
-
-                {variations.numbers.length > 0 && (
-                  <>
-                    <div className="variations-subhead">Dual &amp; Plural</div>
-                    {variations.numbers.map((item) => {
-                      const text = localTashkeel ? item.ar : item.arPlain;
-                      return (
-                        <button
-                          key={item.label}
-                          type="button"
-                          className="var-row"
-                          onClick={() => {
-                            void navigator.clipboard
-                              ?.writeText(text)
-                              .then(() => onToast(`Copied ${text}`))
-                              .catch(() => {});
-                          }}
-                          title="Tap to copy Arabic"
-                        >
-                          <span className="var-row-left">
-                            <span className="var-label">
-                              {item.label}
-                              {item.isDeckPlural ? ' · dictionary' : ''}
+                {[
+                  { title: 'Possessives', items: variations.possessives },
+                  { title: 'Dual & Plural', items: variations.numbers },
+                  { title: 'Plural Possessives', items: variations.pluralPossessives },
+                ]
+                  .filter((part) => part.items.length > 0)
+                  .map((part) => (
+                    <div key={part.title}>
+                      <div className="variations-subhead">{part.title}</div>
+                      {part.items.map((item) => {
+                        const text = localTashkeel ? item.ar : item.arPlain;
+                        const here = form?.arPlain === item.arPlain;
+                        return (
+                          <button
+                            key={item.label}
+                            type="button"
+                            className={`var-row${here ? ' is-searched' : ''}`}
+                            onClick={() => {
+                              void navigator.clipboard
+                                ?.writeText(text)
+                                .then(() => onToast(`Copied ${text}`))
+                                .catch(() => {});
+                            }}
+                            title="Tap to copy Arabic"
+                          >
+                            <span className="var-row-left">
+                              <span className="var-label">
+                                {item.label}
+                                {item.isDeckPlural ? ' · dictionary' : ''}
+                              </span>
+                              <span className="var-ro">{item.ro}</span>
                             </span>
-                            <span className="var-ro">{item.ro}</span>
-                          </span>
-                          <span className="var-ar">{text}</span>
-                        </button>
-                      );
-                    })}
-                  </>
-                )}
+                            <span className="var-ar">{text}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
 
                 <div className="tap-hint">
                   Cairene Egyptian patterns · tap any row to copy · rare irregulars may differ.

@@ -532,7 +532,7 @@ const IRREGULAR_FORMS = new Map<string, string>(
   lent:lend lit:light lost:lose made:make meant:mean met:meet paid:pay ran:run rang rung:ring
   rode ridden:ride rose risen:rise said:say sang sung:sing sat:sit saw seen:see sent:send shone:shine
   shook shaken:shake shot:shoot shown:show slept:sleep slid:slide smelt:smell sold:sell sought:seek
-  spent:spend spoke spoken:speak stole stolen:steal stood:stand stuck:stick swam swum:swim
+  spent:spend spoke spoken:speak stole stolen:steal stood:stand stuck:stick swam swum:swim was were:be
   swore sworn:swear swept:sweep taken took:take taught:teach threw thrown:throw told:tell tore torn:tear
   thought:think understood:understand woke woken:wake won:win wore worn:wear wrote written:write
   children:child feet:foot men:man mice:mouse people:person teeth:tooth women:woman wives:wife

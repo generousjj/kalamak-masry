@@ -3,7 +3,7 @@ import { ChevronRight, Clock, Search, Shuffle, Volume2, X } from 'lucide-react';
 import { formatPronunciation, getDisplayArabic, hasArabic } from '../lib/arabic';
 import { audioManager } from '../lib/audio';
 import type { MorphemeAnalysis } from '../lib/morphology';
-import type { DictionaryIndex, SearchLang, SearchResult } from '../lib/search';
+import type { DictionaryIndex, OwnedForm, SearchLang, SearchResult } from '../lib/search';
 import type { PronunciationStyle, RawEntry, Topic } from '../lib/types';
 import { EntryRow } from './EntryRow';
 import { TranslateCard } from './TranslateCard';
@@ -20,7 +20,7 @@ interface SearchViewProps {
   recentSearches: string[];
   pronunciation: PronunciationStyle;
   showTashkeel: boolean;
-  onSelectEntry: (entry: RawEntry) => void;
+  onSelectEntry: (entry: RawEntry, form?: OwnedForm) => void;
   onCommitSearch: (q: string) => void;
   onClearRecent: () => void;
   onOpenTopic: (topicId: number) => void;
@@ -195,9 +195,10 @@ export function SearchView({
     );
   };
 
-  const renderResult = ({ entry, matchNote }: SearchResult) => (
+  const renderResult = ({ entry, matchNote, form }: SearchResult) => (
     <EntryRow
-      key={entry.i}
+      key={form ? `${entry.i}-${form.label}-${form.arPlain}` : entry.i}
+      form={form}
       entry={entry}
       selected={selectedId === entry.i}
       bookmarked={bookmarks.has(entry.i)}
@@ -205,9 +206,9 @@ export function SearchView({
       pronunciation={pronunciation}
       showTashkeel={showTashkeel}
       matchNote={matchNote}
-      onSelect={(e) => {
+      onSelect={(e, f) => {
         onCommitSearch(query.trim());
-        onSelectEntry(e);
+        onSelectEntry(e, f);
       }}
     />
   );
@@ -235,7 +236,7 @@ export function SearchView({
             onSubmit={(e) => {
               e.preventDefault();
               if (query.trim()) onCommitSearch(query.trim());
-              if (results[0]) onSelectEntry(results[0].entry);
+              if (results[0]) onSelectEntry(results[0].entry, results[0].form);
               else if (breakdown?.segments.find((s) => s.entry)?.entry) {
                 onSelectEntry(breakdown.segments.find((s) => s.entry)!.entry!);
               }
@@ -355,7 +356,8 @@ export function SearchView({
               />
             )}
 
-            {breakdown && breakdown.hasUsefulBreakdown && (
+            {/* رحت has its own row, saying the same */}
+            {breakdown && breakdown.hasUsefulBreakdown && !(breakdown.segments.length === 1 && results[0]?.form) && (
               <div className="breakdown-block" id="phrase-breakdown">
                 <div className="breakdown-header">
                   <span>
@@ -401,7 +403,9 @@ export function SearchView({
                         <ChevronRight size={14} />
                       </span>
                     </button>
-                    {grp.entries.length > 0 ? (
+                    {grp.forms ? (
+                      grp.forms.map((form) => renderResult({ entry: form.entry, score: 0, matchType: 'exact', form }))
+                    ) : grp.entries.length > 0 ? (
                       grp.entries.map((entry) => (
                         <EntryRow
                           key={entry.i}

@@ -56,6 +56,9 @@ export function createHintFinder(entries: RawEntry[], index: DictionaryIndex) {
     const tokens = words(text);
     const found = new Set<string>();
     const used = new Set<number>();
+    tokens.forEach((t, i) => {
+      for (const f of index.findOwnedByEnglish(`${t} ${tokens[i + 1] ?? ''}`).slice(0, 3)) found.add(`${f.arPlain} = ${f.label}`);
+    });
     for (let size = Math.min(6, tokens.length); size >= 1; size--) {
       for (let at = 0; at + size <= tokens.length; at++) {
         const span = tokens.slice(at, at + size);

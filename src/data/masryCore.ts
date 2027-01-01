@@ -4437,6 +4437,7 @@ const ROWS: CoreRow[] = [
   [57, "w", "مِش مُريح", "miš murīɧ", "uncomfortable", "fl"],
   [57, "w", "عَويص", "3awīȿ", "tricky, thorny (problem)", "wfl", undefined, undefined, "m."],
   [0, "w", "قِسْم البوليس", "ʔism il-bulīs", "police station", "wfdtel", "أَقْسام البوليس", "ʔaʔsām il-bulīs", "m."],
+  [2, "w", "وِلاد", "wilād", "kids, children; boys", "dt"],
 ];
 
 export const MASRY_CORE_ENTRIES: RawEntry[] = ROWS.map(

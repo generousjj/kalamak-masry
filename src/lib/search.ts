@@ -14,11 +14,13 @@ import {
   type MorphemeAnalysis,
   type Closeness,
   type PhraseBreakdown,
+  type PossessedNoun,
   type VerbForm,
 } from './morphology';
 import { mainWordId, sameWordIds } from './sameWords';
 import { ENGLISH_STOP_WORDS, getEnglishBaseForms, getEnglishSynonyms } from './synonyms';
 import type { RawEntry, Topic } from './types';
+import { generateNounVariations } from './variations';
 import { generateVerbConjugation } from './verbConjugation';
 
 interface IndexedEntry {
@@ -58,6 +60,21 @@ export interface SearchResult {
   score: number;
   matchType: 'exact' | 'prefix' | 'word' | 'contains' | 'fuzzy' | 'synonym';
   matchNote?: string;
+  /** Set when the answer is a form of the word: "my wife" → مراتي, "bags" → شنط, "I went" → رحت */
+  form?: OwnedForm;
+}
+
+export interface OwnedForm {
+  entry: RawEntry;
+  label: string;
+  ar: string;
+  arPlain: string;
+  /** Franco */
+  ro: string;
+  /** The dictionary meaning, when the label doesn't already say it */
+  note?: string;
+  /** Conjugation table the form is from */
+  tense?: string;
 }
 
 /** Which side of the dictionary a Latin-script query is matched against. */
@@ -92,10 +109,19 @@ function splitForms(...sources: (string | undefined)[]): string[] {
   return sources.flatMap((s) => (s ? s.split(/[,;/]/) : []));
 }
 
+interface OwnedForms {
+  byEntry: Map<number, OwnedForm[]>;
+  plurals: Map<number, { plural?: OwnedForm; dual?: OwnedForm; owned: OwnedForm[] }>;
+  latin: Map<string, OwnedForm>;
+  loose: Map<string, OwnedForm>;
+  ar: Map<string, OwnedForm>;
+}
+
 export interface EnglishWordGroup {
   word: string;
   matchedVia?: string;
   entries: RawEntry[];
+  forms?: OwnedForm[];
 }
 
 const COMMON_ENGLISH_WORDS = new Set([
@@ -113,7 +139,12 @@ const COMMON_ENGLISH_WORDS = new Set([
 ]);
 
 /** Which entry a breakdown shows when several are spelled alike: Egypt (not Cairo), work (not business) */
-const PREFERRED_STEMS = new Set([3273, 1302, 3274]);
+const PREFERRED_STEMS = new Set([3273, 1302, 3274, 717]);
+
+/** "your (m.) wife" → "your (m.)" */
+const ownerOf = (f: OwnedForm) => f.label.match(/^\S+(?: \((?:m|f|pl)\.\))?/)![0];
+const isOwnedLabel = (f: OwnedForm) => OWNERS.has(f.label.split(' ')[0]);
+const OWNERS = new Set(['my', 'your', 'his', 'her', 'our', 'their']);
 
 const lightLatin = (t: string) =>
   normalizeLatin(t).replace(/\b2/g, '').replace(/7/g, 'h').replace(/5/g, 'kh').replace(/([a-z])\1+/g, '$1');
@@ -128,13 +159,27 @@ const TENSE_NAMES: Record<string, string> = {
 };
 
 const SAY = 4433;
+const PARTICIPLE_VERBS = new Set(
+  'go come leave travel sit stand sleep live wait wear walk stay know understand want need remember carry hold lie return hear see'.split(' ')
+);
 
-function buildVerbForms(entries: RawEntry[]) {
-  const latin = new Map<string, VerbForm>();
-  const loose = new Map<string, VerbForm>();
-  const ar = new Map<string, VerbForm>();
+interface VerbForms {
+  latin: Map<string, VerbForm>;
+  loose: Map<string, VerbForm>;
+  ar: Map<string, VerbForm>;
+}
+
+/** A generator, so it can be made in small steps while the app is idle */
+function* buildVerbForms(entries: RawEntry[], { latin, loose, ar }: VerbForms): Generator<void> {
   const add = (map: Map<string, VerbForm>, key: string, form: VerbForm) => {
-    if (key.length >= 3 && !map.has(key)) map.set(key, form);
+    if (key.length < 3) return;
+    const first = map.get(key);
+    if (!first) map.set(key, form);
+    else if (first.entry === form.entry && first.tense === form.tense && first.arPlain === form.arPlain) {
+      const same = [first, ...(first.alts ?? [])].find((f) => f.ro === form.ro);
+      if (!same) (first.alts ??= []).push(form);
+      else if (!same.who!.includes(form.who![0])) same.who!.push(form.who![0]);
+    }
   };
   // Verbs with example sentences first: they are the common ones when forms collide
   const verbs = entries
@@ -149,15 +194,19 @@ function buildVerbForms(entries: RawEntry[]) {
         a.i - b.i
     );
   for (const entry of verbs) {
+    yield;
     for (const tense of generateVerbConjugation(entry, 'franco')?.tenses ?? []) {
       for (const row of tense.rows) {
         const who = row.pronoun.replace(/\s*\([^)]*\)/, '');
-        const form = { entry, label: `${who} · ${TENSE_NAMES[tense.id] ?? tense.id}` };
+        const shown = { tense: tense.id, ar: row.ar, arPlain: row.arPlain, ro: row.ro };
+        const form: VerbForm = { entry, label: `${who} · ${TENSE_NAMES[tense.id] ?? tense.id}`, who: [who], ...shown };
         const addLatin = (t: string, f = form) => {
           add(latin, normalizeLatin(t), f);
           add(loose, normalizeLoose(t), f);
         };
         addLatin(row.ro);
+        // hanroo7 as well as hinroo7
+        if (tense.id === 'future') addLatin(row.ro.replace(/^hi/, 'ha'));
         if (tense.id === 'negPres') addLatin(row.ro.replace(/^mab/, 'ma'));
         add(ar, normalizeArabic(row.arPlain), form);
         if (tense.id === 'negPres') add(ar, normalizeArabic(row.arPlain.replace(/^ماب/, 'ما')), form);
@@ -165,7 +214,15 @@ function buildVerbForms(entries: RawEntry[]) {
         if (tense.id === 'present') {
           // Casual spelling drops the vowel (bt7ebb), and the bare form follows
           // 3aayiz, laazim, mumkin... (3aayiz aroo7)
-          const bare = { entry, label: who };
+          const bare: VerbForm = {
+            entry,
+            label: who,
+            who: [who],
+            tense: 'present',
+            ar: who === 'I' ? row.ar.replace(/^ب[\u064B-\u0652]*ا?/, row.ro.startsWith('baa') ? 'آ' : 'أ') : row.ar.replace(/^ب[\u064B-\u0652]*/, ''),
+            arPlain: who === 'I' ? row.arPlain.replace(/^با?/, row.ro.startsWith('baa') ? 'آ' : 'أ') : row.arPlain.replace(/^ب/, ''),
+            ro: row.ro.replace(/^b(?:i(?=[tyn]))?/, '').replace(/^([tyn])(?=[^aeiou])/, '$1i'),
+          };
           const m = row.ro.match(/^bi([tyn])(.+)$/);
           if (m) {
             addLatin(`b${m[1]}${m[2]}`);
@@ -182,7 +239,6 @@ function buildVerbForms(entries: RawEntry[]) {
       }
     }
   }
-  return { latin, loose, ar };
 }
 
 export class DictionaryIndex {
@@ -194,7 +250,10 @@ export class DictionaryIndex {
   private byLatinSkel = new Map<string, RawEntry[]>();
   private byPhrase = new Map<string, RawEntry[]>();
   private byArTight = new Map<string, RawEntry[]>();
-  private verbForms: { latin: Map<string, VerbForm>; loose: Map<string, VerbForm>; ar: Map<string, VerbForm> } | null = null;
+  private verbForms: VerbForms = { latin: new Map(), loose: new Map(), ar: new Map() };
+  private verbSteps: Generator<void> | null = null;
+  private owned: OwnedForms = { byEntry: new Map(), plurals: new Map(), latin: new Map(), loose: new Map(), ar: new Map() };
+  private ownedSteps: Generator<void> | null = null;
   private allEnglishWords = new Set<string>();
   private topicsById = new Map<number, Topic>();
 
@@ -390,10 +449,266 @@ export class DictionaryIndex {
     return null;
   };
 
+  /** Every "my / your / his ..." form the dictionary can build. Made on first use. */
+  private ownedForms(): OwnedForms {
+    this.ownedSteps ??= this.buildOwnedForms();
+    while (!this.ownedSteps.next().done);
+    return this.owned;
+  }
+
+  /** Makes the form tables bit by bit, so the first search that needs them isn't slow. Returns a cancel function. */
+  warmUp(): () => void {
+    let timer = 0;
+    const step = () => {
+      const until = performance.now() + 8;
+      this.ownedSteps ??= this.buildOwnedForms();
+      this.verbSteps ??= buildVerbForms(this.items.map((it) => it.entry), this.verbForms);
+      while (performance.now() < until) {
+        if (this.ownedSteps.next().done && this.verbSteps.next().done) return;
+      }
+      timer = window.setTimeout(step, 30);
+    };
+    timer = window.setTimeout(step, 800);
+    return () => window.clearTimeout(timer);
+  }
+
+  private *buildOwnedForms(): Generator<void> {
+    const owned = this.owned;
+    const add = (map: Map<string, OwnedForm>, key: string, form: OwnedForm) => {
+      if (key.length >= 3 && !map.has(key)) map.set(key, form);
+    };
+    // People first: عمي is "my uncle" before anything else spelled that way
+    const nouns = this.items
+      .map((it) => it.entry)
+      .filter((e) => e.k === 'w' && mainWordId(e.i) === e.i)
+      .sort((a, b) => Number(b.t === 2) - Number(a.t === 2) || (b.ex?.length ?? 0) - (a.ex?.length ?? 0) || a.i - b.i);
+    for (const entry of nouns) {
+      yield;
+      const made = generateNounVariations(entry, 'franco');
+      if (!made) continue;
+      const toForm = ({ label, ar, arPlain, ro }: (typeof made.possessives)[number]): OwnedForm => ({ entry, label, ar, arPlain, ro });
+      const forms = made.possessives.map(toForm);
+      const numbers = made.numbers.map(toForm);
+      const many = made.pluralPossessives.map(toForm);
+      owned.byEntry.set(entry.i, forms);
+      owned.plurals.set(entry.i, {
+        plural: numbers.find((f) => f.label === 'plural'),
+        dual: numbers.find((f) => f.label.startsWith('2 ')),
+        owned: many,
+      });
+      for (const form of [...forms, ...numbers, ...many]) {
+        add(owned.ar, normalizeArabic(form.arPlain), form);
+        add(owned.latin, normalizeLatin(form.ro), form);
+        add(owned.loose, normalizeLoose(form.ro), form);
+      }
+    }
+  }
+
+  private findOwnedForm(word: string, isAr: boolean, how: Closeness = 'loose'): OwnedForm | null {
+    if (word.length < 3) return null;
+    const owned = this.ownedForms();
+    if (isAr) return owned.ar.get(normalizeArabic(word)) ?? null;
+    const strict = owned.latin.get(normalizeLatin(word)) ?? null;
+    if (strict || how === 'strict') return strict;
+    const key = normalizeLoose(word);
+    const loose = owned.loose.get(key);
+    if (loose || how === 'loose') return loose ?? null;
+    // The first vowel is what people spell differently: marati / merati / mirati
+    if (key.length < 5) return null;
+    for (const [k, form] of owned.loose) {
+      if (k.length === key.length && k[0] === key[0] && k.slice(2) === key.slice(2) && /[aeiou]/.test(k[1]) && /[aeiou]/.test(key[1])) {
+        return form;
+      }
+    }
+    return null;
+  }
+
+  findPossessed = (word: string, isAr: boolean, how: Closeness = 'loose'): PossessedNoun | null => {
+    const form = this.findOwnedForm(word, isAr, how);
+    if (!form || !isOwnedLabel(form)) return null;
+    const owner = ownerOf(form);
+    const plain = normalizeArabic(form.arPlain);
+    const ending = plain.match(/(?:ها|نا|كو|هم|كي|يا|ي|ك|ه)$/)?.[0] ?? '';
+    const roEnding = form.ro.match(/(?:ha|na|ku|hum|ya|ki|ak|ik|i|u|k|h)$/)?.[0] ?? '';
+    // كلمتك is usually "I talked to you", not "your word"
+    if (form.entry.t !== 2 && form.entry.p.endsWith('ة')) {
+      const stem = isAr ? normalizeArabic(word).slice(0, -ending.length) : normalizeLatin(word).slice(0, -roEnding.length);
+      if (this.findVerbForm(stem, isAr, 'strict')) return null;
+    }
+    return { entry: form.entry, suffix: { form: isAr ? ending : roEnding, label: owner, role: 'suffix' } };
+  };
+
+  /** "my wife" → مراتي, زوجتي. Everyday words come before formal ones. */
+  findOwnedByEnglish(text: string): OwnedForm[] {
+    const words = englishWords(text);
+    const owner = OWNERS.has(words[0]) ? words[0] : '';
+    const two = !owner && (words[0] === 'two' || words[0] === '2');
+    const rest = owner || two ? words.slice(1) : words;
+    if (rest.length === 0 || rest.length > 3) return [];
+    const noun = rest.join(' ');
+    // "bags", "my school bags": the plural of the last word
+    const ones = getEnglishBaseForms(rest[rest.length - 1]).map((b) => [...rest.slice(0, -1), b].join(' '));
+    if (!owner && !two) {
+      if (ones.length === 0 || !/s$|^(?:children|men|women|people|feet|teeth|mice)$/.test(rest[rest.length - 1])) return [];
+      if (this.items.some((it) => it.enSenses.has(noun) || it.extraSenses.has(noun))) return [];
+    }
+    const { byEntry, plurals } = this.ownedForms();
+    for (const sense of owner ? [noun, ...ones] : ones) {
+      const all = this.items
+        .filter((it) => byEntry.has(it.entry.i) && (it.enSenses.has(sense) || it.extraSenses.has(sense)))
+        .sort(
+          (a, b) =>
+            Number(a.enLower.includes('(formal)')) - Number(b.enLower.includes('(formal)')) ||
+            Number(b.enSenses.has(sense)) - Number(a.enSenses.has(sense)) ||
+            (b.entry.ex?.length ?? 0) - (a.entry.ex?.length ?? 0) ||
+            a.entry.i - b.entry.i
+        );
+      // "head" is the first meaning of راس but a side meaning of رئيس
+      const main = all.filter((it) => splitSenses(it.entry.e)[0] === sense || it.entry.e.toLowerCase().startsWith(sense));
+      const matches = main.length > 0 ? main : all;
+      if (matches.length === 0) continue;
+      if (sense !== noun) {
+        const seen = new Set<string>();
+        const many = matches.slice(0, 4).flatMap(({ entry }): OwnedForm[] => {
+          const p = plurals.get(entry.i)!;
+          const list = owner ? p.owned.filter((f) => f.label.startsWith(`${owner} `)) : [two ? p.dual : p.plural];
+          return list
+            .filter((f): f is OwnedForm => Boolean(f) && !seen.has(f!.arPlain + (owner && ownerOf(f!))))
+            .map((f) => (seen.add(f.arPlain + (owner && ownerOf(f))), { ...f, label: owner ? `${ownerOf(f)} ${noun}` : two ? `two ${noun}` : noun }));
+        });
+        if (many.length > 0 || !owner) {
+          if (many.length > 0) return many;
+          continue;
+        }
+      }
+      const shown = new Set<string>();
+      const formal = (e: RawEntry) => (/\(formal\)/i.test(e.e) ? ' (formal)' : '');
+      return matches.slice(0, 4).flatMap(({ entry }) =>
+        byEntry
+          .get(entry.i)!
+          .filter((f) => f.label.startsWith(`${owner} `) && !shown.has(ownerOf(f) + normalizeArabic(f.arPlain)))
+          .map((f) => (shown.add(ownerOf(f) + normalizeArabic(f.arPlain)), f))
+          .map((f) => ({ ...f, label: `${ownerOf(f)} ${sense}${formal(entry)}` }))
+      );
+    }
+    return [];
+  }
+
+  /** "I went" → رحت, "she doesn't eat" → مابتاكلش, "you will see" → one row each for m., f. and pl. */
+  findVerbByEnglish(text: string): OwnedForm[] {
+    const q = text
+      .toLowerCase()
+      .replace(/[’`]/g, "'")
+      .replace(/[.!?]+$/, '')
+      .replace(/\bwon't\b/, 'will not')
+      .replace(/n't\b/, ' not')
+      .replace(/'m\b/, ' am')
+      .replace(/'re\b/, ' are')
+      .replace(/'ll\b/, ' will')
+      .replace(/^(he|she)'s\b/, '$1 is')
+      .replace(/\b(dont|doesnt|didnt)\b/, (m) => `${m.slice(0, -2)} not`);
+    const m = q.match(
+      /^(i|you|he|she|we|they) (?:(am|is|are)( not)?( going to)? |(will)( not)? |(do|does|did) not )?([a-z]+(?: (?:up|down|out|off|on|in|back|away|over))?)$/
+    );
+    if (!m) return [];
+    const [, who, be, beNot, goingTo, will, willNot, aux, verb] = m;
+    const [head, ...tail] = verb.split(' ');
+    const after = tail.length > 0 ? ` ${tail[0]}` : '';
+    const bases = getEnglishBaseForms(head).map((b) => b + after);
+    let tenses: string[];
+    let senses = [verb];
+    if (goingTo || will) tenses = ['future'];
+    else if (aux) tenses = [aux === 'did' ? 'negPast' : 'negPres'];
+    else if (be) {
+      if (!head.endsWith('ing')) return [];
+      senses = bases;
+      // رايح, قاعد, نايم: these are said with a participle, which the tables don't have
+      if (bases.some((b) => PARTICIPLE_VERBS.has(b))) return [];
+      tenses = [beNot ? 'negPres' : 'present'];
+    } else if (/^(?:put|cut|let|hit|set|shut|hurt|cost|quit|read)$/.test(head)) tenses = ['past', 'present'];
+    else if (bases.length > 0 && !/ing$/.test(head) && (!/s$/.test(head) || /^(?:was)$/.test(head))) {
+      tenses = ['past'];
+      senses = bases;
+    } else {
+      tenses = ['present'];
+      senses = [verb, ...bases];
+    }
+    for (const sense of senses) {
+      // عايز, عنده, كان: not ordinary verbs in the present
+      if (tenses[0] !== 'past' && tenses[0] !== 'negPast' && /^(?:want|have|be|need)$/.test(sense)) return [];
+      const all = this.items.filter(
+        (it) => it.entry.k === 'v' && mainWordId(it.entry.i) === it.entry.i && (it.enSenses.has(sense) || it.extraSenses.has(sense))
+      );
+      const main = all.filter((it) => splitSenses(it.entry.e)[0] === sense);
+      const ranked = (main.length > 0 ? main : all).sort(
+        (a, b) =>
+          Number(a.enLower.includes('(formal)')) - Number(b.enLower.includes('(formal)')) ||
+          (b.entry.ex?.length ?? 0) - (a.entry.ex?.length ?? 0) ||
+          a.entry.i - b.entry.i
+      );
+      const limit = who === 'you' ? 2 : 3;
+      const out: OwnedForm[] = [];
+      const seen = new Set<string>();
+      for (const { entry } of ranked) {
+        if (seen.size >= limit) break;
+        const made = generateVerbConjugation(entry, 'franco');
+        if (!made) continue;
+        const key = normalizeArabic(made.tenses[0].rows[3].arPlain);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        for (const id of tenses) {
+          for (const row of made.tenses.find((t) => t.id === id)?.rows ?? []) {
+            const [, person, kind] = row.pronoun.match(/^(\w+)(?: (m|f|pl)\.)?/)!;
+            if (person.toLowerCase() !== who) continue;
+            const not = (willNot || beNot) && id === 'future';
+            const label = text.trim().replace(/^i\b/, 'I').replace(/[.!?]+$/, '');
+            out.push({
+              entry,
+              label: (kind ? label.replace(/^(you)/i, `$1 (${kind}.)`) : label) + (tenses.length > 1 ? ` · ${TENSE_NAMES[id]}` : ''),
+              ar: not ? `مِش ${row.ar}` : row.ar,
+              arPlain: not ? `مش ${row.arPlain}` : row.arPlain,
+              ro: not ? `mish ${row.ro}` : row.ro,
+              note: entry.e,
+              tense: id,
+            });
+          }
+        }
+      }
+      if (out.length > 0) return out;
+    }
+    return [];
+  }
+
+  /** Rows found by typing the form itself also say what the word means */
+  private describeForm(form: OwnedForm): OwnedForm {
+    const noun = form.label.replace(/^\S+(?: \((?:m|f|pl)\.\))? /, '');
+    const label = form.label === 'plural' ? `${form.entry.e} · plural` : form.label;
+    return { ...form, label, note: form.label === 'plural' || form.entry.e.toLowerCase() === noun.toLowerCase() ? undefined : form.entry.e };
+  }
+
+  /** رحت / ru7t → "to go · I / you m. · past" */
+  private verbFormRows(word: string, isAr: boolean): OwnedForm[] {
+    const english = !isAr && this.isEnglishWord(word.toLowerCase());
+    if (english) return [];
+    const f = this.findVerbForm(word, isAr);
+    if (!f?.ar) return [];
+    const when = f.label.includes('·') ? ` · ${TENSE_NAMES[f.tense!]}` : '';
+    return [f, ...(isAr ? f.alts ?? [] : [])].map((v) => ({
+      entry: v.entry,
+      label: `${v.who!.join(' / ')}${when}`,
+      ar: v.ar!,
+      arPlain: v.arPlain!,
+      ro: v.ro!,
+      note: v.entry.e,
+      tense: v.tense,
+    }));
+  }
+
   /** Which verb a conjugated form belongs to. Tables are built on first use. */
   findVerbForm = (word: string, isAr: boolean, how: Closeness = 'loose'): VerbForm | null => {
     if (word.length < 3) return null;
-    this.verbForms ??= buildVerbForms(this.items.map((it) => it.entry));
+    this.verbSteps ??= buildVerbForms(this.items.map((it) => it.entry), this.verbForms);
+    while (!this.verbSteps.next().done);
     const f = this.verbForms;
     if (isAr) return f.ar.get(normalizeArabic(word)) ?? null;
     const strict = f.latin.get(normalizeLatin(word)) ?? null;
@@ -427,10 +742,28 @@ export class DictionaryIndex {
         this.isEnglishWord(w)
     );
     if (!isLikelyEnglish) return null;
+    // "you went" is one answer
+    if (this.findVerbByEnglish(q).length > 0) return null;
 
     const seen = new Set<string>();
     const groups: EnglishWordGroup[] = [];
+    // "my wife" is one answer, not "my" and "wife"
+    const ownedPairs = new Map<string, OwnedForm[]>();
+    rawWords.forEach((w, i) => {
+      if (!OWNERS.has(w) || !rawWords[i + 1]) return;
+      const forms = this.findOwnedByEnglish(`${w} ${rawWords[i + 1]}`);
+      if (forms.length === 0) return;
+      ownedPairs.set(w, forms);
+      seen.add(rawWords[i + 1]);
+    });
     for (const w of targetWords) {
+      const forms = ownedPairs.get(w);
+      if (forms) {
+        const noun = rawWords[rawWords.indexOf(w) + 1];
+        if (!seen.has(w)) groups.push({ word: `${w} ${noun}`, entries: [], forms: forms.slice(0, 3) });
+        seen.add(w);
+        continue;
+      }
       if (seen.has(w)) continue;
       seen.add(w);
       const hits = this.search(w, 60, 'all')
@@ -444,7 +777,7 @@ export class DictionaryIndex {
           return b.score - a.score;
         });
       // Offer real translations of the word; fall back to the closest hit when there are none
-      const direct = hits.filter((h) => h.score >= 850);
+      const direct = hits.filter((h) => h.score >= (OWNERS.has(w) ? 980 : 850));
       const dedupEntries = (direct.length > 0 ? direct.slice(0, 3) : hits.slice(0, 1)).map(
         (h) => h.entry
       );
@@ -453,7 +786,7 @@ export class DictionaryIndex {
         : undefined;
       groups.push({ word: w, matchedVia: via, entries: dedupEntries });
     }
-    return groups.some((g) => g.entries.length > 0) ? groups : null;
+    return groups.some((g) => g.entries.length > 0 || g.forms) ? groups : null;
   }
 
   /**
@@ -494,7 +827,7 @@ export class DictionaryIndex {
       }
     }
 
-    const breakdown = breakDownPhrase(q, this.findExactStem, this.findVerbForm);
+    const breakdown = breakDownPhrase(q, this.findExactStem, this.findVerbForm, this.findPossessed);
     return breakdown.hasUsefulBreakdown ? breakdown : null;
   }
 
@@ -626,6 +959,8 @@ export class DictionaryIndex {
       // Thresholds for forgiving phonetic / typo distance across ALL words
       const canFuzzy = qLoose.length >= 4 && !qLower.includes(' ');
       const maxEdit = qLoose.length >= 7 ? 2 : 1;
+      // "wife" is an English word here, so a sound-alike (wifi) shouldn't rank as a match
+      const isMeaning = matchEn && this.items.some((it) => it.enSenses.has(qSense));
 
       for (const it of this.items) {
         if (kindFilter !== 'all' && it.entry.k !== kindFilter) continue;
@@ -650,8 +985,8 @@ export class DictionaryIndex {
           score = 980;
           matchType = 'exact';
         } else if (matchAr && qLoose && it.latinLooseForms.has(qLoose)) {
-          score = 910;
-          matchType = 'exact';
+          score = isMeaning ? 640 : 910;
+          matchType = isMeaning ? 'fuzzy' : 'exact';
         } else if (baseForms.some((b) => it.enSenses.has(b) || it.extraSenses.has(b))) {
           score = 870;
           matchType = 'word';
@@ -836,6 +1171,7 @@ export class DictionaryIndex {
 
         if (score > 0) {
           if (it.entry.k === 's') score -= 90;
+          if (it.enLower.endsWith('(formal)')) score -= 10;
           if (it.entry.t === 0) score += 20;
           if (it.entry.sn && it.entry.sn > 1) score -= Math.min(it.entry.sn * 2, 10);
           results.push({ entry: it.entry, score, matchType, matchNote });
@@ -865,6 +1201,36 @@ export class DictionaryIndex {
 
     const deduped: SearchResult[] = [];
     const seen = new Set<string>();
+    if (kindFilter === 'all' || kindFilter === 'w') {
+      const exact = words.filter((r) => r.matchType === 'exact');
+      let forms: OwnedForm[] = [];
+      if (!isAr && lang !== 'ar') forms = this.findOwnedByEnglish(q);
+      if (!isAr && lang !== 'ar' && kindFilter === 'all' && forms.length === 0) forms = this.findVerbByEnglish(q);
+      if (forms.length === 0 && (isAr || lang !== 'en') && !/\s/.test(q) && exact.every((r) => r.score < 960)) {
+        const form = isAr || !this.isEnglishWord(q.toLowerCase()) ? this.findOwnedForm(q, isAr, 'near') : null;
+        if (form) forms = [this.describeForm(form)];
+        const verb = kindFilter === 'all' ? this.verbFormRows(q, isAr) : [];
+        if (verb.length > 0) {
+          // beity / بيتي is "my house" before "you spent the night", but كتبت is a verb first
+          const sure = !isAr && this.findVerbForm(q, false, 'strict') !== null;
+          if (form && !sure && !(isOwnedLabel(form) && form.entry.p.endsWith('ة') && isAr)) forms.push(...verb);
+          else forms.unshift(...verb);
+        }
+      }
+      // Some are entries of their own (عيلتي, اسمي): those are shown as usual
+      const own = new Set(exact.map((r) => normalizeArabic(r.entry.p)));
+      // ... and come first
+      for (const r of exact) {
+        if (forms.length > 1 && !isAr && forms.some((f) => normalizeArabic(f.arPlain) === normalizeArabic(r.entry.p))) {
+          seen.add(`${r.entry.p}|${r.entry.e.toLowerCase()}`);
+          deduped.push(r);
+        }
+      }
+      for (const form of forms) {
+        if (own.has(normalizeArabic(form.arPlain)) && !form.tense) continue;
+        deduped.push({ entry: form.entry, score: 1000, matchType: 'exact', form });
+      }
+    }
     for (const r of words) {
       const key = `${r.entry.p}|${r.entry.e.toLowerCase()}`;
       if (seen.has(key)) continue;
@@ -895,7 +1261,7 @@ export class DictionaryIndex {
 
   /** Lookup a tapped Arabic token from inside an example sentence with full morphology info. */
   lookupWordWithMorphology(token: string): { analysis: MorphemeAnalysis; matches: RawEntry[] } {
-    const analysis = analyzeWord(token, this.findExactStem, this.findVerbForm);
+    const analysis = analyzeWord(token, this.findExactStem, this.findVerbForm, this.findPossessed);
     const matches = this.lookupWordToken(token);
     if (analysis.entry && !matches.some((m) => m.i === analysis.entry!.i)) {
       matches.unshift(analysis.entry);

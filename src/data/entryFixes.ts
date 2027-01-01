@@ -1,6 +1,10 @@
 /** Corrections to typos and mismatched text in the source deck, keyed by entry ID. */
 export const ENTRY_FIXES: Record<number, { e?: string; r?: string }> = {
   // Glosses
+  207: { e: 'husband (formal)' },
+  208: { e: 'wife (formal)' },
+  209: { e: 'wife (of someone), __’s wife' },
+  222: { e: 'grandmother (formal)' },
   5: { e: 'day' },
   9: { e: 'ticket' },
   11: { e: 'boat' },

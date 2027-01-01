@@ -1409,6 +1409,10 @@ select:focus-visible {
   background: var(--bg-hover);
 }
 
+.var-row.is-searched {
+  background: var(--bg-hover);
+}
+
 .var-row-left {
   display: flex;
   flex-direction: column;

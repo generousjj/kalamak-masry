@@ -23,7 +23,7 @@ import { formatRawRomanization } from './lib/arabic';
 import { audioManager } from './lib/audio';
 import type { MorphemeAnalysis } from './lib/morphology';
 import { mainWordId, prepareEntries, sameWordIds, studyIds } from './lib/sameWords';
-import { DictionaryIndex } from './lib/search';
+import { DictionaryIndex, type OwnedForm } from './lib/search';
 import { isCardDue, reviewCard, type ReviewGrade } from './lib/srs';
 import {
   buildBackup,
@@ -103,6 +103,8 @@ export function App() {
   const [query, setQuery] = useState('');
   const [activeTopicId, setActiveTopicId] = useState<number | null>(null);
   const [selectedEntry, setSelectedEntry] = useState<RawEntry | null>(null);
+  /** The form that was tapped in search (شنطتي), shown open on the word's page */
+  const [openForm, setOpenForm] = useState<OwnedForm | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [activeDeck, setActiveDeck] = useState<ActiveDeck | null>(null);
 
@@ -466,6 +468,7 @@ export function App() {
     () => (data ? new DictionaryIndex(data.entries, data.topics) : null),
     [data]
   );
+  useEffect(() => index?.warmUp(), [index]);
 
   // A word counts as saved whichever copy of it was bookmarked
   const bookmarkSet = useMemo(() => new Set(bookmarks.flatMap(sameWordIds)), [bookmarks]);
@@ -505,7 +508,8 @@ export function App() {
   );
 
   const handleSelectEntry = useCallback(
-    (entry: RawEntry) => {
+    (entry: RawEntry, form?: OwnedForm) => {
+      setOpenForm(form ?? null);
       navigateTo({
         selectedEntryId: entry.i,
         mobileDetailOpen: !isDesktop,
@@ -792,6 +796,7 @@ export function App() {
   const detailNode = selectedEntry ? (
     <EntryDetail
       entry={selectedEntry}
+      form={openForm?.entry.i === selectedEntry.i ? openForm : undefined}
       index={index}
       bookmarked={bookmarkSet.has(selectedEntry.i)}
       srsCard={srs[String(studyIds([selectedEntry.i], srs)[0])]}

@@ -5,6 +5,15 @@ import type { RawEntry } from './types';
 export interface VerbForm {
   entry: RawEntry;
   label: string;
+  /** Set for forms from the conjugation tables, so the exact word can be shown */
+  tense?: string;
+  /** Everyone this spelling serves: رحت is "I" and "you m." */
+  who?: string[];
+  ar?: string;
+  arPlain?: string;
+  ro?: string;
+  /** Same Arabic spelling, said differently: كتبت is katabt (I) and katabit (she) */
+  alts?: VerbForm[];
 }
 
 export interface Affix {
@@ -281,6 +290,12 @@ const AR_SUFFIXES: Rule[] = [
 /** How far a lookup may stray from the typed spelling. */
 export type Closeness = 'strict' | 'loose' | 'near';
 export type StemLookupFn = (stem: string, isAr: boolean, how?: Closeness) => RawEntry | null;
+/** A noun with its owner attached: مراتي → wife + my */
+export interface PossessedNoun {
+  entry: RawEntry;
+  suffix: Affix;
+}
+export type PossessedLookupFn = (word: string, isAr: boolean, how?: Closeness) => PossessedNoun | null;
 export type VerbLookupFn = (word: string, isAr: boolean, how?: Closeness) => VerbForm | null;
 
 const PRONOUN_SUFFIXES = new Set([
@@ -328,7 +343,8 @@ interface Candidate {
 export function analyzeWord(
   rawToken: string,
   findExact: StemLookupFn,
-  findVerb: VerbLookupFn = () => null
+  findVerb: VerbLookupFn = () => null,
+  findPossessed: PossessedLookupFn = () => null
 ): MorphemeAnalysis {
   const cleaned = rawToken.replace(/^[^\u0621-\u064A\u064B-\u065Fa-zA-Z0-9ʔɧšɣžʈȿɖʐł]+|[^\u0621-\u064A\u064B-\u065Fa-zA-Z0-9ʔɧšɣžʈȿɖʐł]+$/g, '');
   const isAr = hasArabic(cleaned);
@@ -355,9 +371,15 @@ export function analyzeWord(
     const core = lookupCore(normWord, isAr, how);
     if (entry && !(core && GLUE.has(core.ar))) return whole(entry, core);
     if (core) return whole(null, core);
+    // Before verbs: ابني is "my son" far more often than "build!"
+    const owned = findPossessed(normWord, isAr, how);
+    if (owned) return { ...whole(owned.entry, null), suffixes: [owned.suffix], isAffixed: true };
     const verb = findVerb(normWord, isAr, how);
     if (verb) return whole(verb.entry, null, verb);
   }
+
+  const ownedNear = isAr ? null : findPossessed(normWord, isAr, 'near');
+  if (ownedNear) return { ...whole(ownedNear.entry, null), suffixes: [ownedNear.suffix], isAffixed: true };
 
   // 2) Generate affix-stripped candidates (up to 2 prefixes + 2 suffixes)
   const prefixRules = isAr ? AR_PREFIXES : LATIN_PREFIXES;
@@ -366,6 +388,19 @@ export function analyzeWord(
 
   const testStem = (stemRaw: string, prefixes: Affix[], suffixes: Affix[]) => {
     if (stemRaw.length < 2) return;
+    if (prefixes.length > 0 && suffixes.length === 0) {
+      const owned = findPossessed(stemRaw, isAr);
+      if (owned) {
+        candidates.push({
+          stem: owned.entry.a,
+          prefixes,
+          suffixes: [owned.suffix],
+          entry: owned.entry,
+          core: null,
+          score: 130 + stemRaw.length * 10 - prefixes.length * 16,
+        });
+      }
+    }
     // Also check un-doubled initial letter after sun-letter assimilation (e.g. ish+shughl or is+sana)
     const variants = [stemRaw];
     if (!isAr && stemRaw.length >= 4 && stemRaw[0] === stemRaw[1]) {
@@ -397,7 +432,7 @@ export function analyzeWord(
           entry: hit.entry,
           core: null,
           verbForm: hit.label,
-          score: 126 + stemRaw.length * 10 - (prefixes.length + suffixes.length) * 16,
+          score: 130 + stemRaw.length * 10 - (prefixes.length + suffixes.length) * 16,
         });
       }
     }
@@ -532,7 +567,8 @@ export function analyzeWord(
 export function breakDownPhrase(
   rawQuery: string,
   findExact: StemLookupFn,
-  findVerb?: VerbLookupFn
+  findVerb?: VerbLookupFn,
+  findPossessed?: PossessedLookupFn
 ): PhraseBreakdown {
   const q = rawQuery.trim();
   const tokens = q.split(/\s+/).filter(Boolean);
@@ -572,7 +608,7 @@ export function breakDownPhrase(
 
     if (!matchedSpan) {
       const tok = tokens[idx].replace(/-/g, '');
-      segments.push(analyzeWord(tok, findExact, findVerb));
+      segments.push(analyzeWord(tok, findExact, findVerb, findPossessed));
       idx += 1;
     }
   }
